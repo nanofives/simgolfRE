@@ -2475,3 +2475,8 @@ Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI
   objects kept art), approved after three rounds (v1: thin gold ring, jagged edges, pillar seam; v2: stray specks, and a judge
   sheet that drew the pillars over the art panel; v3: connected object pixels, sheet rendered from the real scene at 4x).
   Published 2026-12-01: 3dc50212 (fast check: x64 0 errors, static 7, SMOKE OK), LAN + GitHub release.
+- P42B item 3 (G35-3a): the terrain palette's tree strip. The icons are the world trees' grown frames at scale 1.00, so the world
+  art adds no pixels; what is new is an authored plinth and the tree drawn crisp (gfx_tthumb, table from p42_trees.py; 9 of 12
+  icons, the desert and tropical palms and the links scots pine match no world frame and stay art). test_p42_tthumb.py.
+  Approved and published 2026-12-01: 29ae3aeb (fast check: x64 0 errors, static 7, SMOKE OK; tthumb + bthumb tests 10), LAN +
+  GitHub release. Round P42 closed: every G34 / G35 answer is shipped.
