@@ -363,3 +363,12 @@ hud_palettes	hud-speed-b-4x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py i
 hud_palettes	amenities-corner-washer	P42	re/tools/uivec/areas/hud_palettes/p42_corner.py
 hud_palettes	amenities-corner-path	P42	re/tools/uivec/areas/hud_palettes/p42_corner.py
 hud_palettes	amenities-corner-sign	P42	re/tools/uivec/areas/hud_palettes/p42_corner.py
+hud_palettes	terrain-tree-park-0	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py
+hud_palettes	terrain-tree-park-1	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py
+hud_palettes	terrain-tree-park-2	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py
+hud_palettes	terrain-tree-desert-0	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py
+hud_palettes	terrain-tree-desert-1	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py
+hud_palettes	terrain-tree-tropical-0	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py
+hud_palettes	terrain-tree-tropical-1	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py
+hud_palettes	terrain-tree-links-0	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py
+hud_palettes	terrain-tree-links-1	P42	re/tools/uivec/areas/hud_palettes/p42_trees.py

@@ -8,6 +8,7 @@
 #include "portsim/sim/gfx_uvgame.h"
 
 #include "portsim/sim/gfx_bthumb.h"   // P41 feedback 1 item 8: the building thumbnails from the world art ("uvg:B" runs)
+#include "portsim/sim/gfx_tthumb.h"   // P42B item 3: the terrain palette's tree buttons from the world art ("uvg:T" runs)
 
 #include <algorithm>
 #include <atomic>
@@ -889,6 +890,7 @@ std::string uvg_run_text(const std::vector<int32_t> &cuts, int32_t dx, int32_t d
 
 bool uvg_run_bounds(const std::string &text, float &x0, float &y0, float &x1, float &y1) {
   if (bthumb_is_text(text)) return bthumb_bounds(text, x0, y0, x1, y1);   // P41 feedback 1 item 8 (gfx_bthumb.h)
+  if (tthumb_is_text(text)) return tthumb_bounds(text, x0, y0, x1, y1);   // P42B item 3 (gfx_tthumb.h)
   Run r;
   if (!parse(text, r)) return false;
   double a, b, c, d;
@@ -901,6 +903,10 @@ bool uvg_run_bounds(const std::string &text, float &x0, float &y0, float &x1, fl
 }
 bool uvg_run_render(const std::string &text, double sx, double sy, double ox, double oy, int32_t px0, int32_t py0, int32_t w, int32_t h,
                     std::vector<float> &prem) {
+  if (tthumb_is_text(text)) {   // P42B item 3 (gfx_tthumb.h): drawn over a cleared target, as the records are
+    prem.assign(static_cast<size_t>(std::max(0, w)) * static_cast<size_t>(std::max(0, h)) * 4u, 0.f);
+    return tthumb_render(text, sx, sy, ox, oy, px0, py0, w, h, prem);
+  }
   if (bthumb_is_text(text)) {   // P41 feedback 1 item 8 (gfx_bthumb.h): drawn over a cleared target, as the records are
     prem.assign(static_cast<size_t>(std::max(0, w)) * static_cast<size_t>(std::max(0, h)) * 4u, 0.f);
     const auto t0 = std::chrono::steady_clock::now();
@@ -980,6 +986,13 @@ bool uvg_draw(Gfx &g, Ctx &ctx, const Sprite8 &s, int32_t x, int32_t y) {
   // P41 feedback 1 item 8: a building thumbnail from the world art (gfx_bthumb.h). P42B item 7: restored (38518962 had dropped
   // this hook and the two "uvg:B" branches above); port/test/test_p41_bthumb.py now checks they are wired.
   if (bthumb_draw(g, ctx, s, x, y)) return true;
+  // P42B item 3 (gfx_tthumb.h): a tree button of the terrain palette is drawn only with its world tree (its plinth's records,
+  // then the tree's run over them); with no tree to draw (no world cell held, kept as art, control 9) the icon stays art
+  std::string tree;
+  if (tthumb_is_strip(s)) {
+    tree = tthumb_text(g, ctx, s, x, y);
+    if (tree.empty()) return false;
+  }
   std::vector<int32_t> cuts;
   bool piece = false;
   uvg_match(s, cuts, &piece);
@@ -997,6 +1010,7 @@ bool uvg_draw(Gfx &g, Ctx &ctx, const Sprite8 &s, int32_t x, int32_t y) {
     const std::string prim = "uvg " + text;
     uvg_trace_note(prim.c_str(), s, x, y, g.root);
   }
+  if (!tree.empty()) return ui_draw_uvec(g, ctx, text) && ui_draw_uvec(g, ctx, tree);   // P42B item 3: the plinth, then the tree
   return ui_draw_uvec(g, ctx, text);
 }
 
