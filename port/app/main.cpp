@@ -181,6 +181,8 @@
 //   speed (4 tiles at 30.1 tiles / s = 133 ms); held arrows keep the glide (present.h ArrowGlide::set_tap_s)
 //   P42A item 2 (G34-4 "almost a jump"): --tap-slide on is now a 10 ms cap; --tap-slide <ms> sets it (60 = P31B's, about 25 ms
 //   of measured slide)
+//   P42A item 3 (G34-5): --simfoto-framing a|b (default b) in the wide view both SimFoto frames are widened by the view's aspect
+//   (framing B, play switch mainLoop.simFotoViewAspect = 0); a = P31D's framing A (the original's box sizes, the switch at 1)
 //   P31B item 7: --early-world on|off (default on; SG_APP_P31=off: off; needs --arrow-glide and the world thread) the frame an
 //   arrow's glide start woke hands its world to the window at renderSpriteQueue's end, before its HUD is drawn (the last
 //   present's HUD layers over it), so the first move starts that much sooner (host.h HostOptions::early_world)
@@ -695,6 +697,7 @@ struct Options {
   bool tap_slide = true;           // P31B item 4: --tap-slide on|off|<ms> (SG_APP_P31=off: off)
   int tap_ms = 10;                 // P42A item 2 (G34-4 "almost a jump"): the tap's slide cap, ms (P31B's 60: --tap-slide 60)
   bool early_world = true;         // P31B item 7: --early-world on|off (SG_APP_P31=off: off)
+  bool simfoto_framing_a = false;  // P42A item 3: --simfoto-framing a|b (default b: mainLoop.simFotoViewAspect as the profile has it)
   bool explain_tips = true;        // P32C items 3 / 5 / 8: --explain-tips on|off (SG_APP_P32=off: off)
   bool photo_banner = true;        // P32A item 9: --photo-banner on|off (SG_APP_P32=off: off)
   int camera_margin = portsim::kCameraBoundMargin;  // P42A item 1: --camera-margin <units> (G34-3: 32; P31A's 16)
@@ -997,6 +1000,7 @@ const ProfileMember kPlayProfile[] = {
     {"syncTiles.marinaAnchorLand", 0},              // P35F (play-test 17 item 8: a Marina's anchor tile drawn as water, not grass)
     {"narrateShot.wideViewFit", 0},                 // P31D (G33 item 5: the shot narration and SimFoto over the wide view)
     {"mainLoop.simFotoWideFrame", 0},               // P31D (G33 item 5: the SimFoto event framed in the wide view)
+    {"mainLoop.simFotoViewAspect", 0},              // P42A item 3 (G34-5: both SimFoto frames widened to the view's aspect, framing B)
     {"showBulletinBoard.widePhoto", 0},             // P31D (G33 item 5: the board's photo cut from the wide scene)
     {"addGolferPair.departedHoldsTrack", 0},        // P31D fix 4 (G30: shot tracks held by departed golfers are taken)
     {"initGolferState.phantomStory", 0},            // P32F (play-test 14 item 12: golfers seeded after a tournament have no story)
@@ -1938,6 +1942,11 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
     // development (P39A2's drives): SG_P39A2_STAIRS=0 puts layPath.stairs back to the original's 1 for this run (before / after)
     if (std::getenv("SG_P39A2_STAIRS") && std::atoi(std::getenv("SG_P39A2_STAIRS")) == 0) {
       const int k = portsim::defect_find("layPath.stairs");
+      if (k >= 0) *portsim::defect_at(k, nullptr)->flag = 1;
+    }
+    // P42A item 3 (G34-5): --simfoto-framing a puts mainLoop.simFotoViewAspect back to 1 (framing A, P31D's box sizes)
+    if (o.simfoto_framing_a) {
+      const int k = portsim::defect_find("mainLoop.simFotoViewAspect");
       if (k >= 0) *portsim::defect_at(k, nullptr)->flag = 1;
     }
     // development (P38E's drives): SG_P38E_CASHKEY=1 gives back the original's '+' cash key (mainLoop.hiddenCheatKeys = 1)
@@ -4098,6 +4107,11 @@ bool parse(int argc, char **argv, Options &o) {
     if (a == "--edge-glide" || a == "--early-world") {  // P31B items 3 / 7 (before the chain too)
       if (!val(v) || (v != "on" && v != "off")) return false;
       (a == "--edge-glide" ? o.edge_glide : o.early_world) = v == "on";
+      continue;
+    }
+    if (a == "--simfoto-framing") {  // P42A item 3 (before the chain too)
+      if (!val(v) || (v != "a" && v != "b")) return false;
+      o.simfoto_framing_a = v == "a";
       continue;
     }
     if (a == "--shot-spread") {  // P32D item 7 (before the chain too)

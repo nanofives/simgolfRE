@@ -1560,6 +1560,24 @@ int32_t narrate_fit_margin(Ctx &ctx) {
   if (SG_DEFECT(g_defect_narrate_wide_fit) || (p31d_stage() & 2) != 0) return 0;
   return (view_width(ctx) - 800) / 2;
 }
+// P42A item 3 (G34-5): mainLoop.simFotoViewAspect, framing B of both SimFoto frames (shots.h simfoto_view_aspect)
+int g_defect_simfoto_view_aspect = 1;
+void simfoto_view_aspect(int32_t E, int32_t &l, int32_t &r) {
+  if (SG_DEFECT(g_defect_simfoto_view_aspect) || E <= 0 || r <= l) return;
+  const int32_t w = r - l, W = 800 + 2 * E;
+  const int32_t d = (w * W / 800 - w) / 2;   // half of the added width
+  l -= d;
+  r += d;
+  const int32_t lo = -E + 0x10, hi = 800 + E - 0x10;   // the 16-unit border inside the wide view
+  if (r - l > hi - lo) return;
+  if (l < lo) {
+    r += lo - l;
+    l = lo;
+  } else if (r > hi) {
+    l -= r - hi;
+    r = hi;
+  }
+}
 int32_t narrate_shot(Ctx &ctx, int32_t shot, int32_t dist, int32_t yards, int32_t flag) {
   const World w(ctx);
   GameState &s = ctx.gs();
@@ -1971,13 +1989,16 @@ int32_t narrate_shot(Ctx &ctx, int32_t shot, int32_t dist, int32_t yards, int32_
     cat(state_va(ctx, &GameState::f_strpool_4c4e54));
     catNum(add32(s.g_year, 0x7d1));
   }
+  // the frame's left / right edges (minX - 0x28, maxX + 0x28); P42A item 3: framing B (nothing with mainLoop.simFotoViewAspect at 1)
+  int32_t box_r = add32(maxX, 0x28), box_l = sub32(minX, 0x28);
+  simfoto_view_aspect(E, box_l, box_r);
   if (gfx_on) {
     // roadmap S2.11: the SimFoto frame (narrateShot's drawing, c3fr.cpp): the box (minX - 0x28, minY - 0x28) .. (maxX + 0x28,
     // maxY + 0x28) gets a 16-pixel border (four fillWindowRect, colour 0x80007d08 with the flag set, else white), a 1-pixel
     // black frame (four Widget_fillRect), the caption f_strpool_4c4e58 centred under it (drawCenteredText at bottom + 4, grey
     // 0x80006318, the target's current font), the date (built above in g_textBuffer) by drawTextSurface at (right - 0x50,
     // bottom - 0x10), then Window::refreshFull. The marker simfoto.begin first (the simfoto family's probe).
-    const int32_t right = add32(maxX, 0x28), bottom = add32(maxY, 0x28), left = sub32(minX, 0x28), top = sub32(minY, 0x28);
+    const int32_t right = box_r, left = box_l, bottom = add32(maxY, 0x28), top = sub32(minY, 0x28);
     const int32_t fw16 = add32(sub32(right, left), 0x20);
     const uint32_t c = flag != 0 ? 0x80007d08u : 0x80007fffu;
     const uint32_t win = state_va(ctx, &GameState::g_rootWindow), surf = win + 0x274;
@@ -2248,6 +2269,11 @@ const DefectDef kDefects[] = {
      "side column of the wide view gets no narration and no SimFoto; fixed: the test runs over the wide view's window (view block "
      "width W: (W - 800) / 2 more on each side), a corner at the hidden mark x -1 still off screen",
      &g_defect_narrate_wide_fit},
+    {"mainLoop.simFotoViewAspect", "P42A,G34",
+     "in the wide view both SimFoto frames (the shot narration's and the SimFoto event's) keep the original's box sizes (framing "
+     "A); fixed: with narrateShot.wideViewFit / mainLoop.simFotoWideFrame at 0 and a view wider than 800 the box is widened around "
+     "its centre by the view's aspect W / 800 and kept inside the wide view (framing B, G34 item 5); drawing only",
+     &g_defect_simfoto_view_aspect},
     {"narrateShot.skillTop100", "P36C",
      "a shot raises a skill of the pro only below 100 % on every course, and on 10 to 17 holes reaching 100 % prints 'expand your "
      "course to a Championship course' although 18 holes give no more; fixed: on 10 or more holes the pro's skills rise up to "

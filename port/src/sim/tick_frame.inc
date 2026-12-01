@@ -6000,6 +6000,12 @@ void P5_simfoto(u32 F) {
         edi += d;                                          // ML+0x90e4
     }
     const int E = simfoto_wide_margin(ctx);                // P31D mainLoop.simFotoWideFrame: the x clamps move out by E (0 at 1)
+    {   // P42A item 3 (mainLoop.simFotoViewAspect at 0, framing B): the box widened by the view's aspect (nothing at 1 or E 0)
+        int32_t l = FD(0xc), r = esi;
+        simfoto_view_aspect(E, l, r);
+        FD(0xc) = l;
+        esi = r;
+    }
     const int x0 = cc("clamp", FD(0xc) - 0x10, 0x10 - E, 0x2bc + E);   // ML+0x90e6..ML+0x90f5 clamp -> ebp
     esi += 0x10;                                           // ML+0x90ff
     const int x1 = cc("clamp", esi, 0x64 - E, 0x310 + E);       // ML+0x9107 clamp -> esi

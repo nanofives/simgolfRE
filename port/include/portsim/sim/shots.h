@@ -50,6 +50,11 @@ void scan_shot_area(Ctx &ctx, int32_t slot);
 int32_t narrate_shot(Ctx &ctx, int32_t slot, int32_t dist, int32_t yards, int32_t flag);
 // P31D (narrateShot.wideViewFit): the side margin E the box test adds on each side, (view width - 800) / 2; 0 with the switch at 1
 int32_t narrate_fit_margin(Ctx &ctx);
+// P42A item 3 (G34-5, framing B; play switch mainLoop.simFotoViewAspect, 1 = framing A: the original's box sizes): with the switch
+// at 0 and a side margin E > 0 (the wide view; E from narrate_fit_margin or simfoto_wide_margin) the SimFoto box [l, r] is widened
+// around its centre by the view's aspect, (800 + 2 E) / 800, then moved (not shrunk) so that its 16-unit border stays inside
+// x -E .. 800 + E when it fits there. Drawing and the saved photo's rectangle only: no GameState object depends on it.
+void simfoto_view_aspect(int32_t E, int32_t &l, int32_t &r);
 
 // P32D item 7 (play-test 14: "a margin of error when throwing the ball"), RENDER-ONLY. The app option --shot-spread (off by
 // default here; main.cpp sets it) makes mainLoop's aim drawing show the margin of error of the player's pending shot.
