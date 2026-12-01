@@ -140,6 +140,11 @@ void gfx_world_quiet_end(Ctx &ctx);
 // the speed button's hit test in 800-space (true inside its face), and its centre; used by the app's window for the click
 bool gfx_speed_button_hit(int32_t x, int32_t y);
 void gfx_speed_button_centre(int32_t &x, int32_t &y);
+// P42B item 1 (G35-1, log/roadmap/P42/P42B_notes.md): the speed button's place, read by the drawing, the hit test, the centre and the
+// tip. 0 (the default) = A, P33A's place: under the pause at 0.76 of its size, (105, 590). 1 = B: full size after the wrench on the
+// i / pause / wrench line, the pause's box moved by (44, 18) to (151, 585). The app sets it once at start (--speed-place b|a).
+void gfx_set_speed_place(int place);
+int gfx_speed_place();
 // P33B item 6 (Mariano's play-test 15: "this box should be dynamic sized to fit its width"; log/roadmap/P33/P33B_notes.md), set by the
 // app's host (--lot-box on, the default; SG_APP_P33=off: off). The Buy Land tool's lot panel (mainLoop's tool-5 branch: drawFrameR3 at
 // a fixed 0x78-wide box, four drawCenteredText2 lines centred on its middle and a rule across it) keeps its fixed width whatever the

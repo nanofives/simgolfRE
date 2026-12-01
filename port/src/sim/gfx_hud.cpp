@@ -41,6 +41,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cmath>
 #include <cstdint>
@@ -1314,8 +1315,19 @@ void b_terrain_toolbar(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
 constexpr int32_t kPauseBoxX = 94, kPauseBoxY = 554, kPauseBox = 27;
 constexpr double kPauseR = 12.0, kPauseFaceR = 9.5;
 constexpr int32_t kNavyX = 102, kNavyY = 567;
-constexpr double kSpeedX = 105.0, kSpeedY = 590.0, kSpeedScale = 0.76;
-constexpr int32_t kSpeedTipY = 590, kSpeedW = 800, kSpeedH = 600;  // the 800 x 600 root
+// P42B item 1 (G35-1, log/roadmap/P42/P42B_notes.md; gfx.h gfx_set_speed_place): two places. A (P33A): under the pause, scaled by 0.76,
+// at (105, 590). B (Mariano's choice, the P33A question's mockup log/roadmap/P33/P33A_q1_placement.png): FULL size after the wrench on
+// the i / pause / wrench line, the pause's box moved by the whole-pixel vector (44, 18): centre (151, 585), rim bottom row 598, over
+// the wrench's right side. The triangles' pixel-grid numbers are A's scaled with the button (scale / 0.76).
+struct SpeedPlace {
+  double x, y, scale;
+  int32_t tip_y;
+};
+constexpr SpeedPlace kSpeedPlaces[2] = {{105.0, 590.0, 0.76, 590}, {151.0, 585.0, 1.0, 585}};
+constexpr double kSpeedScaleA = 0.76;
+constexpr int32_t kSpeedW = 800, kSpeedH = 600;  // the 800 x 600 root
+std::atomic<int> g_speed_place{0};               // gfx_set_speed_place (0 = A, the default; 1 = B)
+const SpeedPlace &speed_place() { return kSpeedPlaces[g_speed_place.load(std::memory_order_relaxed) == 1 ? 1 : 0]; }
 struct Rgb {
   double r = 0, g = 0, b = 0;
 };
@@ -1329,6 +1341,8 @@ bool gold(const Rgb &c) { return c.r >= 23 && c.r - c.b >= 8; }
 // as the panel's art left it
 void speed_button(Gfx &g, const std::vector<Rgb> &pause, int32_t speed) {
   Surface16 &r = g.root;
+  const SpeedPlace &P = speed_place();
+  const double kSpeedX = P.x, kSpeedY = P.y, kSpeedScale = P.scale, gk = P.scale / kSpeedScaleA;  // gk: the glyph's scale
   if (r.w < kSpeedW || r.h < kSpeedH || pause.size() != static_cast<size_t>(kPauseBox * kPauseBox)) return;
   const double c0 = (kPauseBox - 1) / 2.0;
   std::vector<Rgb> face = pause;
@@ -1361,7 +1375,8 @@ void speed_button(Gfx &g, const std::vector<Rgb> &pause, int32_t speed) {
   const Rgb navy = pause[static_cast<size_t>((kNavyY - kPauseBoxY) * kPauseBox + (kNavyX - kPauseBoxX))];
   const int32_t n = speed >= 4 ? 3 : speed >= 2 ? 2 : 1;
   // triangles in the target's pixels: height th, each tw wide, side by side, centred (one triangle a little right: its weight)
-  const double th = 9.0, tw = n == 1 ? 7.0 : n == 2 ? 5.5 : 4.3, tot = tw * n, tx0 = kSpeedX - tot / 2 + (n == 1 ? 0.7 : 0.3);
+  const double th = 9.0 * gk, tw = (n == 1 ? 7.0 : n == 2 ? 5.5 : 4.3) * gk, tot = tw * n,
+               tx0 = kSpeedX - tot / 2 + (n == 1 ? 0.7 : 0.3) * gk;
   auto in_tri = [&](double x, double y) {
     if (y < kSpeedY - th / 2 || y > kSpeedY + th / 2 || x < tx0 || x >= tx0 + tot) return false;
     const double lx = std::fmod(x - tx0, tw);  // within its triangle: the left side full height, the tip at tw
@@ -1466,7 +1481,8 @@ void b_radial_menu(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
     if (!uvg_draw_speed(g, ctx, g.speed_button, over)) speed_button(g, pause_box, g.speed_button);
     if (!over) g.speed_hover = 0;
     else if (!g.quiet_frame) ++g.speed_hover;
-    if (over && g.speed_hover > 10) gfxt::meter_tip(g, ctx, lang::tr(speed_tip(g.speed_button)), static_cast<int32_t>(kSpeedX), kSpeedTipY);
+    if (over && g.speed_hover > 10)
+      gfxt::meter_tip(g, ctx, lang::tr(speed_tip(g.speed_button)), static_cast<int32_t>(speed_place().x), speed_place().tip_y);
   }
 }
 // showInfoCursorPanel.draw(x, y) (the original's showInfoCursorPanel, written from its instructions: re/analysis/ui/
@@ -3109,13 +3125,17 @@ extern const GfxFamily kGfxFamily_hud = {"hud", kBodies, sizeof(kBodies) / sizeo
 
 // P33A item 1 (gfx.h): the speed button's hit test and centre (800-space)
 bool gfx_speed_button_hit(int32_t x, int32_t y) {
-  const double dx = x - kSpeedX, dy = y - kSpeedY, r = kPauseR * kSpeedScale + 0.5;
+  const SpeedPlace &P = speed_place();
+  const double dx = x - P.x, dy = y - P.y, r = kPauseR * P.scale + 0.5;
   return dx * dx + dy * dy <= r * r;
 }
 void gfx_speed_button_centre(int32_t &x, int32_t &y) {
-  x = static_cast<int32_t>(kSpeedX);
-  y = static_cast<int32_t>(kSpeedY);
+  x = static_cast<int32_t>(speed_place().x);
+  y = static_cast<int32_t>(speed_place().y);
 }
+// P42B item 1 (gfx.h): the speed button's place (0 = A, 1 = B)
+void gfx_set_speed_place(int place) { g_speed_place.store(place == 1 ? 1 : 0, std::memory_order_relaxed); }
+int gfx_speed_place() { return g_speed_place.load(std::memory_order_relaxed); }
 
 // P36B fix 3 (gfx.h gfx_golfer_wait_line_shown): whether gfx_golfer_wait_line draws a line for golfer k now
 bool gfx_golfer_wait_line_shown(Ctx &ctx, int32_t k) {

@@ -998,7 +998,10 @@ bool uvg_draw_record(Gfx &g, Ctx &ctx, int32_t i, int32_t dx, int32_t dy) {
 
 bool uvg_draw_speed(Gfx &g, Ctx &ctx, int32_t speed, bool over) {
   if (SG_NEGCTL(g_negctl_uvgame) == 10) return false;
-  const char *id = speed >= 4 ? "hud-speed-4x" : speed >= 2 ? "hud-speed-2x" : "hud-speed-1x";
+  // P42B item 1 (gfx.h gfx_set_speed_place): place B draws its own full-size scenes hud-speed-b-<n>x
+  const bool b = gfx_speed_place() == 1;
+  const char *id = speed >= 4 ? (b ? "hud-speed-b-4x" : "hud-speed-4x") : speed >= 2 ? (b ? "hud-speed-b-2x" : "hud-speed-2x")
+                                                                                     : (b ? "hud-speed-b-1x" : "hud-speed-1x");
   return uvg_draw_record(g, ctx, uvg_find(id, over ? "hover" : "idle"), 0, 0);
 }
 
@@ -1138,6 +1141,11 @@ void a_draw_speed(Ctx &c, const uint32_t *a, Ret &r) {
   g->ensure_root(c);
   r.set_i32(uvg_draw_speed(*g, c, i32(a[0]), a[1] != 0) ? 1 : 0);
 }
+// uvgame.speedPlace(place): gfx_set_speed_place (P42B item 1: 0 = A, 1 = B); returns the place before
+void a_speed_place(Ctx &, const uint32_t *a, Ret &r) {
+  r.set_i32(gfx_speed_place());
+  gfx_set_speed_place(i32(a[0]));
+}
 // uvgame.time(i, scale_x1000, reps): the mean wall time of record i's render over its bounds at scale / 1000, microseconds
 void a_time(Ctx &, const uint32_t *a, Ret &r) {
   const std::string t = uvg_run_text({i32(a[0])}, 0, 0);
@@ -1163,6 +1171,7 @@ const FuncDef kFuncs[] = {
     {"uvgame.textCapture", "default", "int", 1, 0, a_text_capture, &g_negctl_uvgame},
     {"uvgame.drawSprite", "default", "int", 4, 0, a_draw_sprite, &g_negctl_uvgame},
     {"uvgame.drawSpeed", "default", "int", 2, 0, a_draw_speed, &g_negctl_uvgame},
+    {"uvgame.speedPlace", "default", "int", 1, 0, a_speed_place, &g_negctl_uvgame},
     {"uvgame.time", "default", "int", 3, 0, a_time, &g_negctl_uvgame},
     {"uvgame.sprites", "default", "int", 2, 0, a_sprites, &g_negctl_uvgame},
     {"uvgame.spriteRun", "default", "int", 4, 0, a_sprite_run, &g_negctl_uvgame},
