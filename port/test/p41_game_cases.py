@@ -402,15 +402,18 @@ def make(sdf, uivec_dir, install, root_of, over555):
     # P42B item 2 (gfx.h gfx_set_speed_lit, uvgame.speedLit): lit on, place B draws "lit" / "lit-hover" at 2x / 4x and the HUD hover
     # light; lit off, its hover is the "lit" record (round 7's yellow hover). Place A has no lit states (idle / hover either way).
     @need_install
-    @pytest.mark.parametrize("place,lit", [(0, 0), (1, 0), (1, 1), (0, 1)])
+    # P42B item 5: places 2..4 (B0, B1, B2) draw the same records as B, moved (gfx_hud.cpp kSpeedPlaces).
+    @pytest.mark.parametrize("place,lit", [(0, 0), (1, 0), (1, 1), (0, 1), (2, 1), (3, 1), (4, 1)])
     def test_game_speed_button(glib, game_records, place, lit):
         if glib.exe_load():
             pytest.skip("no exe image")
-        pre = "hud-speed-b-" if place == 1 else "hud-speed-"
+        pre = "hud-speed-b-" if place >= 1 else "hud-speed-"
         idx = {(r[2], r[3]): r[0] for r in game_records
-               if r[2].startswith(pre) and (place == 1 or not r[2].startswith("hud-speed-b-"))}
+               if r[2].startswith(pre) and (place >= 1 or not r[2].startswith("hud-speed-b-"))}
         assert len(idx) >= 6, sorted(idx)
-        lo = (130, 565, 140, 575) if place == 1 else (80, 570, 110, 590)   # where gfx_hud.cpp draws the button
+        dx, dy = {2: (57, -6), 3: (1, -3), 4: (72, -6)}.get(place, (0, 0))   # the B records moved (kSpeedPlaces)
+        lo = {0: (80, 570, 110, 590), 1: (72, 570, 82, 580), 2: (130, 565, 140, 575), 3: (73, 567, 83, 577),
+              4: (145, 565, 155, 575)}[place]   # where gfx_hud.cpp draws the button
         roots = {}
         ps = _hud_state(glib, None)
         try:
@@ -437,7 +440,7 @@ def make(sdf, uivec_dir, install, root_of, over555):
                     b1 = root_of(s)
                     assert s.call("uvgame.drawSpeed", [speed, over]).eax == 1, (speed, over)
                     on = root_of(s)
-                    prem, x0, y0 = _run_render(s, f"uvg:{idx[(rid, st)]} 0 0")
+                    prem, x0, y0 = _run_render(s, f"uvg:{idx[(rid, st)]} {dx} {dy}")
                 h, w = prem.shape[:2]
                 outside = np.ones(on.shape, bool)
                 outside[y0:y0 + h, x0:x0 + w] = False

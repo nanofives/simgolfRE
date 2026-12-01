@@ -998,8 +998,8 @@ bool uvg_draw_record(Gfx &g, Ctx &ctx, int32_t i, int32_t dx, int32_t dy) {
 
 bool uvg_draw_speed(Gfx &g, Ctx &ctx, int32_t speed, bool over) {
   if (SG_NEGCTL(g_negctl_uvgame) == 10) return false;
-  // P42B item 1 (gfx.h gfx_set_speed_place): place B draws its own full-size scenes hud-speed-b-<n>x
-  const bool b = gfx_speed_place() == 1;
+  // P42B items 1 and 5 (gfx.h gfx_set_speed_place): the full-size places draw the scenes hud-speed-b-<n>x, authored at B, moved
+  const bool b = gfx_speed_place() >= 1;
   const char *id = speed >= 4 ? (b ? "hud-speed-b-4x" : "hud-speed-4x") : speed >= 2 ? (b ? "hud-speed-b-2x" : "hud-speed-2x")
                                                                                      : (b ? "hud-speed-b-1x" : "hud-speed-1x");
   // P42B item 2 (gfx.h gfx_set_speed_lit): on, 2x / 4x draw the lit face ("lit", "lit-hover" under the cursor) and the hover is the
@@ -1009,7 +1009,7 @@ bool uvg_draw_speed(Gfx &g, Ctx &ctx, int32_t speed, bool over) {
   const char *st = lit_on && speed >= 2 ? (over ? "lit-hover" : "lit") : over ? (lit_on ? "hover" : "lit") : "idle";
   int32_t i = uvg_find(id, st);
   if (i < 0) i = uvg_find(id, over ? "hover" : "idle");
-  return uvg_draw_record(g, ctx, i, 0, 0);
+  return uvg_draw_record(g, ctx, i, b ? gfx_speed_scene_dx() : 0, b ? gfx_speed_scene_dy() : 0);
 }
 
 // ------------------------------------------------------------------------------------------------ test entries
@@ -1148,7 +1148,7 @@ void a_draw_speed(Ctx &c, const uint32_t *a, Ret &r) {
   g->ensure_root(c);
   r.set_i32(uvg_draw_speed(*g, c, i32(a[0]), a[1] != 0) ? 1 : 0);
 }
-// uvgame.speedPlace(place): gfx_set_speed_place (P42B item 1: 0 = A, 1 = B); returns the place before
+// uvgame.speedPlace(place): gfx_set_speed_place (P42B items 1 and 5: 0 = A, 1 = B, 2 = B0, 3 = B1, 4 = B2); returns the place before
 void a_speed_place(Ctx &, const uint32_t *a, Ret &r) {
   r.set_i32(gfx_speed_place());
   gfx_set_speed_place(i32(a[0]));

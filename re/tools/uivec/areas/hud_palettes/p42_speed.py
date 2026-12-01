@@ -1,12 +1,17 @@
 """P42B (log/roadmap/P42/BRIEF.md, Mariano's G35 answers 1 and 2): the speed button at place B and its states.
 
 G35-1: the speed button moves to place B of the P33A question (log/roadmap/P33/P33A_q1_placement.png): FULL size, in the line of the
-i / pause / wrench buttons, after the wrench. The mockup Mariano chose put the button's centre at 800-space (151, 585)
-(log/roadmap/P33/P33A_work/mockup.py spots["B"]), over the wrench's right side and whole above the frame's bottom row 599.
+i / pause / wrench buttons. Round 1 used the P33A mockup's centre (151, 585), over the wrench's right side (now place "b0").
+Round 2 (Mariano: "it's a little bit to the left of where it is right now, right over the divider line in the UI"; not over the
+wrench): the dividers near the button in the tray scene are the GROOVE (navy band, radial profile centred (19.97, 720.08), centre
+line r 198.3) and the CABLES (light lines from each button down to the frame; the pause's runs (101.8, 576.6) .. (90.4, 600.6)).
+A little left of the old small place A (105, 590), on the pause's cable, clear of the pause and the wrench: (94.10, 591.84), the
+rim's last 5 rows below the frame (log/roadmap/P42/P42B_work/speed_candidates.py, P42B_judge/speed_place_candidates_*.png; the
+other spots are app option values: b1 (95, 589) on the same cable touching the pause, b2 (166, 586) on the groove past the wrench).
 
 The drawing at B is the tray's own pause button (hud-mode-base item 9, approved: cast shadow, navy rim r 13.14, glass body r 12.14
-lit by the measured tan bevel) MOVED by the whole-pixel vector (44, 18): pause centre (107.10, 567.84) -> (151.10, 585.84), so at
-1x its rim, body and shadow are the pause's own pixels (no resampling, no new radius). Rim bottom 598.98 < 599 + 1. The pause's
+lit by the measured tan bevel) MOVED by the whole-pixel vector (-13, 24): pause centre (107.10, 567.84) -> (94.10, 591.84), so at
+1x its rim, body and shadow are the pause's own pixels (no resampling, no new radius). The pause's
 bars become 1 / 2 / 3 right-pointing triangles (speed 1 / 2 / 4) in the bars' navy: the P33A pixel-grid numbers (height 9, widths
 7 / 5.5 / 4.3, optical shift right 0.7 / 0.3 / 0.3, corners 0.6) scaled from the 0.76 button to full size (x 1 / 0.76) about the body
 centre, corners rounded 0.6 / 0.76 = 0.79 px. The cast shadow keeps the
@@ -47,7 +52,7 @@ SC = os.path.join(hp.UIVEC, "scenes", "hud_palettes")
 MANIFEST = os.path.join(hp.UIVEC, "scenes", "manifest.tsv")
 JUDGE = os.path.join(hp.ROOT, "log", "roadmap", "P42", "P42B_judge")
 SHEET = "Interface/3mainLowerLeft.pcx"
-MOVE = (44, 18)                    # tray pause -> place B (whole pixels)
+MOVE = (-13, 24)                   # tray pause -> place B (whole pixels; round 1: (44, 18), now place b0)
 SA = 1.0 / 0.76                    # the A button's glyph numbers -> full size
 TH = 9.0 * SA
 TW = {1: 7.0 * SA, 2: 5.5 * SA, 3: 4.3 * SA}
@@ -167,7 +172,7 @@ def scene(n, fill, state_word):
                                f"{ROUND:.2f} px (the pause bars' navy)"})
     cx, cy = centre()
     R = rim["shape"]["r"]
-    box = [int(math.floor(cx - R - 3)), int(math.floor(cy - R - 3)), int(math.ceil(cx + R + 3)), 600]
+    box = [int(math.floor(cx - R - 3)), int(math.floor(cy - R - 3)), int(math.ceil(cx + R + 3)), int(math.ceil(cy + R + 3))]
     return [{"box": box, "layers": layers}]
 
 
@@ -197,8 +202,8 @@ def write_scenes(item):
         st = {s: scene(n, f, w) for s, (f, w) in states_for(item, n).items()}
         cut = bbox([it for sc in st.values() for it in sc])
         doc = {"id": eid, "coords": "source sheet pixels",
-               "note": ("P42B: the port's own speed button at place B (G35-1: full size after the wrench, centre (151.10, 585.84)): "
-                        "the tray's pause moved by (44, 18) with 1 / 2 / 3 triangles; screen pixels of the 800 x 600 root on the "
+               "note": ("P42B: the port's own speed button at place B (G35-1 round 2: full size on the pause's cable, centre (94.10, 591.84)): "
+                        "the tray's pause moved by (-13, 24) with 1 / 2 / 3 triangles; screen pixels of the 800 x 600 root on the "
                         "pseudo sheet @root, drawn by id (uvg_find) at no offset (gfx_hud.cpp)"),
                "states": {s: {"sheet": "@root", "cut": cut, "scene": sc} for s, sc in st.items()}}
         with open(os.path.join(SC, eid + ".json"), "w", encoding="utf-8", newline="\n") as f:

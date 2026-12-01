@@ -208,8 +208,10 @@
 //   starts at (default 1). P33A fix 2: with it on, the keys 1 / 2 / 3 (main row or keypad, no modifier) set normal / 2x / 4x while
 //   the game runs its frame body; there they no longer select holes 1..3 (the original's H1 keys 0x31..0x33); in text boxes,
 //   popups, report screens and the title menu they go to the game as before.
-//   P42B item 1: --speed-place b|a (default b) the speed button's place: b = full size after the wrench on the i / pause / wrench
-//   line (Mariano's G35-1), a = P33A's place under the pause at 0.76 of its size (gfx.h gfx_set_speed_place).
+//   P42B items 1 and 5: --speed-place b|a|b0|b1|b2 (default b) the speed button's place: b = full size on the pause's cable a little
+//   left of a (Mariano's round-2 words: "a little bit to the left ..., right over the divider line"), clear of the pause and the
+//   wrench; a = P33A's place under the pause at 0.76 of its size; b0 = round 1's spot over the wrench's right side; b1 = on the
+//   same cable touching the pause; b2 = on the groove past the wrench (gfx.h gfx_set_speed_place).
 //   P42B item 2: --speed-lit on|off (default on) with a UI theme, the speed button at place b shows the pause's lit face at 2x / 4x
 //   and the HUD buttons' hover light; off = round 7's look (gfx.h gfx_set_speed_lit).
 //   P32C item 6: --list-wheel on|off (default on; SG_APP_P32=off: off) the mouse wheel scrolls the Membership Roster, one notch = one
@@ -726,7 +728,7 @@ struct Options {
   bool green_highlight = true;     // P39C: --green-highlight on|off (SG_APP_P39=off: off)
   int world_size = 50;             // P38B: --world-size N (play profile only)
   int game_speed = 1;              // P33A item 1: --game-speed 1|2|4
-  int speed_place = 1;             // P42B item 1: --speed-place b|a (1 = B, the default; 0 = A, P33A's place)
+  int speed_place = 1;             // P42B items 1 and 5: --speed-place b|a|b0|b1|b2 (1 = B, the default; 0 = A; 2..4 = B0..B2)
   bool speed_lit = true;           // P42B item 2: --speed-lit on|off (on: lit at 2x / 4x and the HUD hover light; off: round 7's look)
   bool list_wheel = true;          // P32C item 6: --list-wheel on|off (SG_APP_P32=off: off)
   bool shot_spread = true;         // P32D item 7: --shot-spread on|off (SG_APP_P32=off: off)
@@ -2742,7 +2744,7 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
   s += ",\"p40\":{\"ui_pilot\":" + std::to_string(o.ui_pilot) + ",\"ui_theme\":\"" + o.ui_theme_name + "\"}";  // P40, P40B
   s += ",\"p39c\":{\"green_highlight\":" + std::to_string(o.green_highlight ? 1 : 0) + "}";  // P39C
   s += ",\"p33a\":{\"speed_button\":" + std::to_string(o.speed_button ? 1 : 0) + ",\"game_speed\":" + std::to_string(o.game_speed) +
-       ",\"speed_place\":\"" + std::string(o.speed_place == 1 ? "b" : "a") + "\",\"speed_lit\":" + std::to_string(o.speed_lit ? 1 : 0) +
+       ",\"speed_place\":\"" + std::string(o.speed_place == 1 ? "b" : o.speed_place == 2 ? "b0" : o.speed_place == 3 ? "b1" : o.speed_place == 4 ? "b2" : "a") + "\",\"speed_lit\":" + std::to_string(o.speed_lit ? 1 : 0) +
        "}";  // P42B items 1 and 2
   s += ",\"p22c\":{\"trail_glide\":" + std::to_string(portsim::gfx_trail_glide() ? 1 : 0) + "}";  // P22C fix 3
   {  // P23D fix 1: the grid's frames (kept = the world picture left as it was, drawn = restored and drawn, mismatch = a kept frame
@@ -4283,9 +4285,9 @@ bool parse(int argc, char **argv, Options &o) {
       o.speed_lit = v == "on";
       continue;
     }
-    if (a == "--speed-place") {  // P42B item 1 (before the chain too)
-      if (!val(v) || (v != "a" && v != "b")) return false;
-      o.speed_place = v == "b" ? 1 : 0;
+    if (a == "--speed-place") {  // P42B items 1 and 5 (before the chain too)
+      if (!val(v) || (v != "a" && v != "b" && v != "b0" && v != "b1" && v != "b2")) return false;
+      o.speed_place = v == "b" ? 1 : v == "b0" ? 2 : v == "b1" ? 3 : v == "b2" ? 4 : 0;
       continue;
     }
     if (a == "--pair-cover") {  // P32E fix 4 (before the chain too)

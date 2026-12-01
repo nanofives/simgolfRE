@@ -1315,20 +1315,31 @@ void b_terrain_toolbar(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
 constexpr int32_t kPauseBoxX = 94, kPauseBoxY = 554, kPauseBox = 27;
 constexpr double kPauseR = 12.0, kPauseFaceR = 9.5;
 constexpr int32_t kNavyX = 102, kNavyY = 567;
-// P42B item 1 (G35-1, log/roadmap/P42/P42B_notes.md; gfx.h gfx_set_speed_place): two places. A (P33A): under the pause, scaled by 0.76,
-// at (105, 590). B (Mariano's choice, the P33A question's mockup log/roadmap/P33/P33A_q1_placement.png): FULL size after the wrench on
-// the i / pause / wrench line, the pause's box moved by the whole-pixel vector (44, 18): centre (151, 585), rim bottom row 598, over
-// the wrench's right side. The triangles' pixel-grid numbers are A's scaled with the button (scale / 0.76).
+// P42B items 1 and 5 (G35-1, log/roadmap/P42/P42B_notes.md; gfx.h gfx_set_speed_place): the places. A (P33A): under the pause,
+// scaled by 0.76, at (105, 590). The full-size ones are the tray's pause box moved by a whole-pixel vector, so their pixels are the
+// pause's own; their scenes (hud-speed-b-<n>x) are authored at B and drawn moved by (scene_dx, scene_dy) at the others. B (round 2,
+// Mariano: "a little bit to the left of where it is right now, right over the divider line in the UI", not over the wrench): on
+// the pause's cable (the light line from its rim down to the frame), a little left of A, clear of the pause and the wrench: centre
+// (94, 591), the rim's last 5 rows below the frame. B0: round 1's spot (151, 585), over the wrench's right side. B1: on the same
+// cable 3 px higher (95, 588), its rim touching the pause's. B2: on the groove (the divider between the control cluster and the
+// ridge) past the wrench (166, 585). The tip sits above a full-size button, clear of its face. The triangles' pixel-grid numbers
+// are A's scaled with the button (scale / 0.76).
 struct SpeedPlace {
   double x, y, scale;
   int32_t tip_y;
+  int32_t scene_dx, scene_dy;   // the full-size scenes (authored at B) moved by this many root pixels
 };
-constexpr SpeedPlace kSpeedPlaces[2] = {{105.0, 590.0, 0.76, 590}, {151.0, 585.0, 1.0, 585}};
+constexpr SpeedPlace kSpeedPlaces[5] = {{105.0, 590.0, 0.76, 590, 0, 0},  {94.0, 591.0, 1.0, 569, 0, 0},
+                                        {151.0, 585.0, 1.0, 563, 57, -6}, {95.0, 588.0, 1.0, 566, 1, -3},
+                                        {166.0, 585.0, 1.0, 563, 72, -6}};
 constexpr double kSpeedScaleA = 0.76;
 constexpr int32_t kSpeedW = 800, kSpeedH = 600;  // the 800 x 600 root
-std::atomic<int> g_speed_place{0};               // gfx_set_speed_place (0 = A, the default; 1 = B)
+std::atomic<int> g_speed_place{0};               // gfx_set_speed_place (0 = A, the default; 1 = B; 2 = B0; 3 = B1; 4 = B2)
 std::atomic<bool> g_speed_lit{false};            // gfx_set_speed_lit (P42B item 2)
-const SpeedPlace &speed_place() { return kSpeedPlaces[g_speed_place.load(std::memory_order_relaxed) == 1 ? 1 : 0]; }
+const SpeedPlace &speed_place() {
+  const int p = g_speed_place.load(std::memory_order_relaxed);
+  return kSpeedPlaces[p >= 1 && p <= 4 ? p : 0];
+}
 struct Rgb {
   double r = 0, g = 0, b = 0;
 };
@@ -3136,7 +3147,9 @@ void gfx_speed_button_centre(int32_t &x, int32_t &y) {
   y = static_cast<int32_t>(speed_place().y);
 }
 // P42B item 1 (gfx.h): the speed button's place (0 = A, 1 = B)
-void gfx_set_speed_place(int place) { g_speed_place.store(place == 1 ? 1 : 0, std::memory_order_relaxed); }
+void gfx_set_speed_place(int place) { g_speed_place.store(place >= 1 && place <= 4 ? place : 0, std::memory_order_relaxed); }
+int32_t gfx_speed_scene_dx() { return speed_place().scene_dx; }
+int32_t gfx_speed_scene_dy() { return speed_place().scene_dy; }
 int gfx_speed_place() { return g_speed_place.load(std::memory_order_relaxed); }
 // P42B item 2 (gfx.h)
 void gfx_set_speed_lit(bool on) { g_speed_lit.store(on, std::memory_order_relaxed); }

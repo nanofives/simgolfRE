@@ -159,11 +159,16 @@ void gfx_world_quiet_end(Ctx &ctx);
 // the speed button's hit test in 800-space (true inside its face), and its centre; used by the app's window for the click
 bool gfx_speed_button_hit(int32_t x, int32_t y);
 void gfx_speed_button_centre(int32_t &x, int32_t &y);
-// P42B item 1 (G35-1, log/roadmap/P42/P42B_notes.md): the speed button's place, read by the drawing, the hit test, the centre and the
-// tip. 0 (the default) = A, P33A's place: under the pause at 0.76 of its size, (105, 590). 1 = B: full size after the wrench on the
-// i / pause / wrench line, the pause's box moved by (44, 18) to (151, 585). The app sets it once at start (--speed-place b|a).
+// P42B items 1 and 5 (G35-1, log/roadmap/P42/P42B_notes.md): the speed button's place, read by the drawing, the hit test, the centre
+// and the tip. 0 (the default) = A, P33A's place: under the pause at 0.76 of its size, (105, 590). Full size, the pause's box moved:
+// 1 = B (94, 591) on the pause's cable a little left of A, clear of the pause and the wrench; 2 = B0 (151, 585), round 1's spot over
+// the wrench; 3 = B1 (95, 588) on the cable touching the pause; 4 = B2 (166, 585) on the groove past the wrench. The app sets it once
+// at start (--speed-place b|a|b0|b1|b2). gfx_speed_scene_dx / _dy: the root-pixel offset the full-size scenes (authored at B) are
+// drawn at for the current place.
 void gfx_set_speed_place(int place);
 int gfx_speed_place();
+int32_t gfx_speed_scene_dx();
+int32_t gfx_speed_scene_dy();
 // P42B item 2 (G35-2): with a UI theme on, the speed button's face is lit at 2x / 4x (the pause's lit face, a state of the same
 // drawing) and its hover is the HUD buttons' hover light; off (the default) = round 7's look (tan, the yellow light on hover).
 // Only place B's scenes carry the lit states; place A keeps its idle / hover. The app sets it once at start (--speed-lit on|off).
