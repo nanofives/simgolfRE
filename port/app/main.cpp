@@ -179,6 +179,8 @@
 //   P31B item 4: --tap-slide on|off (default on; SG_APP_P31=off: off; needs --arrow-glide) a lone arrow tap (a key-up that leaves
 //   the axis short of its one-step minimum) covers the rest of its step in at most 60 ms (SG_P31_TAP_MS) instead of at the glide's
 //   speed (4 tiles at 30.1 tiles / s = 133 ms); held arrows keep the glide (present.h ArrowGlide::set_tap_s)
+//   P42A item 2 (G34-4 "almost a jump"): --tap-slide on is now a 10 ms cap; --tap-slide <ms> sets it (60 = P31B's, about 25 ms
+//   of measured slide)
 //   P31B item 7: --early-world on|off (default on; SG_APP_P31=off: off; needs --arrow-glide and the world thread) the frame an
 //   arrow's glide start woke hands its world to the window at renderSpriteQueue's end, before its HUD is drawn (the last
 //   present's HUD layers over it), so the first move starts that much sooner (host.h HostOptions::early_world)
@@ -690,7 +692,8 @@ struct Options {
   bool edge_rows = true;           // P32B item 2: --edge-rows on|off (SG_APP_P32=off: off)
   bool arrow_glide = true;         // P26A: --arrow-glide on|off (SG_APP_P26=off: off)
   bool edge_glide = true;          // P31B item 3: --edge-glide on|off (SG_APP_P31=off: off)
-  bool tap_slide = true;           // P31B item 4: --tap-slide on|off (SG_APP_P31=off: off)
+  bool tap_slide = true;           // P31B item 4: --tap-slide on|off|<ms> (SG_APP_P31=off: off)
+  int tap_ms = 10;                 // P42A item 2 (G34-4 "almost a jump"): the tap's slide cap, ms (P31B's 60: --tap-slide 60)
   bool early_world = true;         // P31B item 7: --early-world on|off (SG_APP_P31=off: off)
   bool explain_tips = true;        // P32C items 3 / 5 / 8: --explain-tips on|off (SG_APP_P32=off: off)
   bool photo_banner = true;        // P32A item 9: --photo-banner on|off (SG_APP_P32=off: off)
@@ -1977,7 +1980,7 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
     ho.early_world = o.early_world && ho.world_thread;  // P31B item 7
     if (o.tap_slide) {  // P31B item 4: a lone tap's slide (development: SG_P31_TAP_MS)
       const char *tm = std::getenv("SG_P31_TAP_MS");
-      glide.set_tap_s((tm ? std::atof(tm) : 60.0) / 1000.0);
+      glide.set_tap_s((tm ? std::atof(tm) : static_cast<double>(o.tap_ms)) / 1000.0);  // P42A item 2: 10 ms (was 60)
     }
   }
   LiveSession session(ho, rec.string());
@@ -4078,9 +4081,23 @@ bool parse(int argc, char **argv, Options &o) {
       o.edge_ground = v == "on";
       continue;
     }
-    if (a == "--edge-glide" || a == "--tap-slide" || a == "--early-world") {  // P31B items 3 / 4 / 7 (before the chain too)
+    if (a == "--tap-slide") {  // P42A item 2 (G34-4): on (= 10 ms) | off | the slide's cap in ms (60 = P31B's)
+      if (!val(v)) return false;
+      if (v == "on" || v == "off") {
+        o.tap_slide = v == "on";
+        o.tap_ms = 10;
+      } else {
+        char *end = nullptr;
+        const long ms = std::strtol(v.c_str(), &end, 10);
+        if (end == v.c_str() || *end != 0 || ms < 1 || ms > 1000) return false;
+        o.tap_slide = true;
+        o.tap_ms = static_cast<int>(ms);
+      }
+      continue;
+    }
+    if (a == "--edge-glide" || a == "--early-world") {  // P31B items 3 / 7 (before the chain too)
       if (!val(v) || (v != "on" && v != "off")) return false;
-      (a == "--edge-glide" ? o.edge_glide : a == "--tap-slide" ? o.tap_slide : o.early_world) = v == "on";
+      (a == "--edge-glide" ? o.edge_glide : o.early_world) = v == "on";
       continue;
     }
     if (a == "--shot-spread") {  // P32D item 7 (before the chain too)
