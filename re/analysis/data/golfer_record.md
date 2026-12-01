@@ -133,6 +133,10 @@ reached only through the indexed accesses of their arrays.
 ## 3. Flag dword +0x10
 
 Set / clear / test give instruction addresses; a meaning is written only where the cited code shows it.
+2026-12-01: `semantics_golfers.md` names 22 of the bits marked `not determined` below, the activity states of +0x1d, and
++0x19 / +0x1b / +0x36; read it first. Its corrections to this table: 0x0046c1ae passes bit 0x100000, not 0x1 (`shr ecx, 0x14`
+0x0046c1a4); bit 0x40 has a second setter 0x0042a5e9 and clearer 0x0042a5f3; bit 0x100 a second setter 0x0042a520; matchUpdate
+0x004277a5 (`and ecx, 0xfbdfbbff`) also clears 0x400 and 0x4000.
 Everything marked `not determined` is [UNCERTAIN U-0009] (bits named by S10.8: 0x4 / 0x8 / 0x10, 0x10000; the rest is U-1887).
 
 | bit | set | clear | test | meaning |

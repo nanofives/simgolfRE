@@ -71,6 +71,8 @@ All fixed addresses inside the table fit this map (0x00578795 = record 22 +0x25,
 
 ## 3. Tile flag word (0x53caf0, uint16, TF_* in the header)
 
+2026-12-01: `semantics_tiles_course.md` gives the meaning of bits 0x0100 (scenic), 0x0800 (weeds) and 0x2000 (place-name
+label), the complete tile-type and placed-object kind tables, and TileTypeAttr +0x20 / +0x21 / +0x24; read it first.
 Byte operations on 0x53caf1 act on the high byte; no movsx of the word anywhere. Full setter / clearer / tester lists:
 `log/p1/c/ev_flags.md`.
 
