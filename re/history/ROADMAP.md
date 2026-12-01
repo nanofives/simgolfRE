@@ -2438,3 +2438,19 @@ states, tile flags and types, placed-object kinds, shot styles and simulation mo
   are unaffected. Mariano, 2026-12-01: leave it; re-record only if original-fidelity work resumes.
 - Ghidra master: the 18 renamed globals relabelled with ApplyNames (overwrite), labeled=18 renamed=0; backup
   ghidra/backup/SimGolf.rep.pre_semantics_20261201.
+
+## P42: Mariano's answers G34 and G35 (2026-12-01; brief log/roadmap/P42/BRIEF.md, notes log/roadmap/P42/<ID>_notes.md)
+Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI redraws, P42C golfers off the land and the strip).
+- P42B item 1 (G35-1): the speed button at place B, full size after the wrench on the button line. `--speed-place b|a` (default b).
+  Published 2026-12-01: ba581255 (fast check: x64 0 errors, static 7, SMOKE OK), LAN + GitHub release.
+- P42C item 1 (G35-4): play switch `updateGolfers.partnerWaitOffLand` (D57, model_defects #57). updateGolfers tests the waiting
+  spot only for water; at 0 the spot beside the partner's ball, the green spot and the point behind the golfer's own ball must pass
+  canStep, else another side of the ball or the ball itself. Scorpion Cove: off-land samples beside the partner's ball 1 + 1 -> 0,
+  pace not worse; port/test/test_golfers_partnerwait.py (385 of 400 frames off the land at 1, 0 at 0).
+- P42C item 2 (G35-5): the sliver beside the shot panel was the golfer strip (not the member list); its layer is published empty
+  while drawGolferActionPanel drew in the frame. `--strip-under-panel hide|show` (default hide).
+  Both published 2026-12-01: a035782a (fast check with segments: x64 0 errors, static 7, segments 205 / 205 identical to I25,
+  SMOKE OK; test_profiles 21, test_golfers_partnerwait 7, test_golfers_teewait 3), LAN + GitHub release.
+- Waiting for Mariano's judgement (not merged): P42B item 2 (lit face and hover of the speed button), item 4 (amenities corner
+  buttons as authored shapes), item 3 (tree strip: the icons are the world trees at scale 1.00, so only a drawn pedestal and a
+  crisper resampling are on offer). Judge sheets log/roadmap/P42/P42B_judge/.
