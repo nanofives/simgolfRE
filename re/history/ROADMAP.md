@@ -2462,3 +2462,8 @@ Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI
   and no file is written without the GPU compositor.
   Published 2026-12-01: a5381390 (fast check with segments: x64 0 errors, static 7, segments 205 / 205 identical to I25, SMOKE
   OK; test_profiles 21, test_camera_bound_p31a 9, test_p19d_bulletin_photos 5, test_shots 41 + 1 skipped), LAN + GitHub release.
+- P42B item 2 (G35-2): lit face at 2x / 4x and the hover state of the speed button, `--speed-lit on|off`. Approved and published
+  2026-12-01: 8f1db851 (fast check: x64 0 errors, static 7, SMOKE OK).
+- P42B item 5: Mariano did not want the button over the tools button; he picked spot 2 of the candidate sheet (below the pause,
+  on its line, clear of pause and tools; the rim's last rows go below the frame). `--speed-place b | b1 | b2 | b0 | a`.
+  Published 2026-12-01: e63e7d43 (fast check: x64 0 errors, static 7, SMOKE OK), LAN + GitHub release.
