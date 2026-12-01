@@ -2471,3 +2471,7 @@ Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI
   gfx_uvgame.cpp, so the world-art building thumbnails (P41 feedback 1 item 8) were not drawn from 2026-11-27; test_p41_bthumb
   only checked the table and the DLL entries. Restored with two tests that fail without the call (P42B_7.patch).
   Published 2026-12-01: e5b860d6 (fast check: x64 0 errors, static 7, SMOKE OK; test_p41_bthumb 5), LAN + GitHub release.
+- P42B item 4 (G35-3b): the amenities panel's three corner buttons as authored shapes (pillars, faces, rings; grass, path and
+  objects kept art), approved after three rounds (v1: thin gold ring, jagged edges, pillar seam; v2: stray specks, and a judge
+  sheet that drew the pillars over the art panel; v3: connected object pixels, sheet rendered from the real scene at 4x).
+  Published 2026-12-01: 3dc50212 (fast check: x64 0 errors, static 7, SMOKE OK), LAN + GitHub release.
