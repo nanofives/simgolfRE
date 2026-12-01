@@ -5,6 +5,21 @@ Open questions the orchestrator batches (AskUserQuestion, four per call). Each h
 
 ## Open
 
+(none; G34 and G35 were answered on 2026-12-01, round P42)
+
+## Answered
+
+- **G35, the open P33 / P41 items and the log/ backup, 2026-12-01 (round P42).** (1) Speed button place: B, full size in the i / pause /
+  wrench line. (2) Speed button look: lit at 2x / 4x and a hover state (new drawings for him to judge). (3) The terrain palette's tree
+  strip and the amenities panel's three corner buttons: redraw both sharp. (4) Golfers waiting beside a partner's ball off the land
+  (Scorpion Cove hole 9; the original does the same): fix it in the play profile. (5) The member-list sliver beside the player's shot
+  panel: fix it. (6) log/ backup: a separate PRIVATE git repo for its notes and tools (never the public repo). The same day: RE
+  technical choices are the assistant's to make (memory re-technical-decisions-are-mine); the lost pinned references
+  (log/c3/alt/refs) stay lost unless original-fidelity work resumes.
+- **G34 answered 2026-12-01:** (1) bottom margin: keep as built (above the bottom HUD panels). (2) zoom 1: keep pinned to the land's
+  centre. (3) black beyond the land: 32 units (was 16). (4) lone arrow tap: almost a jump (was about 25 ms). (5) SimFoto in the wide
+  view: B, widened to the view's aspect (was A). (6) saved photo files: a BMP only (no JPEG encoder). The vetoable choices listed in
+  the question stay as built (no veto given). The question as asked:
 - **G34, tuning of round P31's built choices (asked 2026-11-15 14:45, re-sent 20:2x; everything is published with the first option).**
   (1) Camera bound, bottom margin: above the bottom HUD panels (built, 142 units) / the same as the other sides. (2) Camera bound at
   zoom 1, where the land is smaller than the view: pinned to the land's centre (built) / free. (3) Camera bound, margin of black
@@ -16,8 +31,6 @@ Open questions the orchestrator batches (AskUserQuestion, four per call). Each h
   wall pieces end at the map edge (mainLoop.edgeNeighbourNoFlags), the golfer info panel's buttons answer only on the panel
   (drawGolferInfoPanel.tabsBelowFrame), the staff click-to-move exclusions (mainLoop.staffListCourseClickIgnored), shot tracks of
   departed golfers taken again (addGolferPair.departedHoldsTrack), the early first picture of an arrow move (--early-world).
-
-## Answered
 
 - **G33, the keep-or-change answers after P27-P30, 2026-11-15 (round P31).** (1) Map edge (P6A): limit the camera by zoom so less black shows around the land (a new design, not the original's clamp). (2) Esc (P9A): both changes: Esc on the title menu quits like the exit icon, Esc in the character editor discards the edits and exits. (3) Edge scroll at zoom 8 (P11F): halve it. (4) Arrow tap (P21B): a shorter slide for a lone tap. (5) Shot narration and SimFoto (P23 row 20): widen them to the wide view. (6) Staff list pick then a course click (P24A): add click-to-move. (7) First arrow move (P26A): make it earlier (the larger change: a lighter first frame or a margin beyond the window). (8) The Deco port forward for update.bat: Mariano sets it up himself. The same card: SimCity issue sc3kre #3's feasibility findings were sent to the SimCity triage conversation.
 - **G32, widescreen, 2026-11-03.** (1) Sim visibility (worldToScreen's on-screen test: playSoundAt's RNG draw, story advances): similar to the original but adapted, a centred window that is the same percentage of the native wide view as the original's 800 is of its view (a `play` switch, default 1 = the 800 window). (2) HUD panels move to the edges of the wide view and scale up so they keep the same size relative to the window as at 800 x 600 (stage 3 now, not later). (3) `--wide` ON by default from day 1, and dynamic: the game is played mostly windowed, so the wide width follows window resizes during a session.
