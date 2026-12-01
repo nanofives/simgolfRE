@@ -347,7 +347,7 @@ void green_highlight_set(bool on) { g_green_on.store(on ? 1 : 0, std::memory_ord
 bool green_highlight_on() { return g_green_on.load(std::memory_order_relaxed) != 0; }
 
 int32_t green_highlight_hole(Ctx &ctx) {
-  if (ctx.mem.load<int32_t>(GS(g_panelListMode)) != 3) return 0;
+  if (ctx.mem.load<int32_t>(GS(g_panelMode)) != 3) return 0;
   const int32_t g = ctx.mem.load<int32_t>(GS(g_playerGolfer));
   if (g < 0 || g >= 0x98) return 0;   // -1: no player golfer (P1_flag80's test); the record table holds 0x98 golfers
   return ctx.mem.load<int8_t>(GS(g_golfers) + 0x21 + (static_cast<uint32_t>(g) << 8));

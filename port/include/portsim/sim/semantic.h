@@ -44,7 +44,7 @@ namespace portsim {
 // n p s t x z, '+', '-' and every non-character key; the other rows take the US-layout key of the character. For a
 // character key the virtual key reaches H1 only through its code switch, whose cases (0x21, 0x24..0x28, 0x70..0x79) no
 // character key's virtual key hits, so H1's effect depends on the character alone; a modal screen may read the code.
-// Where H1's case depends on the panel mode g_panelListMode (3 = the player's golfer is up), the name gives both.
+// Where H1's case depends on the panel mode g_panelMode (3 = the player's golfer is up), the name gives both.
 //   Escape    H1: as Enter, the key consumed; a modal screen: closes it        Enter  H1: drops the tool selection
 //   Tab       H1: +1 to the view counter, with g_flags bit 1 the cycle of three g_ui_542f20 values
 //   Space     H1: drops every selection and sets panel mode 5 (dropped while the report byte g_ui_569498 is set)

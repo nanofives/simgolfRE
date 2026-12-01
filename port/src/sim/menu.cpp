@@ -121,7 +121,7 @@ void free_table(Ctx &ctx, int32_t id) {
 // ------------------------------------------------------------------------------------------------ loadWorldAssets
 // The sprite-sheet tables loadWorldAssets rebuilds are the renderer's (class render), but mainLoop's drawing passes store the
 // address of a sheet cell (cellAt: g_cellPool + 0x2c * (g_sheetCols[s] * row + g_sheetFirstCell[s] + col)) into the sim word
-// unk_005a9cc8, so where each sheet lands in the cell pool is simulation input: the port keeps the allocation (the free
+// g_curCell, so where each sheet lands in the cell pool is simulation input: the port keeps the allocation (the free
 // regions, the cursor, each sheet's first cell, columns and rows) and drops the pixels.
 namespace {
 #define GSO(sym, off) (static_cast<uint32_t>(offsetof(GameState, sym)) + static_cast<uint32_t>(off))

@@ -114,11 +114,11 @@ template <class F> auto on_copy(Ctx &ctx, F fn) -> decltype(fn()) {
 }
 
 // the tile mainLoop H2's press code gives the click: screenToTile(x, y, ..., 0) with g_zoomScale doubled around it while
-// unk_005a9cbc is set (H2 does the same), run on a copy of the state
+// g_zoom2x is set (H2 does the same), run on a copy of the state
 void click_tile(Ctx &ctx, int32_t x, int32_t y, int32_t &tx, int32_t &ty) {
   auto r = on_copy(ctx, [&]() {
     GameState &gs = ctx.gs();
-    if (gs.unk_005a9cbc != 0) gs.g_zoomScale = mul32(gs.g_zoomScale, 2);
+    if (gs.g_zoom2x != 0) gs.g_zoomScale = mul32(gs.g_zoomScale, 2);
     const uint32_t ox = state_va(ctx, &GameState::g_cursorTileX), oy = state_va(ctx, &GameState::g_cursorTileY);
     call_i(ctx, "screenToTile", {static_cast<uint32_t>(x), static_cast<uint32_t>(y), ox, oy, 0u});
     return std::make_pair(gs.g_cursorTileX, gs.g_cursorTileY);
@@ -325,7 +325,7 @@ ClickRoute click_route(Ctx &ctx, int32_t x, int32_t y, int32_t button) {
       return r;
     }
     if (y > 0x1e0) {
-      const int32_t mode = gs.g_panelListMode;
+      const int32_t mode = gs.g_panelMode;
       struct P {
         int32_t mode, kind;
         const char *hit;
@@ -351,7 +351,7 @@ ClickRoute click_route(Ctx &ctx, int32_t x, int32_t y, int32_t button) {
     return r;
   }
   r.target = ClickTarget::World;
-  if (button == 1 && gs.g_panelListMode == 3 && !(gs.g_flags & (1 << 27)) && gs.g_ui_5a34e4[0] <= 0 && y < 0x1e0)
+  if (button == 1 && gs.g_panelMode == 3 && !(gs.g_flags & (1 << 27)) && gs.g_ui_5a34e4[0] <= 0 && y < 0x1e0)
     r.target = ClickTarget::Swing;
   return r;
 }

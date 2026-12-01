@@ -198,7 +198,7 @@ struct UndoEntry {
   int32_t tool;     // [f_w_4c2848] (terrain tool)
   uint32_t press;
   int32_t tool3;    // [f_w_4c2848 + 0xc] (object tool, -1 none)
-  int32_t variant;  // [unk_0056a514] (the selected variant several tools read)
+  int32_t variant;  // [g_landmarkPick] (the selected variant several tools read)
   int32_t price;
   int32_t ledger;
 };
@@ -236,7 +236,7 @@ UndoEntry undo_base(Ctx &ctx, int32_t x, int32_t y, uint8_t kind) {
   e.type_new = grid_ref(ctx, &GameState::g_tileType, tile_index(ctx, x, y));
   e.tool = gs.f_w_4c2848[0];
   e.tool3 = gs.f_w_4c2848[3];
-  e.variant = gs.unk_0056a514;
+  e.variant = gs.g_landmarkPick;
   return e;
 }
 void undo_append(Ctx &ctx, UndoEntry e) {
@@ -678,7 +678,7 @@ int32_t world_to_screen(Ctx &ctx, int32_t wx, int32_t wy, int32_t &sx, int32_t &
       sy = add32(sy, dz);
     }
   }
-  if (gs.unk_005a9cc0 != 0) {
+  if (gs.g_zoom2xFrame != 0) {
     sx = sub32(mul32(sx, 2), 400);
     sy = sub32(mul32(sy, 2), 300);
     exs = exs * 2 - 400;
@@ -696,7 +696,7 @@ int32_t world_to_screen(Ctx &ctx, int32_t wx, int32_t wy, int32_t &sx, int32_t &
 int32_t level_height_px(Ctx &ctx, int32_t level) {
   const GameState &gs = ctx.gs();
   const int32_t px = mul32(mul32(sub32(level, 3), gs.f_w_4c2e00[0]), gs.g_zoomScale) / 4;
-  return gs.unk_005a9cc0 != 0 ? mul32(px, 2) : px;
+  return gs.g_zoom2xFrame != 0 ? mul32(px, 2) : px;
 }
 int32_t world_height_px(Ctx &ctx, int32_t wx, int32_t wy) {
   GameState &gs = ctx.gs();
@@ -721,7 +721,7 @@ int32_t world_height_px(Ctx &ctx, int32_t wx, int32_t wy) {
                             mul32(add32(mul32(sub32(0x400, dx), c5), mul32(dx, c3)), dy));
     px = (mul32(mul32(b, S), Z) / 1024) / 1024 / 4;
   }
-  return gs.unk_005a9cc0 != 0 ? mul32(px, 2) : px;
+  return gs.g_zoom2xFrame != 0 ? mul32(px, 2) : px;
 }
 
 // ------------------------------------------------------------------------------------------------ playSoundAt
@@ -744,8 +744,8 @@ int32_t play_sound_at_with(Ctx &ctx, int32_t sound, int32_t wx, int32_t wy, int3
     sy = clamp(sy, 0, 0x257);
     if (mode != 1) f34 = 0;
   } else {
-    int32_t eax = gs.unk_005a9cbc;
-    if (gs.unk_005a9cbc != 0) {
+    int32_t eax = gs.g_zoom2x;
+    if (gs.g_zoom2x != 0) {
       eax = sx;
       sx = sub32(add32(sx, sx), 0x190);
       sy = sub32(add32(sy, sy), 0x190);
@@ -766,7 +766,7 @@ int32_t play_sound_at_with(Ctx &ctx, int32_t sound, int32_t wx, int32_t wy, int3
     volume = add32(abs32(t) / 16, base);
   } else {
     const int32_t c = gs.unk_005a9cdc;
-    const int8_t b = state_arr(ctx, &GameState::g_soundVariationCycle)[mod32(c, 0x24)];
+    const int8_t b = state_arr(ctx, &GameState::g_soundPitchCycle)[mod32(c, 0x24)];
     pitch = mul32(b - 5, 100);
     if (mode != 3) gs.unk_005a9cdc = add32(c, 1);
     const int32_t h2 = static_cast<int32_t>((static_cast<int64_t>(sy) * 0x2aaaaaabLL) >> 32);  // sy / 6 by multiply

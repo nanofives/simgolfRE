@@ -108,7 +108,7 @@ def _routing_image(lib, rng, cur=(0, 0), bad_golfer=None, long_list=False):
     # the tile map: types (0x14 = no tile), the per-type 0xff table and the type records' class byte the colours switch on
     toff, _ = o["g_tileType"]
     img[toff:toff + 2500] = bytes(rng.choice([0x14, 0x14, 0, 1, 2, 3, 0xD, 0xE, 0xF, 0x10, 0x11, rng.randrange(23)]) for _ in range(2500))
-    uoff, usz = o["unk_0058dd34"]
+    uoff, usz = o["g_terrainPaletteSlot"]
     img[uoff:uoff + usz] = bytes(rng.choice([0xFF, 0xFF, 0, 5]) for _ in range(usz))
     aoff, _ = o["g_tileTypeAttrs"]
     for t in range(23):

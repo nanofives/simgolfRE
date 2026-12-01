@@ -216,7 +216,7 @@ int32_t bucket_value(int32_t v) {
 }
 
 int32_t decay_sum(Ctx &ctx, int32_t x) {
-  const int32_t s = (state_arr(ctx, &GameState::g_tileTypeAttrs) + 1).field(&TileTypeAttr::u21).get();
+  const int32_t s = (state_arr(ctx, &GameState::g_tileTypeAttrs) + 1).field(&TileTypeAttr::roll).get();
   const int32_t bound = SG_NEGCTL(g_negctl_decay_sum) == 2 ? 0x41 : 0x40;
   int32_t r = 0;
   do {

@@ -26,18 +26,74 @@
 #define SGB_GOLFER_LIVE_COUNT     152   /* golfer loops end at record 152 */
 #define SGB_GOLFER_REC_SCRATCH    152   /* swap / replay scratch */
 #define SGB_GOLFER_REC_PREVIEW    153   /* character-editor preview */
-#define SGB_GOLFER_REC_SYNTHETIC  154   /* built by mainLoop far code [U-0017] */
+#define SGB_GOLFER_REC_HOLE_PREVIEW 154 /* synthetic golfer of mainLoop's per-frame hole-construction preview lines, talents 3 / 7 [U-0017] */
 #define SGB_GOLFER_REC_TRIAL_COPY 155   /* trialShot's saved copy */
 #define SGB_GOLFER_HOLE_SLOTS     19    /* per-hole arrays, slot 0 unused, holes 1..18 */
 #define SGB_GOLFER_HOLE_LEAVING   0x13  /* hole byte when the golfer leaves */
 #define SGB_GOLFER_SKILLS         12
 #define SGB_WORLD_TILE_SHIFT      10    /* tile = world >> 10 */
 
-/* flags (+0x10): only the bits with an established meaning */
+/* flags (+0x10): only the bits with an established meaning (re/analysis/data/semantics_golfers.md, U-1887; bits 0x800
+ * and 0x8000000 stay unnamed: partial). Three bits carry one meaning during a shot and another while walking: both names
+ * are given with the same value. */
+#define SGB_GOLFER_F_PENALTY_REPLAY      0x00000001u /* ball put back / dropped after water or out of bounds with a penalty stroke */
+#define SGB_GOLFER_F_BALL_HIT_TREE       0x00000002u /* the ball struck a tree on this shot (one thought, no bad-lie reaction) */
+#define SGB_GOLFER_F_USED_DRIVING_RANGE  0x00000004u /* used a driving range (object kind 10) */
+#define SGB_GOLFER_F_USED_PRO_SHOP       0x00000008u /* used a pro shop (object kind 8) */
+#define SGB_GOLFER_F_USED_PUTTING_GREEN  0x00000010u /* used a putting green (object kind 6) */
+#define SGB_GOLFER_F_SHOT_SLICED         0x00000020u /* shot: spin above the positive threshold */
+#define SGB_GOLFER_F_SEEK_RANGE          0x00000020u /* walk: heading to a driving range */
+#define SGB_GOLFER_F_SHOT_HOOKED         0x00000040u /* shot: spin below the negative threshold */
+#define SGB_GOLFER_F_SEEK_PUTTING_GREEN  0x00000040u /* walk: heading to a putting green */
+#define SGB_GOLFER_F_SHOT_BACKSPIN       0x00000080u /* backspin shot: the first landing halves the speed and arms 0x100 */
+#define SGB_GOLFER_F_BACKSPIN_ARMED      0x00000100u /* flight: the next landing reverses the ball direction */
+#define SGB_GOLFER_F_SEEK_PRO_SHOP       0x00000100u /* walk: heading to a pro shop */
 #define SGB_GOLFER_F_PLAYER_MARK   0x00000200u /* the golfer whose index is in the player-golfer global */
+#define SGB_GOLFER_F_BALL_IN_PLAY        0x00000400u /* a ball at rest in play on the current hole; orders the pair on the tee; cleared at hole end */
+#define SGB_GOLFER_F_HELD_UP             0x00001000u /* blocked by 4+ golfers ahead; the second time emits a thought and adds fatigue */
+#define SGB_GOLFER_F_SEEK_REFRESHMENT    0x00002000u /* heading to the snack object (kind 7) for hunger / thirst */
+#define SGB_GOLFER_F_HURRIED             0x00004000u /* told to keep moving by a marshal, or after a long crowd wait at difficulty 0 */
+#define SGB_GOLFER_F_IN_CART             0x00008000u /* riding in the cart this step (needs 0x10000) */
+#define SGB_GOLFER_F_ALT_REACTION        0x00020000u /* second animation bank for pleased / annoyed reactions and a thought sound bank */
+#define SGB_GOLFER_F_BALL_MOVING         0x00040000u /* the golfer's ball is in motion (set at the strike, cleared at rest) */
+#define SGB_GOLFER_F_SLOW_STEP           0x00080000u /* the last step moved less than 0x1e: walk animation advances 1 frame, not 2 */
 #define SGB_GOLFER_F_STORY_PAIRED  0x00100000u /* paired with a story partner */
+#define SGB_GOLFER_F_STORY_ADVANCED_HOLE 0x00200000u /* the pair's story advanced on this hole; cleared at hole end */
+#define SGB_GOLFER_F_PERFECT_SHOT        0x00400000u /* perfect contact: a thought at the strike and the ball trail is drawn */
+#define SGB_GOLFER_F_STORY_EVER_ADVANCED 0x00800000u /* set on golfer and partner by every story advance; write-only */
+#define SGB_GOLFER_F_UNUSED_THIRST_LOW   0x01000000u /* no setter (dead); readers would lower the thirst threshold and skip collisions */
+#define SGB_GOLFER_F_SEEK_BENCH          0x02000000u /* heading to a rest tile because of fatigue */
+#define SGB_GOLFER_F_BALL_WASHED         0x04000000u /* ball washed at a kind-3 object on this hole; the next shot's spin error / 3 */
+#define SGB_GOLFER_F_EXACT_AIM           0x10000000u /* target +0xcc / +0xd0 is an exact world point >> 10, not a tile (no centring) */
 #define SGB_GOLFER_F_LEFT_COURSE   0x20000000u /* set with hole = 0x13 */
+#define SGB_GOLFER_F_ROUGH_STEP_PENDING  0x40000000u /* one step over poor walking terrain taken; the next one emits the complaint */
 #define SGB_GOLFER_F_MEMBER_REQ    0x80000000u /* membership join / upgrade request */
+
+/* talents (+0x19 bits 0..2, the info panel's talent strings) [U-0010] */
+#define SGB_GOLFER_TALENT_LENGTH       0x01u
+#define SGB_GOLFER_TALENT_ACCURACY     0x02u
+#define SGB_GOLFER_TALENT_IMAGINATION  0x04u
+
+/* activity state (+0x1d) [U-0012]; the swing states follow swing_step (+0x20): clamp(swing_step - 3, 0, 6) */
+#define SGB_GA_SWING_0       0x00   /* backswing frames 0..4 */
+#define SGB_GA_SWING_1       0x01
+#define SGB_GA_SWING_2       0x02
+#define SGB_GA_SWING_3       0x03
+#define SGB_GA_SWING_4       0x04
+#define SGB_GA_STRIKE        0x05   /* club meets ball */
+#define SGB_GA_WATCH_FLIGHT  0x06   /* follow-through watching the ball */
+#define SGB_GA_WALK_0        0x07   /* walking cycle 7..10 */
+#define SGB_GA_WALK_1        0x08
+#define SGB_GA_WALK_2        0x09
+#define SGB_GA_WALK_3        0x0a
+#define SGB_GA_STAND         0x0b   /* standing / waiting */
+#define SGB_GA_PLEASED       0x0c   /* good-result reaction */
+#define SGB_GA_ANNOYED       0x0d   /* bad-result reaction */
+#define SGB_GA_TALK          0x0e   /* talking (set by emitGolferThought) */
+#define SGB_GA_ADDRESS       0x10   /* stepping up to the ball */
+#define SGB_GA_SIT_DOWN      0x11   /* sitting down on a rest tile */
+#define SGB_GA_SEATED        0x12   /* seated, then getting up back to SGB_GA_STAND */
+#define SGB_GA_WASH_BALL     0x13   /* washing the ball at a kind-3 object */
 
 typedef struct Golfer {
     int32_t  x;                    /* +0x00 world x, tile = x >> 10 */
@@ -48,18 +104,18 @@ typedef struct Golfer {
     int16_t  step_left;            /* +0x14 movement left in the current step */
     int16_t  skill_mask;           /* +0x16 bit i = skill[i] != 0 (bits 0..11); -1 = all, narrateShot */
     uint8_t  kind;                 /* +0x18 class bits 5..7, sub-kind bits 0..4 */
-    uint8_t  prefs;                /* +0x19 bits 0..2 preferences, 4..7 [U-0010] */
+    uint8_t  prefs;                /* +0x19 bits 0..2 talents SGB_GOLFER_TALENT_*, 4..7 [U-0010] */
     int8_t   facing;               /* +0x1a octant 0..7 */
-    int8_t   shot_value;           /* +0x1b set by prepareShot, 0..20 [U-0011] */
+    int8_t   shot_danger;          /* +0x1b prepareShot's danger rating of the landing area: 0 easy, 6 neutral, 10 / 20 past hazards [U-0011] */
     int8_t   club;                 /* +0x1c 0..13 */
-    int8_t   state;                /* +0x1d animation / activity state [U-0012] */
+    int8_t   state;                /* +0x1d animation / activity state SGB_GA_* [U-0012] */
     uint8_t  frame;                /* +0x1e frame in the current sequence */
     uint8_t  frame_base;           /* +0x1f frame-table base last chosen */
-    int8_t   counter20;            /* +0x20 counter 1..0x78 [U-0012] */
+    int8_t   swing_step;           /* +0x20 shot sequence counter: 1 at the shot, +1 per tick to 0x78; 2 after address, 0 none [U-0012] */
     int8_t   hole;                 /* +0x21 -1 new, 1..18, 0x13 leaving */
     int8_t   strokes;              /* +0x22 strokes on the current hole */
     int8_t   hole_strokes[19];     /* +0x23 [hole] */
-    int8_t   toward_zero36;        /* +0x36 stepped one unit toward 0 per hole [U-0013] */
+    int8_t   form;                 /* +0x36 signed streak of same-sign thought deltas (kind != 0), one step toward 0 per hole; + lengthens shots, - adds spin error [U-0013] */
     uint8_t  hole_counter[19];     /* +0x37 [hole] story counter low byte / (chapter << 3) + 1 */
     uint8_t  hole_chapter[19];     /* +0x4a [hole] story stage low byte */
     uint8_t  hole_mood[18];        /* +0x5d written as +0x5c + hole (hole 1..18) */
@@ -80,7 +136,7 @@ typedef struct Golfer {
     int16_t  meter_a8;             /* +0xa8 */
     int16_t  meter_aa;             /* +0xaa */
     int16_t  shot_kind;            /* +0xac 0, 1, -1, 3, 4 */
-    int16_t  pair_class;           /* +0xae 0..3 written, 0..5 read [U-0014] */
+    int16_t  pair_class;           /* +0xae 0..3 written, 0..5 read; 4 / 5 have no writer (only a save holds them) [U-0014] */
     int16_t  story_id;             /* +0xb0 index into the story definitions, -1 none */
     int16_t  story_stage;          /* +0xb2 */
     int16_t  story_counter;        /* +0xb4 */
@@ -128,18 +184,18 @@ SGB_STATIC_ASSERT(sizeof(Golfer) == 0x100, Golfer_size);
 
 /* flags (+0x12) */
 #define SGB_WALKER_F_ACTIVE       0x01u  /* spawnWalker stores 1; the byte == 0 marks a free slot */
-#define SGB_WALKER_F_MATCH_DONE   0x02u  /* set by matchUpdate for a walker whose kind equals the golfer index [U-0111] */
+#define SGB_WALKER_F_MATCH_DONE   0x02u  /* set by matchUpdate for a walker whose kind equals the golfer index; write-only [U-0111] */
 #define SGB_WALKER_F_EXPERT       0x08u  /* hire_choice % 3 == 2 */
-#define SGB_WALKER_F_LEAVING      0x10u  /* walk to the exit tile and free the slot; no instruction sets it [U-0111] */
+#define SGB_WALKER_F_QUITTING     0x10u  /* quitting employee: walk to the exit tile and free the slot; no instruction sets it (dead) [U-0111] */
 
-/* action (+0x14): the action started by updateWalkers' switch */
-#define SGB_WALKER_ACT_STAFF_A    (-2)   /* 0xfe */
-#define SGB_WALKER_ACT_STAFF_B    (-3)   /* 0xfd */
-#define SGB_WALKER_ACT_STAFF_C    (-4)   /* 0xfc tile work */
-#define SGB_WALKER_ACT_STAFF_D    (-5)   /* 0xfb sale */
-#define SGB_WALKER_ACT_OBJECT     (-6)   /* 0xfa kind -4 on a placed-object target */
-#define SGB_WALKER_ACT_B_LEAVER   (-7)   /* 0xf9 expert kind -3 on a golfer that left */
-#define SGB_WALKER_ACT_LEAVING    0x23   /* periodic, while SGB_WALKER_F_LEAVING */
+/* action (+0x14): the action started by updateWalkers' switch [U-0112] */
+#define SGB_WALKER_ACT_GREET      (-2)   /* 0xfe greeter */
+#define SGB_WALKER_ACT_HURRY      (-3)   /* 0xfd marshal hurries a golfer (sets SGB_GOLFER_F_HURRIED) */
+#define SGB_WALKER_ACT_WEED       (-4)   /* 0xfc groundskeeper tile work */
+#define SGB_WALKER_ACT_SELL_DRINK (-5)   /* 0xfb drinks vendor sale */
+#define SGB_WALKER_ACT_FIX_DIVOT  (-6)   /* 0xfa groundskeeper (kind -4) on a placed-object target */
+#define SGB_WALKER_ACT_ESCORT_OUT (-7)   /* 0xf9 marshal (expert kind -3) sends an angry leaving golfer home */
+#define SGB_WALKER_ACT_QUITTING   0x23   /* quitting employee's complaints, periodic while SGB_WALKER_F_QUITTING (unreachable) */
 
 typedef struct Walker {
     int32_t  x;                    /* +0x00 world x, tile = x >> 10 */
@@ -182,12 +238,15 @@ SGB_STATIC_ASSERT(sizeof(Walker) == 0x4c, Walker_size);
 /* demographics (+0x21), copied into golfer word +0xb8 low byte */
 #define SGB_GTYPE_DEMO_AGE_MASK      0x07u /* one-hot 1 / 2 / 4, golferAge input */
 #define SGB_GTYPE_DEMO_MARITAL_MASK  0x78u /* one-hot 0x08 / 0x10 / 0x20 / 0x40 */
-#define SGB_GTYPE_DEMO_FEMALE        0x80u /* typeBit7Clear returns !bit7 */
+#define SGB_GTYPE_DEMO_FEMALE        0x80u /* female: the editor's Gender button toggles it, pronoun her / she; typeBit7Clear returns !bit7 [U-0114] */
 /* personality (+0x20): bits 0..4, five labels */
 #define SGB_GTYPE_PERSONALITY_MASK   0x1fu
+/* look_23 (+0x23) high nibble: body type (editor 'Body type', mod 4; sprite body index + 5) [U-0115] */
+#define SGB_GTYPE_BODY_TYPE_SHIFT    4
+#define SGB_GTYPE_BODY_TYPE_MASK     0x30u
 /* custom (+0x2c) */
 #define SGB_GTYPE_CUSTOM_PREFS_MASK  0x07u /* copied into golfer +0x19 when the dword is non-zero */
-#define SGB_GTYPE_CUSTOM_BIT3        0x08u /* toggled by the editor, drawing variant [U-0116] */
+#define SGB_GTYPE_CUSTOM_JUNIOR      0x08u /* junior / child: editor 'Adult/child', ' Jr.' suffix, sprite argument 3 instead of 4 [U-0116] */
 #define SGB_GTYPE_CUSTOM_EDITED      0x80u /* set by every editor change */
 
 typedef struct GolferType {
@@ -195,13 +254,13 @@ typedef struct GolferType {
     char     name[16];             /* +0x10 person's name text */
     uint8_t  personality;          /* +0x20 SGB_GTYPE_PERSONALITY_MASK bits */
     uint8_t  demographics;         /* +0x21 GTYPE_DEMO_* */
-    int8_t   body;                 /* +0x22 body model 0..18; >= 19 uses type % 4 */
-    uint8_t  look_23;              /* +0x23 low nibble 0..9, high nibble 0..7 [U-0115] */
-    int8_t   look_24;              /* +0x24 0..9 [U-0115] */
-    int8_t   look_25;              /* +0x25 0..9 [U-0115] */
+    int8_t   face;                 /* +0x22 editor 'Select face' 0..0x13; >= 19 uses type % 4 [U-0115] */
+    uint8_t  look_23;              /* +0x23 low nibble 0..9, high nibble SGB_GTYPE_BODY_TYPE_* [U-0115] */
+    int8_t   shirt_color;          /* +0x24 editor 'Shirt Color' 0..9, palette offset + 0x8b [U-0115] */
+    int8_t   pants_color;          /* +0x25 editor 'Pants Color' 0..9 [U-0115] */
     int8_t   look_26;              /* +0x26 composeGolferSprite only [U-0115] */
-    int8_t   look_27;              /* +0x27 0..3 [U-0115] */
-    int8_t   look_28;              /* +0x28 0..4 [U-0115] */
+    int8_t   skin_tone;            /* +0x27 editor 'Skin Tone' 0..3 [U-0115] */
+    int8_t   hair_color;           /* +0x28 editor 'Hair Color' 0..4 [U-0115] */
     uint8_t  unk_29[3];            /* +0x29 no access */
     uint32_t custom;               /* +0x2c GTYPE_CUSTOM_*; 0 = not edited */
     char     bio[512];             /* +0x30 text built by buildGolferBioText (types 0..75) */
@@ -237,7 +296,7 @@ typedef struct GolferStats {
     int32_t  first_shot_dist_sum;  /* +0x00 */
     int32_t  first_shots_low_lie;  /* +0x04 first shots on a tile with type attribute <= 0 */
     int32_t  greens_in_regulation; /* +0x08 */
-    int32_t  stat_0c;              /* +0x0c holed balls and type-1 lie shots (two writers) */
+    int32_t  putts;                /* +0x0c tap-ins within 0x100 of the cup and shots from a green tile (both also bump hole stat[3]) [U-0119] */
     int32_t  first_shots;          /* +0x10 */
     int32_t  longest_first_shot;   /* +0x14 */
     uint8_t  unk_18[8];            /* +0x18 no access */
@@ -257,10 +316,10 @@ SGB_STATIC_ASSERT(sizeof(GolferStats) == 0xb8, GolferStats_size);
 typedef struct GolfPro {
     char     name[32];             /* +0x00 first roster token */
     int8_t   look_hi;              /* +0x20 0..7 (= GolferType look_23 >> 4); -1 empty slot */
-    int8_t   look_27;              /* +0x21 0..3 (= GolferType look_27) */
+    int8_t   look_27;              /* +0x21 0..3 (= GolferType skin_tone) */
     int8_t   look_lo;              /* +0x22 0..9 (= GolferType look_23 & 0xf) */
-    int8_t   look_24;              /* +0x23 0..9 (= GolferType look_24) */
-    int8_t   look_25;              /* +0x24 0..9 (= GolferType look_25) */
+    int8_t   look_24;              /* +0x23 0..9 (= GolferType shirt_color) */
+    int8_t   look_25;              /* +0x24 0..9 (= GolferType pants_color) */
     uint8_t  skill[12];            /* +0x25 [0..9] parsed 0..19; [10..11] only copied with the 12-byte block */
     uint8_t  unk_31[5];            /* +0x31 no access */
     int16_t  skill_sum;            /* +0x36 sum of skill[0..9] */
@@ -342,11 +401,35 @@ typedef struct ScenicDedication {
 SGB_STATIC_ASSERT(sizeof(ScenicDedication) == 8, ScenicDedication_size);
 
 /* ---- Constants of the scalars ---- */
-#define SGB_AMENITY_MASK_NEW_GAME   0x3fff /* bits 0..13 set by mainLoop at a new game */
+#define SGB_AMENITY_MASK_NEW_GAME   0x3fff /* bits 0..13 set by mainLoop at a new game (g_landmarkUnlockMask: bit k = landmark k) */
 #define SGB_VISITOR60_MAX           8      /* pairGolfersWithStory stops at count >= 8 */
 #define SGB_VISITOR_PENDING_BIT     0x80   /* bit 7 of the two visitor counters */
-#define SGB_TOURNAMENT_PREP_PENDING (-1)   /* set by loadGolfPro */
-#define SGB_TOURNAMENT_PREP_ASK     (-2)   /* mainLoop: -1 -> -2, then buildTournamentPrep */
+/* g_tournamentPrep: tournament preparation answers [U-0129] */
+#define SGB_TOURNAMENT_PREP_NONE    0      /* after the results */
+#define SGB_TOURNAMENT_PREP_ALL     (-1)   /* set by loadGolfPro with the field: every item */
+#define SGB_TOURNAMENT_PREP_ASK     (-2)   /* mainLoop: -1 -> -2, then buildTournamentPrep (the popup is due) */
+#define SGB_TOURNAMENT_PREP_TV_TOWERS   0x1u  /* accept "install TV towers and booths" (option line 0) */
+#define SGB_TOURNAMENT_PREP_FAST_GREENS 0x2u  /* accept "fast greens" (line 1): prepareShot error width 12 instead of 20 */
+#define SGB_TOURNAMENT_PREP_DEEP_ROUGH  0x4u  /* accept "deeper rough" (line 2): +-25 % distance scatter from rough / waste */
+#define SGB_TOURNAMENT_PREP_PAR_CHANGE_SHIFT 3 /* bit 3 + i: accept the par change of the i-th listed hole */
+
+/* g_playerShotStyle: the player's shot style (golfer panel buttons) [U-0128] */
+#define SGB_SHOT_STYLE_FADE      (-1)  /* fade, left to right: the curve subtracts 30 degrees from the aim */
+#define SGB_SHOT_STYLE_STRAIGHT  0
+#define SGB_SHOT_STYLE_DRAW      1     /* draw, right to left: the curve adds 30 degrees to the aim */
+#define SGB_SHOT_STYLE_BACKSPIN  3     /* high backspin: club 5, speed = reach * 13 / 18 when the club byte < 5 */
+#define SGB_SHOT_STYLE_PUNCH     4     /* low punch: vertical speed = clamp(speed / 12, 0, 0x100) */
+
+/* g_shotSimMode: shot simulation mode [U-0148] */
+#define SGB_SHOT_SIM_REAL   0   /* real shot: full wobble, speed scatter, bounce and deflection randomness */
+#define SGB_SHOT_SIM_TRIAL  1   /* trial shot of the target search: wobble and speed scatter cut to a third */
+#define SGB_SHOT_SIM_PROBE  2   /* deterministic probe from each hole's tee, cached while SGB_GF_HOLE_PROBES_VALID */
+
+/* g_shotDilemma: chooseShotTarget's verdict for prepareShot's thought [U-0165] */
+#define SGB_SHOT_DILEMMA_MASK          0x3u
+#define SGB_SHOT_DILEMMA_LONG_OR_SAFE  0x1u  /* candidate hole distances spread > 75: "go long or play it safe" */
+#define SGB_SHOT_DILEMMA_LEFT_OR_RIGHT 0x2u  /* candidate angles spread > 30 degrees: "left or right" */
+#define SGB_SHOT_USES_SLOPE            0x4u  /* the trials ended far closer to the hole than the aim: "use the slope" */
 #define SGB_TIP_MIN_DATE_GAP        500    /* emitGolferThought: g_date - last tip date must exceed 0x1f4 */
 #define SGB_ARRIVAL_ORDER_TOURNEY   100    /* loadGolfPro restarts the order stamp at 0x64 */
 #define SGB_SHOT_POWER_CACHE        10
@@ -366,7 +449,7 @@ typedef struct CourseRecord {
     int16_t map_x;             /* +0x18 copied from location table +0x3a */
     int16_t map_y;             /* +0x1a copied from location table +0x3c */
     int8_t  location_id;       /* +0x1c location table index 0..15, 0xff = unseeded */
-    uint8_t acres;             /* +0x1d land size printed after the buy label */
+    uint8_t acres;             /* +0x1d land size: (slot + 4) * 10, +20 / +10 inland, -20 / -10 island, 250 in sandbox [U-0159] */
     int8_t  relief;            /* +0x1e enum CourseRelief, from location table +0x40 */
     int8_t  setting;           /* +0x1f enum CourseSetting, from location table +0x3f */
     int8_t  course_type;       /* +0x20 0 Park 1 Desert 2 Tropical 3 Links, from location table +0x3e */
@@ -407,6 +490,20 @@ SGB_STATIC_ASSERT(sizeof(FinanceYear) == 0x14, FinanceYear_size);
 /* ---- monthly history rings (histograph / end-of-year graphs) ---- */
 #define SGB_HISTORY_MONTHS 500          /* index = (date / 1024) % 500 */
 #define SGB_EVENT_KIND_SHIFT 5          /* history event word = kind << 5 | argument */
+/* g_eventHistory kinds, as the word's kind bits (kind << 5) [U-0144] */
+#define SGB_EVT_HOLE_OPENED        0x020  /* "Hole N opened" (openHole) */
+#define SGB_EVT_BUILT              0x040  /* building <arg> built */
+#define SGB_EVT_MATCH_WON          0x060  /* won a match against a pro */
+#define SGB_EVT_HOLE_TOP100        0x080  /* hole rated in the top 100 */
+#define SGB_EVT_HOLE_TOP18         0x0a0  /* hole rated in the top 18 */
+#define SGB_EVT_BUYS_HOME          0x0c0  /* a golfer buys a home */
+#define SGB_EVT_PRO_PLACED         0x0e0  /* a pro places N in a tournament */
+#define SGB_EVT_JOINS_BOARD        0x100  /* a patron joins the board */
+#define SGB_EVT_STORY_ENDING       0x120  /* a story's happy ending */
+#define SGB_EVT_LAND_BOUGHT        0x140  /* additional land purchased */
+#define SGB_EVT_LANDMARK_DONATED   0x160  /* a patron donates landmark <arg> */
+/* g_eventFlags567a1c bits [U-0168] */
+#define SGB_EVF_LAND_OFFER         0x01u  /* a patron approved an expansion: the frame asks to buy land, then showBuyLandScreen */
 
 /* ---- Top 10 course ranking ---- */
 #define SGB_RANKING_COUNT 10
@@ -421,14 +518,17 @@ typedef struct CourseRanking {
 } CourseRanking;
 SGB_STATIC_ASSERT(sizeof(CourseRanking) == 0x18, CourseRanking_size);
 
-/* ---- two world points per hole (stream C) ---- */
+/* ---- three fairway points per hole (stream C) [U-0142] ----
+ * fairway point i lies 4 / 6 / 8 tiles out from the cup toward the tee and is stored when the hole exceeds
+ * 150 / 200 / 250 yards; -1 = none. */
 #define SGB_HOLE_POINTS_COUNT 19       /* index = hole number, 1..18 used */
 typedef struct HolePoints {
-    int32_t a_x;               /* +0x00 world x */
-    int32_t a_y;               /* +0x04 world y */
-    uint8_t unk_08[8];         /* +0x08 U-0142 never addressed */
-    int32_t b_x;               /* +0x10 world x, -1 = none */
-    int32_t b_y;               /* +0x14 world y */
+    int32_t fairway0_x;        /* +0x00 world x, 4 tiles from the cup, -1 = none */
+    int32_t fairway0_y;        /* +0x04 world y */
+    int32_t fairway1_x;        /* +0x08 world x, 6 tiles from the cup, -1 = none */
+    int32_t fairway1_y;        /* +0x0c world y */
+    int32_t fairway2_x;        /* +0x10 world x, 8 tiles from the cup, -1 = none */
+    int32_t fairway2_y;        /* +0x14 world y */
 } HolePoints;
 SGB_STATIC_ASSERT(sizeof(HolePoints) == 0x18, HolePoints_size);
 
@@ -474,7 +574,8 @@ SGB_STATIC_ASSERT(sizeof(BallRecord) == 0x24, BallRecord_size);
 #define SGB_BEST_ROUND_COUNT 10        /* int32 strokes, ascending, 0 = empty */
 
 /* ---- difficulty ---- */
-enum Difficulty { SGB_DIFF_NONE = -1, SGB_DIFF_EASY = 0, SGB_DIFF_MODERATE = 1, SGB_DIFF_DIFFICULT = 2, SGB_DIFF_IMPOSSIBLE = 3 };
+enum Difficulty { SGB_DIFF_NONE = -1, SGB_DIFF_EASY = 0, SGB_DIFF_MODERATE = 1, SGB_DIFF_DIFFICULT = 2, SGB_DIFF_IMPOSSIBLE = 3,
+                  SGB_DIFF_CONTINUE_SAVED = 6 /* "Continue Saved Game" chosen; the save's value replaces it [U-0152] */ };
 
 /* gb4.h - stream B helper gb4: date, RNG, session flag words, preferences, player skills, message timers,
  * text scratch buffers. C99 fragment, <stdint.h> assumed. Original addresses live in addresses.tsv only.
@@ -507,43 +608,43 @@ SGB_STATIC_ASSERT(sizeof(Random) == 0x4, Random_size);
 /* ---- g_flags: session flag word (save field 70) --------------------------------------------------------------
  * Names below follow the mechanics the code shows; SG_GF_B<n> = no meaning determined (U-0160..U-0163). */
 #define SGB_GF_DRAWING_WORLD    0x00000001u  /* drawWorldObjects sets on entry, clears on exit; slopeX/slopeY test */
-#define SGB_GF_B1               0x00000002u  /* set with a pending build tool, cleared on cancel [U-0163] */
+#define SGB_GF_PLACING_BUILDING 0x00000002u  /* a build-panel pick is held for placement; cleared on cancel [U-0163] */
 #define SGB_GF_PAUSED           0x00000004u  /* toggled by key code 0x50; gates the per-tick simulation calls */
 #define SGB_GF_DATE_EVEN_STEP   0x00000008u  /* date += date & 1 after the tick increment; no setter [U-0160] */
 #define SGB_GF_B4               0x00000010u  /* [U-0160] */
 #define SGB_GF_B5               0x00000020u  /* [U-0160] */
 #define SGB_GF_B6               0x00000040u  /* [U-0160] */
 #define SGB_GF_B7               0x00000080u  /* [U-0160] */
-#define SGB_GF_B8               0x00000100u  /* updateWalkers sets around a call and clears after; pathStep tests */
-#define SGB_GF_B10              0x00000400u  /* toggled by key code 0x54 [U-0160] */
-#define SGB_GF_B11              0x00000800u  /* [U-0163] */
+#define SGB_GF_PATH_FOR_WALKER  0x00000100u  /* pathStep runs for an updateWalkers record: set around the call, cleared after */
+#define SGB_GF_TREES_HIDDEN     0x00000400u  /* toggled by key 'T' (code 0x54): mainLoop skips drawing tree tiles [U-0160] */
+#define SGB_GF_CLUBHOUSE_NEEDED 0x00000800u  /* clubhouse removed or course reset: the frame forces the build panel on it until placed [U-0163] */
 #define SGB_GF_B12              0x00001000u  /* [U-0163] */
-#define SGB_GF_CUSTOMIZE_ARG    0x00002000u  /* argument of customizeCharacter under SGB_GF_CUSTOMIZE_REQ [U-0162] */
+#define SGB_GF_PRO_MATCH_OFFERED 0x00002000u /* pro challenge accepted: "Play vs. a pro" live; customizeCharacter's argument (1 = the partner is the pro) under SGB_GF_CUSTOMIZE_REQ [U-0162] */
 #define SGB_GF_CUSTOMIZE_REQ    0x00004000u  /* frame head calls customizeCharacter, which clears 13 and 14 */
 #define SGB_GF_B15              0x00008000u  /* cleared with the tutorial page; stops the message timer [U-0160] */
 #define SGB_GF_B17              0x00020000u  /* [U-0160] */
-#define SGB_GF_B18              0x00040000u  /* [U-0163] */
+#define SGB_GF_HOLE_PROBES_VALID 0x00040000u /* the cached per-hole probe landing points (hole preview shots) are valid; rebuildHeightfield invalidates [U-0163, U-0017] */
 #define SGB_GF_B19              0x00080000u  /* golfer step capped at 3 while set [U-0163] */
 #define SGB_GF_B20              0x00100000u  /* [U-0160] */
 #define SGB_GF_TOURNAMENT       0x00200000u  /* loadGolfPro sets after building the field; gates save tail B */
-#define SGB_GF_B22              0x00400000u  /* [U-0163] */
-#define SGB_GF_B23              0x00800000u  /* chooseShotTarget sets and clears around its body [U-0163] */
-#define SGB_GF_FREE_MONEY       0x01000000u  /* frame head resets the purse to 10000, canAfford always 1 */
+#define SGB_GF_TOURNAMENT_READY 0x00400000u  /* tournament invitation open: the "Begin Tournament" button answers [U-0163] */
+#define SGB_GF_AI_SHOT_SEARCH   0x00800000u  /* chooseShotTarget is running: set and cleared around its body [U-0163] */
+#define SGB_GF_SANDBOX          0x01000000u  /* title item "Sandbox Mode": frame head resets the purse to 10000, canAfford always 1, 250 acres */
 #define SGB_GF_B25              0x02000000u  /* [U-0163] */
-#define SGB_GF_B26              0x04000000u  /* menu path with course type -1, startNewCourse [U-0161] */
+#define SGB_GF_CHAMPIONSHIP     0x04000000u  /* title item "Play a Championship" with course type -1; startNewCourse runs only under it [U-0161] */
 #define SGB_GF_B27              0x08000000u  /* [U-0163] */
 #define SGB_GF_STORY_FALLBACK   0x10000000u  /* theme has no text files: story files come from the standard theme */
-#define SGB_GF_CASH_KEY_USED    0x20000000u  /* set with purse += 100 by key code 0x2b; never tested */
+#define SGB_GF_CASH_KEY_USED    0x20000000u  /* set with purse += 100 by key code 0x2b; tested: the cash label gets a '*' (not sandbox) */
 #define SGB_GF_SAVE_TAIL_A      0x40000000u  /* gates save tail A; the title menu resets the word to this */
-#define SGB_GF_TOURNAMENT_ANY   (SGB_GF_TOURNAMENT | SGB_GF_B26)  /* tested together 0x4200000 */
+#define SGB_GF_TOURNAMENT_ANY   (SGB_GF_TOURNAMENT | SGB_GF_CHAMPIONSHIP)  /* tested together 0x4200000 */
 
 /* ---- g_preferences: six popup toggles (save field 85), showPreferencesMenu; -1 at the title screen ----------- */
-#define SGB_PREF_BIT0   0x01u   /* key code 0x4e toggles it [U-0166] */
-#define SGB_PREF_BIT1   0x02u   /* [U-0166] */
-#define SGB_PREF_BIT2   0x04u   /* emitGolferThought shows its text only while set [U-0166] */
-#define SGB_PREF_BIT3   0x08u   /* [U-0166] */
-#define SGB_PREF_BIT4   0x10u   /* [U-0166] */
-#define SGB_PREF_BIT5   0x20u   /* placeHabitat spawns only while set [U-0166] */
+#define SGB_PREF_SHOW_NAMES     0x01u   /* display golfer names; key code 0x4e toggles it [U-0166] */
+#define SGB_PREF_SNAPSHOTS      0x02u   /* snapshots of great shots [U-0166] */
+#define SGB_PREF_FULL_COMMENTS  0x04u   /* full explanation of golfer comments: emitGolferThought shows its text only while set [U-0166] */
+#define SGB_PREF_NEW_MEMBER_MSG 0x08u   /* message for new members [U-0166] */
+#define SGB_PREF_SHOW_THOUGHTS  0x10u   /* golfer thoughts on screen [U-0166] */
+#define SGB_PREF_ANIMALS        0x20u   /* animals and habitats: placeHabitat spawns only while set [U-0166] */
 #define SGB_PREF_COUNT  6
 
 /* ---- course type (one int8, save field 4) --------------------------------------------------------------------- */

@@ -32,7 +32,7 @@ int32_t save_game(Ctx &ctx, uint32_t name);
 // loadGame (re/analysis/save/0040b9b0): path = (championship ? the championship directory : the saved-games directory) +
 // `name`; reads the 0x64-byte header (two for a championship file) into g_textBuffer and returns the close result when
 // header_only. Otherwise reads the body (serializeCourse(1)), rewrites g_flags (bits 2 and 3 cleared, bit 2 kept from
-// the entry value, bit 30 set), clears g_panelListMode, resets two word slots to -1 and rebuilds the terrain tables
+// the entry value, bit 30 set), clears g_panelMode, resets two word slots to -1 and rebuilds the terrain tables
 // (rebuildHeightfield, rebuildTileCoverage, markTileKind11 through the registry). With `finish` set it shows the loading
 // message unless the name is the browsing save's, applies the course type (applyCourseType), reloads the world assets when
 // the type changed and refreshes the terrain. The drawing callees (drawWindow, Window::refreshFull, loadWorldAssets,
@@ -43,7 +43,7 @@ int32_t load_game(Ctx &ctx, uint32_t name, int32_t finish, int32_t header_only, 
 // loadCourse (re/analysis/save/0040b840): opens the file whose path stands in g_textBuffer, reads its 0x64-byte header
 // over the buffer; mode 2 stops there, mode 0 shows the loading message and rebuilds the interface art and bios; a second
 // header is read (mode 3 stops there) and the course body is read with deserializeCourse(1); mode 0 then clears
-// g_panelListMode, resets the two slots and rebuilds the heightfield. Returns the close result, or rebuildHeightfield's
+// g_panelMode, resets the two slots and rebuilds the heightfield. Returns the close result, or rebuildHeightfield's
 // eax for mode 0.
 int32_t load_course(Ctx &ctx, int32_t mode);
 

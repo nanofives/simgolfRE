@@ -178,7 +178,7 @@ class PanelRemap {
 // the way the frame did (P6_Cursor: screenToTile of the cursor answer into g_cursorTileX / Y, useWorld 0), read from the
 // GameState at the frame's present: screenToTile's inputs and tileToScreen's answer for every tile of the 50 x 50 grid (the
 // cache g_tileScreenX / Y where it holds a point, else worldToScreen of the tile's centre and tileToScreen's window test; nothing
-// is written to the state). ok = taken (the frame has tool previews at the cursor, unk_005a9cbc / unk_005a9cc0 are 0 and the
+// is written to the state). ok = taken (the frame has tool previews at the cursor, g_zoom2x / g_zoom2xFrame are 0 and the
 // frame's cursor tile is on screen).
 struct CursorProj {
   bool ok = false;
@@ -198,7 +198,7 @@ bool proj_tile(const CursorProj &p, int32_t px, int32_t py, int32_t &tx, int32_t
 // the zoom in g_terrainLastZoom and the rotation in g_terrain820f30[2]; the frame's sprites are projected with the same camera
 // (mainLoop writes the camera only after renderSpriteQueue, the keys and edge scroll right before the present). ok = the frame has a
 // world layer and HUD layers, the rotation is 0 / 2 / 4 / 6 and equals g_cameraRot, g_screenWidth is 800 and the doubling words
-// unk_005a9cbc / unk_005a9cc0 are 0. t_ns: the present's time (perf_now_ns), for the game frame period.
+// g_zoom2x / g_zoom2xFrame are 0. t_ns: the present's time (perf_now_ns), for the game frame period.
 // next_*: gCameraTileX / Y, g_zoomScale, g_cameraRot at the present, the camera the next frame body's cursor reads (P6_Cursor's
 // screenToTile, ML+0xa45a) project with: mainLoop's key cases (ML+0xe971..ML+0xea73) and edge scroll (ML+0xec4f..ML+0xec89) move the
 // camera after this frame's picture was drawn and before its present (Window::refreshFull ML+0xecdb).

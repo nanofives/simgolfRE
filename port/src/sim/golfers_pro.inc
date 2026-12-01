@@ -166,9 +166,9 @@ int32_t load_golf_pro(Ctx &ctx) {
         const uint32_t ph = state_va(ctx, &GameState::g_golferPhrases) + u32(t) * u32(sizeof(GolferTypePhrases));
         for (uint32_t k = 0; k < sizeof(GolferTypePhrases); ++k) ctx.mem.store<uint8_t>(ph + k, 0);
         const uint8_t b0 = static_cast<uint8_t>(pro.field(&GolfPro::look_hi).get());
-        T.field(&GolferType::look_25).set(pro.field(&GolfPro::look_25).get());
-        T.field(&GolferType::look_24).set(pro.field(&GolfPro::look_24).get());
-        T.field(&GolferType::look_27).set(pro.field(&GolfPro::look_27).get());
+        T.field(&GolferType::pants_color).set(pro.field(&GolfPro::look_25).get());
+        T.field(&GolferType::shirt_color).set(pro.field(&GolfPro::look_24).get());
+        T.field(&GolferType::skin_tone).set(pro.field(&GolfPro::look_27).get());
         T.field(&GolferType::look_23).set(
             static_cast<uint8_t>(static_cast<uint8_t>(pro.field(&GolfPro::look_lo).get()) | ((b0 & 3) << 4)));
         T.field(&GolferType::demographics).set(9);
@@ -252,7 +252,7 @@ int32_t compose_golfer_sprite(Ctx &ctx, int32_t g0) {
   int32_t D = t % 10;
   int32_t A = mul32(t, 3) % 10;
   const Ptr<GolferType> T = state_arr(ctx, &GameState::g_golferTypes) + t;
-  const int32_t app = T.field(&GolferType::body).get();
+  const int32_t app = T.field(&GolferType::face).get();
   int32_t B;
   if (app < 0x13) {
     const uint32_t tab = f2 != 0 ? state_va(ctx, &GameState::f_tab_quotes_4d55e8) : state_va(ctx, &GameState::f_tab_quotes_4d5b38);
@@ -267,15 +267,15 @@ int32_t compose_golfer_sprite(Ctx &ctx, int32_t g0) {
   if (fl & 2) C = 4;
   if (f2 == 0) A = mul32(2, t) % 3 + 1;
   const int32_t off2 = type_bit7_clear(ctx, g) != 0 ? 0 : 0x14;
-  const int32_t idx2 = add32(T.field(&GolferType::body).get(), off2);
+  const int32_t idx2 = add32(T.field(&GolferType::face).get(), off2);
   int32_t Ev = ctx.mem.load<int8_t>(state_va(ctx, &GameState::f_tab_quotes_4d55e8) + 3 + u32(mul32(68, idx2)));
   if (T.field(&GolferType::custom).get() != 0) {
-    A = T.field(&GolferType::look_24).get();
-    D = T.field(&GolferType::look_25).get();
-    B = T.field(&GolferType::look_27).get();
+    A = T.field(&GolferType::shirt_color).get();
+    D = T.field(&GolferType::pants_color).get();
+    B = T.field(&GolferType::skin_tone).get();
     ebx = T.field(&GolferType::look_23).get() & 0xf;
     C = T.field(&GolferType::look_26).get();
-    Ev = T.field(&GolferType::look_28).get();
+    Ev = T.field(&GolferType::hair_color).get();
   }
   if (rec.field(&Golfer::kind).get() == 0x20) {
     C = 4;
@@ -288,10 +288,10 @@ int32_t compose_golfer_sprite(Ctx &ctx, int32_t g0) {
   const auto l23 = T.field(&GolferType::look_23);
   const int mode = SG_NEGCTL(g_negctl_compose_golfer_sprite);
   l23.set(static_cast<uint8_t>((l23.get() & 0xf0) | static_cast<uint8_t>(ebx)));
-  T.field(&GolferType::look_24).set(static_cast<int8_t>(mode == 1 ? D : A));
-  T.field(&GolferType::look_25).set(static_cast<int8_t>(mode == 1 ? A : D));
-  T.field(&GolferType::look_27).set(static_cast<int8_t>(B));
+  T.field(&GolferType::shirt_color).set(static_cast<int8_t>(mode == 1 ? D : A));
+  T.field(&GolferType::pants_color).set(static_cast<int8_t>(mode == 1 ? A : D));
+  T.field(&GolferType::skin_tone).set(static_cast<int8_t>(B));
   T.field(&GolferType::look_26).set(static_cast<int8_t>(C));
-  T.field(&GolferType::look_28).set(static_cast<int8_t>(Ev));
+  T.field(&GolferType::hair_color).set(static_cast<int8_t>(Ev));
   return 0;
 }

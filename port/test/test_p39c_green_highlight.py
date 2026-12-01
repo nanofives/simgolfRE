@@ -173,7 +173,7 @@ def _s32(v):
 
 def _aim(portlib, st, hole, cam):
     o = objs(portlib)
-    st.write(o["g_panelListMode"][0], struct.pack("<i", 3))
+    st.write(o["g_panelMode"][0], struct.pack("<i", 3))
     st.write(o["g_playerGolfer"][0], struct.pack("<i", 0))
     st.write(o["g_golfers"][0] + 0x21, struct.pack("<b", hole))
     st.write(o["gCameraTileX"][0], struct.pack("<i", cam[0]))
@@ -252,11 +252,11 @@ def test_lines_follow_world_to_screen_and_slope(portlib):
             moved += _s32(ln[1]) != _s32(lf[1])
         assert moved == len(flat)
         assert st.image() == img1 and img0 != img1
-        # not aiming (g_panelListMode != 3) or no player golfer: no lines
+        # not aiming (g_panelMode != 3) or no player golfer: no lines
         o = objs(portlib)
-        st.write(o["g_panelListMode"][0], struct.pack("<i", 2))
+        st.write(o["g_panelMode"][0], struct.pack("<i", 2))
         assert _lines(st) == []
-        st.write(o["g_panelListMode"][0], struct.pack("<i", 3))
+        st.write(o["g_panelMode"][0], struct.pack("<i", 3))
         st.write(o["g_playerGolfer"][0], struct.pack("<i", -1))
         assert _lines(st) == []
     finally:
@@ -318,7 +318,7 @@ def test_fill_quads_are_the_tiles_corners(portlib):
         assert _fill(st)[1] == 0
         # not aiming: none
         _aim(portlib, st, 1, (11, 10))
-        st.write(objs(portlib)["g_panelListMode"][0], struct.pack("<i", 2))
+        st.write(objs(portlib)["g_panelMode"][0], struct.pack("<i", 2))
         assert _fill(st)[1] == 0
     finally:
         st.call("greenLine.square", [prev_square])

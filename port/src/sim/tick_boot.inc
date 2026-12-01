@@ -114,15 +114,15 @@ void BootSetup(u32 F) {
     cc("showLoadingScreen", 0);                                        // ML+0x359
     tc("Window::refreshFull", GS(g_rootWindow), 0);                    // ML+0x368
     cc("loadInterfaceArt", 1);                                         // ML+0x36f
-    G32(GS(unk_0058dd34)) = -1;                                        // ML+0x379
-    G32((GS(unk_0058dd34) + 4)) = -1;                                  // ML+0x381
-    G32((GS(unk_0058dd34) + 8)) = -1;                                  // ML+0x387
-    G32((GS(unk_0058dd34) + 12)) = -1;                                 // ML+0x38d
-    G32((GS(unk_0058dd34) + 16)) = -1;                                 // ML+0x393
-    G16((GS(unk_0058dd34) + 20)) = -1;                                 // ML+0x399
-    G8((GS(unk_0058dd34) + 22)) = -1;                                  // ML+0x3a0
+    G32(GS(g_terrainPaletteSlot)) = -1;                                        // ML+0x379
+    G32((GS(g_terrainPaletteSlot) + 4)) = -1;                                  // ML+0x381
+    G32((GS(g_terrainPaletteSlot) + 8)) = -1;                                  // ML+0x387
+    G32((GS(g_terrainPaletteSlot) + 12)) = -1;                                 // ML+0x38d
+    G32((GS(g_terrainPaletteSlot) + 16)) = -1;                                 // ML+0x393
+    G16((GS(g_terrainPaletteSlot) + 20)) = -1;                                 // ML+0x399
+    G8((GS(g_terrainPaletteSlot) + 22)) = -1;                                  // ML+0x3a0
     for (int i = 0; i < 0x10; i++)                                     // ML+0x3a6..ML+0x3b7 scatter 0..15 by the order table
-        GU8(GS(unk_0058dd34) + G8(GS(f_tab_bytes_4c2d28) + i)) = (u8)i;
+        GU8(GS(g_terrainPaletteSlot) + G8(GS(g_terrainPaletteTypes) + i)) = (u8)i;
     StrCpy((GS(g_ui_5694a0) + 8), (GS(f_strpool_4c6ba4) + 92));        // ML+0x3c3
     StrCpy(GS(g_unreadText569528), (GS(f_strpool_4c6ba4) + 76));       // ML+0x3e7
     StrCpy(GS(g_statusText), GS(g_str4e9a84));                         // ML+0x409 (empty default string)

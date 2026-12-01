@@ -128,8 +128,8 @@ def _world(lib, st, keep_n):
     fl = struct.unpack("<I", st.read(o["g_flags"], 4))[0]
     st.write(o["g_flags"], struct.pack("<I", fl & ~0x4200000))
     st.write(o["g_playerGolfer"], struct.pack("<i", -1))
-    st.write(o["unk_0059b738"], struct.pack("<i", 0))
-    st.write(o["unk_0059b04c"], struct.pack("<i", 0))
+    st.write(o["g_shotSearchDoneThisFrame"], struct.pack("<i", 0))
+    st.write(o["g_dbgNoFrameWait59b04c"], struct.pack("<i", 0))
     return o, live
 
 

@@ -86,7 +86,7 @@ def menu_image(lib, seed, date=0x4000, cash=900, flags=0, level=0, sites_open=tu
     img = bytearray(TS.case_image(lib, seed=seed, course_type=1, flags=flags, date=date))
     TS.put(lib, img, "g_cash_div100", struct.pack("<i", cash))
     TS.put(lib, img, "g_buildingUnlockLevel", struct.pack("<i", level))
-    TS.put(lib, img, "g_amenityUnlockMask", struct.pack("<I", rng.getrandbits(32)))
+    TS.put(lib, img, "g_landmarkUnlockMask", struct.pack("<I", rng.getrandbits(32)))
     TS.put(lib, img, "g_screenWidth", struct.pack("<i", 1024))
     TS.put(lib, img, "g_screenHeight", struct.pack("<i", 768))
     sites = list(range(16))

@@ -1296,11 +1296,11 @@ void b_terrain_toolbar(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
 // showMainRadialMenu.draw(x, y, tip) (c3fi.cpp ShowMainRadialMenu_re, the drawing; tick.cpp's showMainRadialMenu fallback
 // hands it over after its own state steps, so the blink counter g_panelState+0xc is the incremented one and tip != 0 when
 // the fallback copied the hovered spot's label into g_textBuffer): Surface_stretchBlit of g_sprites541a18 cell 0 over
-// g_sprites58b390 at (0, 0x1b3); s = nearestMenuSpot(x, y); s != -1 and s != g_panelListMode: k = the signed byte
+// g_sprites58b390 at (0, 0x1b3); s = nearestMenuSpot(x, y); s != -1 and s != g_panelMode: k = the signed byte
 // f_tab_bytes_4c7994[s], Surface_stretchBlit of g_sprites5873a8 + 0x84 k over g_sprites568fc8 + 0x58 k at the words of
-// f_tab_point16_4c7930 + 0x30 + 4 k; g_zoomScale == 4: nothing more of the next two unless unk_005a9cbc != 0, then
+// f_tab_point16_4c7930 + 0x30 + 4 k; g_zoomScale == 4: nothing more of the next two unless g_zoom2x != 0, then
 // Surface_drawScaled g_sprites5873a8 + 0x268 at the words f_tab_point16_4c7970 + 0; g_zoomScale == 1: + 0x2ec at + 4; bit 2
-// of g_flags with bit 2 of the blink counter: + 0x4d0 at + 0x14; then the mode m = g_panelListMode (unsigned, <= 4): 0
+// of g_flags with bit 2 of the blink counter: + 0x4d0 at + 0x14; then the mode m = g_panelMode (unsigned, <= 4): 0
 // Surface_stretchBlit + 0x2c / g_sprites568fc8 + 0x2c at (7, 0x1b4) and Surface_drawScaled + 0x18c at (0x22, 0x1fd); 1 + 0xb0 /
 // + 0x84 at (0x54, 0x1cf) and + 0x1b8 at (0x5f, 0x20d); 2..4 + 0x134 / + 0xdc at (0x92, 0x1f8) and + 0x1e4 at (0x8e, 0x22b);
 // tip: drawPanelBackdrop at the words of f_tab_point16_4c7930 + 4 s
@@ -1426,7 +1426,7 @@ void b_radial_menu(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
             rgb_of(g.root.px[static_cast<size_t>(kPauseBoxY + j) * static_cast<size_t>(g.root.w) + static_cast<size_t>(kPauseBoxX + i)]);
   }
   const int32_t s = static_cast<int32_t>(cm::call_peer(ctx, "nearestMenuSpot", {a[0], a[1]}).eax);
-  const int32_t mode_now = ctx.gs().g_panelListMode;
+  const int32_t mode_now = ctx.gs().g_panelMode;
   if (s != -1 && s != mode_now) {
     const int32_t k = static_cast<int8_t>(ctx.mem.load<uint8_t>(va(ctx, GSO(f_tab_bytes_4c7994, 0)) + static_cast<uint32_t>(s)));
     stretch(spr + 0x84u * static_cast<uint32_t>(k), msk + 0x58u * static_cast<uint32_t>(k), w16(GSO(f_tab_point16_4c7930, 0x30 + 4 * k)),
@@ -1435,7 +1435,7 @@ void b_radial_menu(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
   bool skip = false;
   const int32_t zoom = ctx.gs().g_zoomScale;
   if (zoom == 4) {
-    if (ctx.mem.load<int32_t>(state_va(ctx, &GameState::unk_005a9cbc)) == 0)
+    if (ctx.mem.load<int32_t>(state_va(ctx, &GameState::g_zoom2x)) == 0)
       skip = true;
     else
       scaled(spr + 0x268, w16(GSO(f_tab_point16_4c7970, 0)), w16(GSO(f_tab_point16_4c7970, 2)));
@@ -1644,7 +1644,7 @@ void bridge_length_button(Gfx &g, Ctx &ctx, int32_t a, int32_t b) {
 // M = f_w_4c2848 + 0xc: e = 0 for M 3, 1 for 0, 2 for 5, 3 for 1, 4 for 4, 5 for 2, else none; f_w_4c2848 == 0x10 or M == 0x10:
 // e = 6; M == 0x13: e = 9; with an e, Image_draw g_sprites59ba68 + 0x2c + 0x84 e at its words; g_ui_56d1a8 + 8 <= 0: Image_draw
 // g_sprites59ba68 + 0x160 at the words of entry 2; then by M (each followed by the e image again): 1 the row (-0x54, 0x208, 5),
-// 4 (g_amenityUnlockMask != 0) the row (0, 0x168, 0xe, mask), 0x13 (-0x10, 0x226, 8), 2 (0xd, 0x1a3, 5), 0x10 (0x64, 0x12f, 7).
+// 4 (g_landmarkUnlockMask != 0) the row (0, 0x168, 0xe, mask), 0x13 (-0x10, 0x226, 8), 2 (0xd, 0x1a3, 5), 0x10 (0x64, 0x12f, 7).
 // The tips (M == 4's two drawPanelBackdrop lines for a hovered row, the dwell tip after ten frames: drawMapLine bars and
 // drawCenteredText) are tooltips: reported. The dwell counter is the one showInfoCursorPanel's drawing keeps.
 void amenities_panel(Gfx &g, Ctx &ctx, int32_t a, int32_t b) {
@@ -1672,7 +1672,7 @@ void amenities_panel(Gfx &g, Ctx &ctx, int32_t a, int32_t b) {
   };
   e_image();
   if (ctx.mem.load<int32_t>(va(ctx, GSO(g_ui_56d1a8, 8))) <= 0) img(pics + 0x160, pt(2, 0), pt(2, 1));
-  const uint32_t mask = static_cast<uint32_t>(gs.g_amenityUnlockMask);
+  const uint32_t mask = static_cast<uint32_t>(gs.g_landmarkUnlockMask);
   if (M == 1) amenity_row(g, ctx, -0x54, 0x208, 5, M, 0xaa, 4, a, b, 0x28, 0, 0);
   else if (M == 4 && mask != 0) {   // roadmap S3.7: the hovered row's two drawPanelBackdrop lines
     const int32_t row = amenity_row(g, ctx, 0, 0x168, 0xe, 1, 0x64, -4, a, b, -1, mask, 0);

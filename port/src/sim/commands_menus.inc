@@ -44,21 +44,21 @@ int32_t system_popup(Ctx &ctx) {
   return show_popup(ctx, 0xfa, 0x154, 1, 1, 0);
 }
 
-// showSystemMenu (x, y): the menu-bar click. nearestMenuSpot picks the spot: 0..2 toggle the speed word
-// g_panelListMode between 5 and the spot (then f_w_4c2848[0] and [3] = -1, g_msgState53df54 = 0, -1); 3 the Information
+// showSystemMenu (x, y): the menu-bar click. nearestMenuSpot picks the spot: 0..2 toggle the panel mode
+// g_panelMode between 5 and the spot (then f_w_4c2848[0] and [3] = -1, g_msgState53df54 = 0, -1); 3 the Information
 // popup (a right button returns -0x70; the answers map to command codes, 10 shows the best scores, 11 the score
 // summary); 4 0x50; 5 the System popup (0 'S', 1 'L', 2 'C', 3 save for championship play: promptAndSaveFile, then a
 // message, or the popup again when it was cancelled; 4 rename: the course title into the text buffer, textInputBox, a
 // non-empty sanitised name goes to appendToBuffer45b8b0, else the refusal sound; 5 the preferences; 6 'n'; 7 quit:
-// unk_0059b734 = 1 and Esc); 6 '?', 7 'z', 8 'x', 9 -0x24, 10 -0x21; other spots and answers -1
+// g_exitRequested = 1 and Esc); 6 '?', 7 'z', 8 'x', 9 -0x24, 10 -0x21; other spots and answers -1
 int32_t show_system_menu(Ctx &ctx, int32_t x, int32_t y) {
   GameState &gs = ctx.gs();
   const int32_t spot = nearest_menu_spot(ctx, x, y);
-  int32_t &speed = gs.g_panelListMode;
+  int32_t &panel = gs.g_panelMode;
   switch (u32(spot)) {
-    case 0: speed = speed != 0 ? 0 : 5; break;
-    case 1: speed = speed == 1 ? 5 : 1; break;
-    case 2: speed = speed == 2 ? 5 : 2; break;
+    case 0: panel = panel != 0 ? 0 : 5; break;
+    case 1: panel = panel == 1 ? 5 : 1; break;
+    case 2: panel = panel == 2 ? 5 : 2; break;
     case 3: {
       if (gs.g_rootInput[kButton] == 2) return -0x70;
       const uint32_t text = GS(g_textBuffer);
@@ -104,7 +104,7 @@ int32_t show_system_menu(Ctx &ctx, int32_t x, int32_t y) {
           case 5: call_peer(ctx, "showPreferencesMenu", {}); return -1;
           case 6: return 0x6e;
           case 7:
-            gs.unk_0059b734 = 1;
+            gs.g_exitRequested = 1;
             return 0x1b;
           default: return -1;
         }

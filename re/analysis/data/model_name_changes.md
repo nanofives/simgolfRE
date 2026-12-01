@@ -276,3 +276,33 @@ the corpus keeps its recorded names and re/port/corpus_aliases.tsv maps them (lo
 | sound.dll | 0x1002d560 | Ch5be88_dtorA | Midi::dtor | 9_renames_sound |
 | sound.dll | 0x1002d450 | Ch5be88_ctor | Midi::ctor | 9_renames_sound |
 | sound.dll | 0x1002f740 | Ch5c3a4_ctor | dllSoundList::ctor | 9_renames_sound |
+
+## Semantics apply (2026-12-01): data names from the three static semantics passes
+
+Sources: log/semantics/{A,B,C}/proposed.tsv (evidence in re/analysis/data/semantics_golfers.md, semantics_tiles_course.md,
+semantics_shots_state.md). Globals are renamed through the names files (labels renamed or added in model_b / model_g3 /
+model_f _globals.tsv; model_merge takes the label as the symbol, the stream symbols stay), then addresses.tsv, simgolf_model.h,
+model_ctypes.py, gamestate.h / _meta.inc / _addresses.inc, saveload_fields.inc and sve_fields.tsv are regenerated. The port
+follows by log/semantics/apply/apply_renames.py; the corpus keeps its recorded names and re/port/corpus_aliases.tsv maps them
+(18 `global` rows). Struct member renames, new constants and everything skipped: log/semantics/APPLY_notes.md.
+
+| module | addr | old | new | source |
+|---|---|---|---|---|
+| golf_clean.exe | 0x005a9cc4 | unk_005a9cc4 | g_shotSimMode | U-0148 |
+| golf_clean.exe | 0x005a9ce4 | unk_005a9ce4 | g_shotNoSafeLanding | U-0149 |
+| golf_clean.exe | 0x005a9ce8 | unk_005a9ce8 | g_shotAimCorner | U-0149 |
+| golf_clean.exe | 0x0059b738 | unk_0059b738 | g_shotSearchDoneThisFrame | U-0150 |
+| golf_clean.exe | 0x005a7140 | g_shotFlags5a7140 | g_shotDilemma | U-0165 |
+| golf_clean.exe | 0x005a9cbc | unk_005a9cbc | g_zoom2x | U-0147 |
+| golf_clean.exe | 0x005a9cc0 | unk_005a9cc0 | g_zoom2xFrame | U-0147 |
+| golf_clean.exe | 0x005a9cc8 | unk_005a9cc8 | g_curCell | U-0156 |
+| golf_clean.exe | 0x004c2fa4 | g_soundVariationCycle | g_soundPitchCycle | U-0189 |
+| golf_clean.exe | 0x0059b734 | unk_0059b734 | g_exitRequested | U-0151 |
+| golf_clean.exe | 0x00567afc | g_panelListMode | g_panelMode | U-0601 |
+| golf_clean.exe | 0x00824144 | g_infoPanelToggle | g_infoPanelStoryPage | U-0170 |
+| golf_clean.exe | 0x00587ea0 | g_value587ea0 | g_messageWindowHeight | U-0172 |
+| golf_clean.exe | 0x0056a514 | unk_0056a514 | g_landmarkPick | U-0157 |
+| golf_clean.exe | 0x0059b04c | unk_0059b04c | g_dbgNoFrameWait59b04c | U-0145 |
+| golf_clean.exe | 0x0058dd34 | unk_0058dd34 | g_terrainPaletteSlot | U-0120 |
+| golf_clean.exe | 0x004c2d28 | f_tab_bytes_4c2d28 | g_terrainPaletteTypes | U-0120 |
+| golf_clean.exe | 0x00543cfc | g_amenityUnlockMask | g_landmarkUnlockMask | U-0130 |

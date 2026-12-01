@@ -1189,7 +1189,7 @@ int updateGolfers() {
         {
             int c = kClamp(edi, 0, (L70 * 7) / 128);                                    // updateGolfers+0x3059..updateGolfers+0x3073
             int div = ((GB(i, (GS(g_golfers) + 26)) & 1) ? 3 : 0) + (G<int>(GS(g_difficulty)) == 0 ? 7 : 5);   // updateGolfers+0x3078..updateGolfers+0x30d2
-            int stp = ((((G<int>(GS(unk_0059b04c)) != 0) + 1) << 6) * c) / div;               // updateGolfers+0x3085..updateGolfers+0x30d8
+            int stp = ((((G<int>(GS(g_dbgNoFrameWait59b04c)) != 0) + 1) << 6) * c) / div;               // updateGolfers+0x3085..updateGolfers+0x30d8
             if (stp < 0x1e) FLAGS(i) |= 0x80000;                                        // updateGolfers+0x30da..updateGolfers+0x30e5
             else FLAGS(i) &= ~0x80000u;                                                 // updateGolfers+0x30ed
             GD(i, GS(g_golfers)) += Dx8(GC(i, (GS(g_golfers) + 26))) * stp;                              // updateGolfers+0x30f9..updateGolfers+0x3112
@@ -1287,7 +1287,7 @@ int updateGolfers() {
                 }
             }
             if (GD(i, (GS(g_golfers) + 204)) == -1) {                                                // updateGolfers+0x35b5..updateGolfers+0x35bc
-                G<int>(GS(g_panelListMode)) = 3;                                                 // updateGolfers+0x35c2
+                G<int>(GS(g_panelMode)) = 3;                                                 // updateGolfers+0x35c2
                 G<int>(GS(g_playerGolfer)) = i;                                                 // updateGolfers+0x35cc
                 G<int>(GS(g_ui_561254)) = 0;                                                 // updateGolfers+0x35d2
                 GB(i, (GS(g_golfers) + 29)) = 0xb;                                                  // updateGolfers+0x35dc
@@ -1311,7 +1311,7 @@ int updateGolfers() {
             } else
             kPrepareShot(i, 1, -1, 0, 0);                                               // updateGolfers+0x35e8..updateGolfers+0x3610
         } else {
-            if (G<int>(GS(unk_0059b738)) != 0) { gwt.tag(kGwShotThrottle); continue; }        // updateGolfers+0x35f7..updateGolfers+0x35fd
+            if (G<int>(GS(g_shotSearchDoneThisFrame)) != 0) { gwt.tag(kGwShotThrottle); continue; }        // updateGolfers+0x35f7..updateGolfers+0x35fd
             kPrepareShot(i, 0, -1, 0, 0);                                               // updateGolfers+0x3603..updateGolfers+0x3610
         }
         // updateGolfers+0x3615
@@ -1341,7 +1341,7 @@ int updateGolfers() {
                 GB(i, (GS(g_golfers) + 29)) = 0xb;                                                  // updateGolfers+0x3705
                 bool look = false;
                 if (GB(i, (GS(g_golfers) + 34)) == 0 && (i & 1) && GW(GW(i, (GS(g_golfers) + 162)), (GS(g_golfers) + 158)) >= 0) look = true;   // updateGolfers+0x370c..updateGolfers+0x372f
-                else if (G<int>(GS(unk_0059b04c)) != 0) look = true;                          // updateGolfers+0x3731..updateGolfers+0x3738
+                else if (G<int>(GS(g_dbgNoFrameWait59b04c)) != 0) look = true;                          // updateGolfers+0x3731..updateGolfers+0x3738
                 else if ((Rand(L14 == 1 ? 0 : (SG_DEFECT(g_defect_pre_shot_gate_by_hole) ? GC(i, (GS(g_golfers) + 33)) : 1) + 4) & 0xffff) == 0) look = true;   // updateGolfers+0x373a..updateGolfers+0x375d
                 else if (FLAGS(i) & 0x4200) look = true;                                // updateGolfers+0x375f..updateGolfers+0x3768
                 if (!look) { gwt.tag(kGwAddress); continue; }                           // updateGolfers+0x3768

@@ -2,7 +2,7 @@
 // shim/src/re/c3fv.cpp (drawWorldObjects, Decide) with the purpose file log/c3/c3fv_purpose.md. P3 calls it once per frame.
 // Its simulation effects: the 128 ground animals (g_habitatSlots, 0x14-byte records) walk, idle, follow leaders and react
 // to golfers (emitGolferThought, RNG draws), the four flyers (g_skyActors, 0x10-byte records) spawn, move and leave, the
-// last sprite cell of every draw lands in unk_005a9cc8, and g_flags bit 0 is set for the duration. Dropped: the spawn
+// last sprite cell of every draw lands in g_curCell, and g_flags bit 0 is set for the duration. Dropped: the spawn
 // zoom-in blit (Surface_drawSprite and its .rdata scale), the debug index labels' drawing (the text itself is kept).
 struct World : TkBase {
   using TkBase::TkBase;
@@ -172,7 +172,7 @@ struct World : TkBase {
           int mode = 4;
           if (a.leader() != -1) mode = a.kind() == 4 ? 2 : 3;
           const int cell = cc("cellAt", cellId, lf, view);
-          G32(GS(unk_005a9cc8)) = cell;
+          G32(GS(g_curCell)) = cell;
           gfx_mover_source(kGfxMoverAnimal, i, a.x().get(), a.y().get());  // P12A fix 2 (render-only)
           cc("enqueueSprite", sx.get(), sy.get(), sy.get(), 0x1E, 0x28, cell, mode, a.kind() + 0x78);
         }
@@ -180,7 +180,7 @@ struct World : TkBase {
         int mode = 4;
         if (a.leader() != -1) mode = a.kind() == 4 ? 2 : 3;
         const int cell = cc("cellAt", cellId, lf, view);
-        G32(GS(unk_005a9cc8)) = cell;
+        G32(GS(g_curCell)) = cell;
         if (a.flags() < 0) {
           // the spawn zoom-in: Surface_drawSprite with scale k * [.rdata] + [.rdata] (drawing, dropped)
           a.flags() += 1;
@@ -217,11 +217,11 @@ struct World : TkBase {
         if ((cc("worldToScreen", X.get(), Y.get(), &sx, &sy, 0) != 0 || FarVisible(X.get(), Y.get(), sx, sy, true)) &&
             Kind(X, Y) != 0x14) {  // P33C: FarVisible
           int c = cc("cellAt", 0xF1, 0, (Date() / 1000) & 3);
-          G32(GS(unk_005a9cc8)) = c;
+          G32(GS(g_curCell)) = c;
           gfx_mover_source(kGfxMoverSky, j, X.get(), Y.get());  // P12A fix 2 (render-only)
           cc("enqueueSprite", sx + V / 2 - 0x16, sy - V / 2, sy - 1, 0x8C, 0x8C, c, 4, 0x54);
           c = cc("cellAt", 0xF0, 0, sar32(Y, 10) & 3);
-          G32(GS(unk_005a9cc8)) = c;
+          G32(GS(g_curCell)) = c;
           gfx_mover_source(kGfxMoverSky, j, X.get(), Y.get());  // P12A fix 2 (render-only)
           cc("enqueueSprite", sx.get(), sy - V + 0x16, sy.get(), 0x8C, 0x8C, c, 4, 0x54);
         }
@@ -310,7 +310,7 @@ struct World : TkBase {
           const int view = G32((GS(g_sheetRows) + 0x684)) == 8 ? ((cam - static_cast<uint8_t>(D.get()) - 2) & 7)
                                                      : (sar32(cam - static_cast<uint8_t>(D.get()) - 2, 1) & 3);
           const int c = cc("cellAt", 0x1A1, mod32(Date() / 2, Sheet(0x1A1)), view);
-          G32(GS(unk_005a9cc8)) = c;
+          G32(GS(g_curCell)) = c;
           gfx_mover_source(kGfxMoverSky, j, X.get(), Y.get());  // P12A fix 2 (render-only)
           cc("enqueueSprite", sx.get(), sy.get(), sy.get(), 0x50, 0x50, c, 4, 0x53);
           if (on && (GU8(GS(g_date)) & 0x7F) == 0) cc("playSoundAt", 0xD1, X.get(), Y.get(), 0);
@@ -328,11 +328,11 @@ struct World : TkBase {
         if ((cc("worldToScreen", X.get(), Y.get(), &sx, &sy, 0) != 0 || FarVisible(X.get(), Y.get(), sx, sy, true)) &&
             Kind(X, Y) != 0x14) {  // P33C: FarVisible
           int c = cc("cellAt", 0xF3, 0, (G32(GS(g_cameraRot)) / 2 - 2) & 3);
-          G32(GS(unk_005a9cc8)) = c;
+          G32(GS(g_curCell)) = c;
           gfx_mover_source(kGfxMoverSky, j, X.get(), Y.get());  // P12A fix 2 (render-only)
           cc("enqueueSprite", sx - 0x2C, sy.get(), sy - 1, 0xF0, 0xF0, c, 4, 0x3A);
           c = cc("cellAt", 0xF2, 0, (G32(GS(g_cameraRot)) / 2 - 2) & 3);
-          G32(GS(unk_005a9cc8)) = c;
+          G32(GS(g_curCell)) = c;
           const int lift = mul32(V - 0x20, G32(GS(g_zoomScale))) / 4;
           gfx_mover_source(kGfxMoverSky, j, X.get(), Y.get());  // P12A fix 2 (render-only)
           cc("enqueueSprite", sx.get(), sy - lift, sy.get(), 0xF0, 0xF0, c, 4, 0x3A);
@@ -365,7 +365,7 @@ struct World : TkBase {
             fr = mod32(date, Sheet(0x206));
           }
           const int c = cc("cellAt", id, fr, (G32(GS(g_cameraRot)) / 2 - D / 2 - 1) & 3);
-          G32(GS(unk_005a9cc8)) = c;
+          G32(GS(g_curCell)) = c;
           gfx_mover_source(kGfxMoverSky, j, X.get(), Y.get());  // P12A fix 2 (render-only)
           cc("enqueueSprite", sx.get(), sy.get(), G32(GS(g_tileStep4c2840)) + sy, 0x8C, 0x8C, c, 4, 0x3C);
         }

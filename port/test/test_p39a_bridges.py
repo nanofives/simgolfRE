@@ -20,12 +20,12 @@ P39A4 (log/roadmap/P39/P39A4_notes.md): P39A1's ninth row item is replaced by a 
 at two tiles every style of the row builds the pair in that style. Judged here:
 - the button: crossings.button is the hit test the press and the drawing share (only with the switch at 0 and the bridge row
   open); clickAmenityPanel on it flips the length and hands back the row's pick unchanged (its caller stores the result in
-  unk_0056a514); with the switch at 1 the same press leaves the length alone;
+  g_landmarkPick); with the switch at 1 the same press leaves the length alone;
 - crossings.pairStyle (the rule H2_Build case 5 and the cursor preview use): a row style 0..7 builds a pair only at two tiles, a
   journalled pair (8 + style) always, nothing at 1;
 - crossings.click (H2_Build case 5's play branch, the same function): every style 0..7 builds its pair in that style (the water
   tiles' low 3 flag bits, the table entry) and returns the charge 2 x the tool's price word (every style shares it); one tile
-  answers -3 (the original's branch); unk_0056a514 is put back after the build;
+  answers -3 (the original's branch); g_landmarkPick is put back after the build;
 - the sidecar keeps each pair's style (pairs of styles 2 and 6 in one save).
 Controls: 8 (the length button ignored) and 9 (the pair built in the test entries' style) read RED.
 
@@ -324,9 +324,9 @@ def _s32(v):
 
 
 def _bridge_row(portlib, st, pick=5):
-    """the amenities palette open on the bridge row with style `pick` picked (f_w_4c2848[3] = 0x13, unk_0056a514 = the pick)"""
+    """the amenities palette open on the bridge row with style `pick` picked (f_w_4c2848[3] = 0x13, g_landmarkPick = the pick)"""
     _poke(portlib, st, "f_w_4c2848", "<i", 0x13, 12)
-    _poke(portlib, st, "unk_0056a514", "<i", pick)
+    _poke(portlib, st, "g_landmarkPick", "<i", pick)
     _poke(portlib, st, "g_buildPanelSlot", "<i", 1)
 
 
@@ -343,7 +343,7 @@ def test_length_button_hit_and_press(portlib, course):
         r = _s32(st.call("clickAmenityPanel", list(BUTTON)).eax)
         assert r == 5, "the press changed the row's pick"
         assert st.call("crossings.twoMode", [2]).eax == expect
-        assert _peek(portlib, st, "unk_0056a514", "<i") == 5 and _peek(portlib, st, "f_w_4c2848", "<i", 12) == 0x13
+        assert _peek(portlib, st, "g_landmarkPick", "<i") == 5 and _peek(portlib, st, "f_w_4c2848", "<i", 12) == 0x13
     # another row open (benches, tool 1): no button
     _poke(portlib, st, "f_w_4c2848", "<i", 1, 12)
     assert hit(*BUTTON) == 0
@@ -389,7 +389,7 @@ def test_click_builds_every_style(portlib, course, mode):
     st.call("crossings.setStyle", [0])
     st.call("crossings.twoMode", [1])
     _poke(portlib, st, "g_cash_div100", "<i", 100000)
-    _poke(portlib, st, "unk_0056a514", "<i", 3)
+    _poke(portlib, st, "g_landmarkPick", "<i", 3)
     portlib.negctl(NEGCTL, mode)
     charges, styles, bits = [], [], []
     for s in range(8):
@@ -399,7 +399,7 @@ def test_click_builds_every_style(portlib, course, mode):
         bits.append([_get(st, "g_tileFlags", x, 10 + 2 * s, 2) & 7 for x in (41, 42)])
     portlib.negctl(NEGCTL, 0)
     assert charges == [2 * PRICE] * 8, "every style costs twice the bridge tool's price word"
-    assert _peek(portlib, st, "unk_0056a514", "<i") == 3, "the build left the journal's variant in unk_0056a514"
+    assert _peek(portlib, st, "g_landmarkPick", "<i") == 3, "the build left the journal's variant in g_landmarkPick"
     ok = styles == list(range(8)) and bits == [[s, s] for s in range(8)]
     assert ok == (mode == 0), f"control {mode}: styles {styles}"
 

@@ -1,5 +1,5 @@
 // P39C (re/roadmap/P39_COURSE_FEATURES.md "P39C"; log/roadmap/P39/P39C_notes.md): the whole green outlined while the player aims.
-// The original marks the player's hole while aiming (g_panelListMode == 3) with P1_flag80's blinking sprite on the cup tile only
+// The original marks the player's hole while aiming (g_panelMode == 3) with P1_flag80's blinking sprite on the cup tile only
 // (tick_frame.inc P1_flag80: g_sprite5423e8 on the tile whose flag 0x80 is set and whose low 5 flag bits equal the player's
 // golfer +0x21 byte). With the app option --green-highlight on, that sprite is replaced by an outline of the cup's whole green:
 // the green tiles (type 1) reached 8-connected from the cup tile and its 3 x 3 neighbours (P22B_OnHoleGreen's rule), a green
@@ -45,7 +45,7 @@ struct GreenOutline {
 bool green_shape_square();
 void green_shape_set_square(bool on);
 
-// the hole the original marks now: the player's golfer +0x21 byte while g_panelListMode == 3 and g_playerGolfer != -1, else 0
+// the hole the original marks now: the player's golfer +0x21 byte while g_panelMode == 3 and g_playerGolfer != -1, else 0
 int32_t green_highlight_hole(Ctx &ctx);
 // the marker's blink: bit 2 of g_date's low byte or of g_flags' low byte (P1_flag80's test)
 bool green_highlight_blink(Ctx &ctx);

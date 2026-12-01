@@ -40,7 +40,7 @@ namespace {
 //   spreadShade              1 = divisor approxDistance + 1
 //   heightBlend              1 = lower clamp bound 2 + (difficulty != 0); P38C (N != 50 only): 2 = the course type 1 falloff
 //                            band stays 16 columns
-//   golferShotReach          1 = toward_zero36 clamped to 2
+//   golferShotReach          1 = form clamped to 2
 //   markTileKind11           1 = variant 1 instead of 2
 //   spreadAllShade           1 = total capped at 0x6d5
 //   genNoise                 1 = Random::range(0xf)
@@ -271,7 +271,7 @@ int32_t eval_placement_area(Ctx &ctx, int32_t x, int32_t y, int32_t n, int32_t k
   const Grid<int8_t> ty = types(ctx);
   const Grid<uint16_t> fl = flags(ctx);
   // the type record's bytes +0x24 (amount) and +0x26 (collar group) read as signed bytes
-  const auto amount = [&](int32_t t) { return static_cast<int32_t>(attr(ctx, t).field(&TileTypeAttr::u24).get()); };
+  const auto amount = [&](int32_t t) { return static_cast<int32_t>(attr(ctx, t).field(&TileTypeAttr::removal_cost).get()); };
   int32_t sum = 0;
   bool open_border = false;
   const bool ignore_border = SG_NEGCTL(g_negctl_eval_placement) == 1;
@@ -586,7 +586,7 @@ int32_t golfer_shot_reach(Ctx &ctx, int32_t i) {
     if (ce & 1) v += sk[0] * 4 - 20;
     if ((ce & 2) && !k) v += (sk[1] - 5) * 6;
   }
-  const int8_t ee = gp.field(&Golfer::toward_zero36).get();
+  const int8_t ee = gp.field(&Golfer::form).get();
   if (ee > 0) v += clamp(ee, 0, SG_NEGCTL(g_negctl_golfer_shot_reach) == 1 ? 2 : 3) * v / 24;
   if (flag1) v = add32(v, mul32(ctx.gs().g_activeObjectLevel[10], 15));
   const int8_t m2 = walk_of(ctx, k);

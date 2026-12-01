@@ -76,8 +76,8 @@ typedef struct F_Location {
     int16_t v3a;                    /* +0x3a */
     int16_t v3c;                    /* +0x3c */
     uint8_t b3e;                    /* +0x3e */
-    uint8_t b3f;                    /* +0x3f */
-    uint8_t b40;                    /* +0x40 */
+    uint8_t setting;                /* +0x3f 0 inland, 1 coastal, 2 island (enum CourseSetting) [U-0159] */
+    uint8_t relief;                 /* +0x40 0 flat, 1 rolling, 2 hilly (enum CourseRelief) [U-0159] */
     char text41[65];                /* +0x41 NUL-terminated text (U-0500) */
 } F_Location;
 SG_STATIC_ASSERT(sizeof(F_Location) == 0x82, f_location);

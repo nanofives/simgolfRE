@@ -13,12 +13,12 @@ int32_t hit_golfer_panel(Ctx &ctx, int32_t x, int32_t y) {
   if (near(0x139, 0x224, 15)) r = 2;
   if (near(0x139, 0x244, 15)) r = 3;
   // P27A fix 5 (hitGolferPanel.shotButtonsAsDrawn = 0): the shot buttons answer where drawGolferActionPanel draws them live
-  bool shots = ctx.gs().g_panelListMode == 3, greyed = false;
+  bool shots = ctx.gs().g_panelMode == 3, greyed = false;
   if (!SG_DEFECT(g_defect_shot_buttons_as_drawn)) {
     const GameState &gs = ctx.gs();
     const int32_t p = gs.g_playerGolfer;
     shots = false;
-    if ((gs.g_panelListMode == 3 || gs.g_panelListMode == 4) && p != -1) {
+    if ((gs.g_panelMode == 3 || gs.g_panelMode == 4) && p != -1) {
       const uint32_t rec = state_va(ctx, &GameState::g_golfers) + (u32(p) << 8);
       if (ctx.mem.load<int32_t>(rec + 0xcc) == -1) {  // not in a match (the scorecard is drawn there instead)
         shots = true;
@@ -163,12 +163,12 @@ int32_t employee_action(Ctx &ctx, int32_t r) {
   const int mode = SG_NEGCTL(g_negctl_employee_action);
   if (r == -3) {
     gs.g_ui_561254 = 0;
-    gs.g_panelListMode = 4;
+    gs.g_panelMode = 4;
     return -1;
   }
   if (r == -2) {
     gs.g_ui_561254 = 0;
-    gs.g_panelListMode = 2;
+    gs.g_panelMode = 2;
     return -1;
   }
   int32_t &sel = gs.g_employeePanelMode;
@@ -247,7 +247,7 @@ int32_t employee_view_action(Ctx &ctx, int32_t r) {
     }
   }
   if (r == -3) {
-    gs.g_panelListMode = 4;
+    gs.g_panelMode = 4;
   } else if (r == -4) {
     gs.g_ui_59ca54 = 1;
     gs.g_ui_561254 = 1;
@@ -295,7 +295,7 @@ int32_t golfer_panel_action(Ctx &ctx, int32_t spot) {
     case 6: gs.g_playerShotStyle = 1; return -1;
     case 7: gs.g_playerShotStyle = mode == 1 ? 4 : 3; return -1;
     case 8: gs.g_playerShotStyle = 4; return -1;
-    case 9: gs.g_panelListMode = 2; return -1;
+    case 9: gs.g_panelMode = 2; return -1;
     case 10:
       gs.g_ui_59ca54 = 1;
       gs.g_ui_561254 = 1;
@@ -342,7 +342,7 @@ int32_t build_tool_action(Ctx &ctx, int32_t r) {
   const int mode = SG_NEGCTL(g_negctl_build_tool);
   if (r == -2) {
     gs.g_buildPanelPick = 0;
-    gs.g_panelListMode = 1;
+    gs.g_panelMode = 1;
     gs.g_flags &= ~2u;
     return -1;
   }
@@ -353,7 +353,7 @@ int32_t build_tool_action(Ctx &ctx, int32_t r) {
     cat(ctx, GS(g_textBuffer), GS(f_strpool_4c7de0) + 0x9c);
     gs.g_flags &= ~2u;
     gs.g_buildPanelPick = 0;
-    gs.g_panelListMode = 1;
+    gs.g_panelMode = 1;
     return help_window(ctx, "clickBuildTool433d30");
   }
   if (r >= 0) {
@@ -383,7 +383,7 @@ int32_t building_action(Ctx &ctx, int32_t r) {
   }
   if (r == -2) {
     gs.g_buildPanelPick = 1;
-    gs.g_panelListMode = 1;
+    gs.g_panelMode = 1;
     return 0;
   }
   if (r == -1) return -1;
@@ -466,7 +466,7 @@ int32_t amenity_action(Ctx &ctx, int32_t r) {
   }
   if (r == -2) {
     gs.g_buildPanelSlot = 0;
-    gs.g_panelListMode = 0;
+    gs.g_panelMode = 0;
   }
   const int32_t m = tool;
   if (m == 4 || m == 2 || m == 1 || m == 0x10 || m == 0x13) {
@@ -499,7 +499,7 @@ int32_t slot_action(Ctx &ctx, int32_t r) {
       help_window(ctx, "clickSlotPanel");
     } else if (r == 0x16) {
       gs.g_buildPanelSlot = 1;
-      gs.g_panelListMode = 0;
+      gs.g_panelMode = 0;
     }
   }
   return mode == 2 ? 0 : rng_range(ctx, 3);
@@ -512,7 +512,7 @@ int32_t handle_employee_action(Ctx &ctx, int32_t x, int32_t y) { return employee
 void view_panel_wheel(Ctx &ctx) {
   const int32_t n = view_take_wheel(ctx);
   GameState &gs = ctx.gs();
-  if (n == 0 || gs.g_panelListMode != 2) return;
+  if (n == 0 || gs.g_panelMode != 2) return;
   for (int32_t k = 0; k < (n < 0 ? -n : n); ++k) {
     if (gs.g_ui_561254 != 0) {  // the staff list (drawEmployeeDetailPanel): up while scrolled, down while its arrow is drawn (> 8)
       if (n > 0 && gs.g_ui_5aa558 != 0) employee_action(ctx, 2);
@@ -534,7 +534,7 @@ int32_t click_employee_view(Ctx &ctx, int32_t x, int32_t y) {
 // detail flag g_ui_561254 is set (clickGolferPanel+0x0..+0x21), but drawGolferActionPanel draws the golfer panel in mode 3 whatever
 // that flag (drawGolferActionPanel+0x0..+0x15); with the switch at 0 a mode-3 press answers the golfer panel it draws
 bool golfer_panel_takes_press(const GameState &gs) {
-  return gs.g_ui_561254 == 0 || (!SG_DEFECT(g_defect_shot_buttons_as_drawn) && gs.g_panelListMode == 3);
+  return gs.g_ui_561254 == 0 || (!SG_DEFECT(g_defect_shot_buttons_as_drawn) && gs.g_panelMode == 3);
 }
 // P32B item 4 (clickGolferPanel.namePlateCentresCamera = 0): the golfer whose name plate of the match scorecard is under (x, y), or
 // -1. The plates of the scorecard art (g_sprites541a18 + 0x108 drawn at (0x129, 0x1ed), measured on JoeCoolPanel.pcx): the upper one
@@ -577,7 +577,7 @@ int32_t pick_building(Ctx &ctx, int32_t x, int32_t y) {
 int32_t amenity_row_at(Ctx &ctx, int32_t a, int32_t b);  // commands_layout.inc
 int32_t click_amenity_panel(Ctx &ctx, int32_t x, int32_t y) {
   // P39A4 (scenicBridge.twoTile = 0, crossings.h): a press on the bridge length button beside the open bridge row switches one /
-  // two tiles; the row's pick is kept (the caller stores the result in unk_0056a514, so it gets the current pick back), with
+  // two tiles; the row's pick is kept (the caller stores the result in g_landmarkPick, so it gets the current pick back), with
   // panelListSelect's list-pick sound 0xfc (a state with no sound bank, headless, throws MissingResource there: the press still
   // counts, the sound is only feedback)
   if (crossings_length_button_hit(ctx, x, y)) {
@@ -586,7 +586,7 @@ int32_t click_amenity_panel(Ctx &ctx, int32_t x, int32_t y) {
       call_optional(ctx, "playSound", {0xfc, 0x50, 0, 0, 0});
     } catch (const MissingResource &) {
     }
-    return ctx.gs().unk_0056a514;
+    return ctx.gs().g_landmarkPick;
   }
   const int32_t r = pick_amenity(ctx, x, y);
   // P27A fix 7 (clickAmenityPanel.blankPressPicksHovered = 0): a press on no hotspot commits a row item only when one is under the

@@ -220,7 +220,7 @@ def _panel_image(lib, rng) -> bytes:
     p32("g_screenWidth", 800)
     for n in ("g_ui_561254", "g_buildPanelSlot", "g_buildPanelPick", "g_ui_59ca54"):
         p32(n, rng.choice([0, 0, 1]))
-    p32("g_panelListMode", rng.randrange(5))
+    p32("g_panelMode", rng.randrange(5))
     p32("g_flags", rng.getrandbits(32) & rng.choice([0xFFFFFFFF, 0x00406002, 0x04200000, 0x2000]))
     p32("g_holesPlusOne", rng.choice([0, 1, 2, 5, 12, 19]))
     p32("g_playerGolfer", rng.choice([-1, -1, 3]))
@@ -356,7 +356,7 @@ def panel_cases(lib, name, n, seed):
                 if rng.random() < 0.4:
                     put32(lib, img, "g_golfers", -1, 0x100 * g + 8)
         if fam == "golfer":
-            put32(lib, img, "g_panelListMode", rng.choice([3, 3, 0, 4]))
+            put32(lib, img, "g_panelMode", rng.choice([3, 3, 0, 4]))
             put32(lib, img, "g_playerGolfer", rng.choice([-1, -1, -1, 3]))
             put32(lib, img, "g_flags", rng.choice([0, 0x2000, 0x400000, 0x402000, 0x4200000, rng.getrandbits(32)]))
             put32(lib, img, "g_holesPlusOne", rng.choice([0, 1, 2, 5]))
@@ -371,7 +371,7 @@ def panel_cases(lib, name, n, seed):
         if rng.random() < 0.08:
             x, y = rng.randrange(-20, 820), rng.randrange(-20, 620)
         if fam == "list":   # panelListSelect (item, direct): the list, the mode and the tool tables it reads
-            put32(lib, img, "g_panelListMode", rng.choice([0, 1, 1, 2, 2, 3, 3, 4, 5]))
+            put32(lib, img, "g_panelMode", rng.choice([0, 1, 1, 2, 2, 3, 3, 4, 5]))
             count = rng.choice([0, 1, 5, 20, 0x99])
             put32(lib, img, "g_panelListCount", count)
             for k in range(0x264 // 4):
@@ -382,7 +382,7 @@ def panel_cases(lib, name, n, seed):
             for k in range(tsize // 0x30):
                 img[toff + 0x30 * k + 0x26] = rng.choice([0xD, 0xD, 0, 3, 0xC])
             put32(lib, img, "g_difficulty", rng.choice([0, 2, 3, 4, 5, -1]))
-            put32(lib, img, "g_amenityUnlockMask", rng.choice([0, 0, 1, 0x3FFF]))
+            put32(lib, img, "g_landmarkUnlockMask", rng.choice([0, 0, 1, 0x3FFF]))
             put32(lib, img, "g_panelSelectPending", rng.choice([-1, 0, 3]))
             for g in range(152):   # golfers whose record word +8 is -1
                 if rng.random() < 0.3:
@@ -456,7 +456,7 @@ LAYOUT_DROPPED = [0x00473F60, 0x00473E60, 0x00473CB0, 0x004762D0, 0x004049D0, 0x
                   0x00480C80]
 # what the port deliberately does not reproduce (object, offset, length): drawing scratch and hover counters
 LAYOUT_MASK = [("g_textBuffer", 0, None), ("g_panelState", 4, 4), ("g_ui_5aa554", 0, None), ("g_ui_5aa6b8", 0xC, 4),
-               ("g_value587ea0", 0, None), ("g_infoPanelNumBuf", 0, None),
+               ("g_messageWindowHeight", 0, None), ("g_infoPanelNumBuf", 0, None),
                ("g_panelNumberText", 0, None)]
 HIRE = 0x0040AA80   # hireEmployee: phase 3.7a's; stubbed (a gap) while no module registers it
 
@@ -482,7 +482,7 @@ def _layout_image(lib, rng, name) -> bytes:
     p32("g_ui_561254", 1 if rng.random() < (0.7 if name in ("drawEmployeeDetailPanel", "drawGolferActionPanel") else 0.2) else 0)
     p32("g_buildPanelSlot", 1 if rng.random() < 0.6 else 0)
     p32("f_w_4c2848", rng.choice([1, 4, 0x13, 2, 0x10, 0, 3, -1]), 12)
-    p32("g_amenityUnlockMask", rng.choice([0, 0x3FFF, rng.getrandbits(14), 1]))
+    p32("g_landmarkUnlockMask", rng.choice([0, 0x3FFF, rng.getrandbits(14), 1]))
     p32("g_employeePanelMode", rng.choice([-1, -1, 0, 1, 3, 7]))
     p32("g_ui_5aa558", rng.choice([0, 0, 2, 4, 6]))
     p32("g_ui_5aa6b8", rng.choice([0, 3, 7, 8, 10, 20]), 8)
@@ -490,7 +490,7 @@ def _layout_image(lib, rng, name) -> bytes:
     p32("g_ui_59ca54", rng.choice([0, 1, 1]))
     p32("g_zoomScale", rng.choice([1, 2, 4, 4]))
     p32("g_lastAllocatedGolfer", rng.randrange(0x98))
-    p32("g_panelListMode", rng.choice([0, 3, 4]))
+    p32("g_panelMode", rng.choice([0, 3, 4]))
     off, _ = objs(lib)["g_walkers"]
     for k in range(64):   # employee records: type byte +0x13 (negative = employee), flags +0x12, animation words +0x1c / +0x1e
         r = off + 0x4C * k
@@ -831,7 +831,7 @@ def widget_cases(lib, name, n, seed):
             px, py = pts[5] if k < 0.4 else pts[3] if k < 0.6 else rng.choice(pts)   # 5 System, 3 Information
             j = rng.choice([0, 4, 12, 30, 60])
             args = [px + rng.randrange(-j, j + 1), py + rng.randrange(-j, j + 1)]
-            put32(lib, img, "g_panelListMode", rng.choice([0, 1, 2, 5, 3]))
+            put32(lib, img, "g_panelMode", rng.choice([0, 1, 2, 5, 3]))
             put32(lib, img, "g_rootInput", rng.choice([0, 1, 2, 2]), 0x10)
             put32(lib, img, "g_rootInput", 0 if rng.random() < 0.85 else 1, 0x1c)   # the click flag: the first pump clears the button
             text = b"x"

@@ -462,7 +462,7 @@ int32_t load_game(Ctx &ctx, uint32_t name, int32_t finish, int32_t header_only, 
   else crossings_clear(ctx);
   gs.g_flags = (((gs.g_flags & 0xFFFFFFF3u) | (mode == 1 ? 0u : (flags0 & 4u))) | (mode == 2 ? 0u : 0x40000000u));
   if (!SG_DEFECT(g_defect_cheat_mark_kept)) gs.g_flags &= ~(1u << 29);  // P35E item 10: the file's cash mark is not kept
-  gs.g_panelListMode = 0;
+  gs.g_panelMode = 0;
   gs.f_w_4c2848[3] = -1;
   gs.f_w_4c2848[0] = -1;
   peer(ctx, "rebuildHeightfield", {});
@@ -510,7 +510,7 @@ int32_t load_course(Ctx &ctx, int32_t mode) {
   f.pos = std::min(f.pos + 8, f.data.size());
   int32_t r = f.close(ctx);
   if (mode == 0) {
-    gs.g_panelListMode = 0;
+    gs.g_panelMode = 0;
     if (neg != 3) {
       gs.f_w_4c2848[3] = -1;
       gs.f_w_4c2848[0] = -1;
@@ -1433,7 +1433,7 @@ int32_t course_action_menu(Ctx &ctx) {
     vstrcat(ctx.mem, text, p4c4e60);
     vstrcpy(ctx.mem, text, p4e3e7c + 0x14);
     gs.g_cash_div100 = sub32(gs.g_cash_div100, cost_of(c));
-    gs.g_amenityUnlockMask |= 1u << ((u32(c) + (mode == 2 ? 1u : 0u)) & 31u);
+    gs.g_landmarkUnlockMask |= 1u << ((u32(c) + (mode == 2 ? 1u : 0u)) & 31u);
     const int32_t sound = static_cast<int8_t>(rec_byte(ctx, c, 4));
     if (sound == 0) {
       peer_optional(ctx, "playSound", {0x33, 0x64, 0, 0, 0});

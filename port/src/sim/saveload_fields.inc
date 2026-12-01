@@ -47,7 +47,7 @@ static const SaveField kSerializeFields[] = {
     {offsetof(GameState, g_holeNoticeMask) + 0x0u, 0x4u},  // ser 42: g_holeNoticeMask+0x0
     {offsetof(GameState, g_lastAllocatedGolfer) + 0x0u, 0x4u},  // ser 43: g_lastAllocatedGolfer+0x0
     {offsetof(GameState, g_financeYears) + 0x0u, 0x7d0u},  // ser 44: g_financeYears+0x0
-    {offsetof(GameState, g_amenityUnlockMask) + 0x0u, 0x4u},  // ser 45: g_amenityUnlockMask+0x0
+    {offsetof(GameState, g_landmarkUnlockMask) + 0x0u, 0x4u},  // ser 45: g_landmarkUnlockMask+0x0
     {offsetof(GameState, g_proChallenger) + 0x0u, 0x4u},  // ser 46: g_proChallenger+0x0
     {offsetof(GameState, g_visitor60Count) + 0x0u, 0x4u},  // ser 47: g_visitor60Count+0x0
     {offsetof(GameState, g_ratingMilestone) + 0x0u, 0x4u},  // ser 48: g_ratingMilestone+0x0
@@ -128,7 +128,7 @@ static const SaveField kDeserializeFields[] = {
     {offsetof(GameState, g_freeUnlockMask) + 0x0u, 0x4u},  // des 35: g_freeUnlockMask+0x0
     {offsetof(GameState, g_holeNoticeMask) + 0x0u, 0x4u},  // des 36: g_holeNoticeMask+0x0
     {offsetof(GameState, g_lastAllocatedGolfer) + 0x0u, 0x4u},  // des 37: g_lastAllocatedGolfer+0x0
-    {offsetof(GameState, g_amenityUnlockMask) + 0x0u, 0x4u},  // des 38: g_amenityUnlockMask+0x0
+    {offsetof(GameState, g_landmarkUnlockMask) + 0x0u, 0x4u},  // des 38: g_landmarkUnlockMask+0x0
     {offsetof(GameState, g_visitor60Count) + 0x0u, 0x4u},  // des 39: g_visitor60Count+0x0
     {offsetof(GameState, g_ratingMilestone) + 0x0u, 0x4u},  // des 40: g_ratingMilestone+0x0
     {offsetof(GameState, g_holePoints) + 0x0u, 0x1c8u},  // des 41: g_holePoints+0x0

@@ -3207,7 +3207,7 @@ void queue_label(Gfx &g, Ctx &ctx, const uint32_t *a, int32_t xoff) {
   if (sv > 4) c2 = 0x80001304u;
   if (sv > 6) c2 = 0x800023e8u;
   if (sv < 0) c2 = 0x80000000u;
-  if (gs.g_panelListMode == 2 && !(gs.g_flags & (1u << 21))) {
+  if (gs.g_panelMode == 2 && !(gs.g_flags & (1u << 21))) {
     const int32_t y9 = add32(ay, 9);
     call_body(g, ctx, "Widget_fillRect", {root, u(add32(ax, -12)), u(y9), u(add32(ax, 12)), u(y9), 0x80000000u});
     const int32_t s4 = static_cast<int32_t>(m.load<int16_t>(rec + 0xa4)) - 4;

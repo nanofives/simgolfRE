@@ -10,7 +10,7 @@ struct Leaves : TkBase {
   // arg / sound, the display time strlen / (3 or 4) + 16 into g_messageTimer, -prio into the delay for prio < 0, and two
   // RNG draws (the ticker position: range(600), range(200) + 200). Returns 1 when shown.
   int startMessage(int arg, int prio, int sound) {
-    if (((GU8(GS(g_ui_569498)) != 0 || gs().g_msgState53df54 != 0) && prio <= 0) || gs().g_panelListMode == 3) return 0;
+    if (((GU8(GS(g_ui_569498)) != 0 || gs().g_msgState53df54 != 0) && prio <= 0) || gs().g_panelMode == 3) return 0;
     gs().g_msgState53df54 = 0;
     StrCpy(GS(unk_005a6d40), kBuf);
     GU8(GS(g_ui_569498)) = 1;
@@ -82,7 +82,7 @@ struct Leaves : TkBase {
   }
 
   // drawWindow(x, y, p3, mode) (c3ei.cpp), simulation part: with a portrait selection (f_w_4c2e00+8 >= 0) drawThoughtBubble's
-  // composeGolferSprite. The window height it stores into the hidden word g_value587ea0 (mainLoop reads it) comes from
+  // composeGolferSprite. The window height it stores into the hidden word g_messageWindowHeight (mainLoop reads it) comes from
   // wrapMessageBuffer's line count, measured with the renderer's font (Text_put): made through commands.windowHeight when the
   // context has a TextMetrics provider (phase 4), not computed without one (U-0921). The frames, blits, the text drawing and
   // the sound are drawing / audio. Returns 0 (no frame code reads the result).
@@ -91,7 +91,7 @@ struct Leaves : TkBase {
     (void)y;
     (void)p3;
     (void)mode;
-    if (text_metrics(ctx)) G32(GS(g_value587ea0)) = cc("commands.windowHeight");
+    if (text_metrics(ctx)) G32(GS(g_messageWindowHeight)) = cc("commands.windowHeight");
     // phase 5: an attached graphics backend draws the frame and the text (gfx.cpp b_draw_window; with a golfer selected the
     // simfoto family's drawWindow.golfer, roadmap S2.11, which also needs the unclamped height in the fifth slot)
     if (g_gfx_attached.load(std::memory_order_relaxed) != 0) {

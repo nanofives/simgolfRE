@@ -60,7 +60,7 @@ struct GameState {
     uint32_t f_ptrtab_4c2ca8[26];                            // +0x001ca8 pointer
     int8_t f_tab_bytes_4c2d10[21];                           // +0x001d10 const
     uint8_t gap_001d25[3];                                   // +0x001d25 unmodeled
-    int8_t f_tab_bytes_4c2d28[16];                           // +0x001d28 const
+    int8_t g_terrainPaletteTypes[16];                        // +0x001d28 const
     F_Point16 f_tab_point16_4c2d38[50];                      // +0x001d38 const
     int32_t f_w_4c2e00[5];                                   // +0x001e00 sim H7
     int32_t g_proChallenger;                                 // +0x001e14 sim saved
@@ -79,7 +79,7 @@ struct GameState {
     uint8_t gap_001f9a[2];                                   // +0x001f9a unmodeled
     int32_t g_cameraGoalX;                                   // +0x001f9c sim
     int32_t g_heightRelief;                                  // +0x001fa0 sim
-    int8_t g_soundVariationCycle[36];                        // +0x001fa4 audio
+    int8_t g_soundPitchCycle[36];                            // +0x001fa4 audio
     int32_t g_debugShotGolfer;                               // +0x001fc8 sim
     int32_t g_shotRedrawGolfer;                              // +0x001fcc sim
     uint8_t gap_001fd0[4];                                   // +0x001fd0 unmodeled
@@ -756,7 +756,7 @@ struct GameState {
     uint32_t g_jpegRowCursor;                                // +0x082cf0 pointer
     int32_t unk_00543cf4;                                    // +0x082cf4 sim
     uint32_t unk_00543cf8;                                   // +0x082cf8 sim
-    uint32_t g_amenityUnlockMask;                            // +0x082cfc sim saved
+    uint32_t g_landmarkUnlockMask;                           // +0x082cfc sim saved
     int32_t g_cachedCameraTileY;                             // +0x082d00 sim
     int32_t g_cachedCameraTileX;                             // +0x082d04 sim
     int32_t g_cursorTileX;                                   // +0x082d08 sim
@@ -791,7 +791,7 @@ struct GameState {
     int32_t g_tutorialPage;                                  // +0x0a6a18 sim
     uint32_t g_eventFlags567a1c;                             // +0x0a6a1c sim
     SpriteRef g_sprites567a20[5];                            // +0x0a6a20 pointer
-    int32_t g_panelListMode;                                 // +0x0a6afc ui H3
+    int32_t g_panelMode;                                     // +0x0a6afc ui H3
     int32_t g_ui_567b00;                                     // +0x0a6b00 ui
     int32_t g_tournamentPurse;                               // +0x0a6b04 sim saved
     SpriteRef g_sprite567b08;                                // +0x0a6b08 pointer
@@ -823,7 +823,7 @@ struct GameState {
     uint8_t g_tileVariant[2500];                             // +0x0a888c sim saved
     SpriteRef g_surfaces56a250[16];                          // +0x0a9250 pointer
     uint32_t unk_0056a510;                                   // +0x0a9510 pointer
-    int32_t unk_0056a514;                                    // +0x0a9514 sim
+    int32_t g_landmarkPick;                                  // +0x0a9514 sim
     int32_t unk_0056a518;                                    // +0x0a9518 sim
     int32_t g_nextArrivalOrder;                              // +0x0a951c sim H0 saved
     int32_t unk_0056a520;                                    // +0x0a9520 sim
@@ -892,7 +892,7 @@ struct GameState {
     Image g_image587ae8;                                     // +0x0c6ae8 pointer
     char g_pendingCourseInfo[220];                           // +0x0c6da0 sim
     uint8_t gap_0c6e7c[36];                                  // +0x0c6e7c unmodeled
-    int32_t g_value587ea0;                                   // +0x0c6ea0 hidden H2
+    int32_t g_messageWindowHeight;                           // +0x0c6ea0 hidden H2
     uint8_t gap_0c6ea4[4];                                   // +0x0c6ea4 unmodeled
     SpriteRef g_surfaces587ea8[224];                         // +0x0c6ea8 pointer
     char g_textBuf[16];                                      // +0x0c9528 sim H2
@@ -914,7 +914,7 @@ struct GameState {
     SpriteRef g_sprites58ccb8[39];                           // +0x0cbcb8 pointer
     int32_t g_courseYards;                                   // +0x0cc36c sim saved
     uint8_t g_pathGrid[2500];                                // +0x0cc370 sim H2
-    uint8_t unk_0058dd34[23];                                // +0x0ccd34 sim
+    uint8_t g_terrainPaletteSlot[23];                        // +0x0ccd34 sim
     uint8_t gap_0ccd4b[5];                                   // +0x0ccd4b unmodeled
     GolfPro g_golfPros[100];                                 // +0x0ccd50 sim
     int32_t g_playerShotStyle;                               // +0x0ce330 sim
@@ -930,11 +930,11 @@ struct GameState {
     int32_t g_nextGolferSlot;                                // +0x0d9e7c sim H0 saved
     HolePoints g_holePoints[19];                             // +0x0d9e80 sim saved
     int32_t g_lastStoryAdvanceDate;                          // +0x0da048 sim H0 saved
-    int32_t unk_0059b04c;                                    // +0x0da04c sim
+    int32_t g_dbgNoFrameWait59b04c;                          // +0x0da04c sim
     SpriteRef g_surfaces59b050[40];                          // +0x0da050 pointer
     int32_t g_challengeLevel;                                // +0x0da730 sim saved
-    int32_t unk_0059b734;                                    // +0x0da734 sim
-    int32_t unk_0059b738;                                    // +0x0da738 sim H2
+    int32_t g_exitRequested;                                 // +0x0da734 sim
+    int32_t g_shotSearchDoneThisFrame;                       // +0x0da738 sim H2
     int32_t unk_0059b73c;                                    // +0x0da73c sim
     SpriteRef g_sprite59b740;                                // +0x0da740 pointer
     int32_t g_loopCounter59b76c[2];                          // +0x0da76c render
@@ -996,7 +996,7 @@ struct GameState {
     int16_t g_year;                                          // +0x0e5d3c sim
     uint8_t gap_0e5d3e[2];                                   // +0x0e5d3e unmodeled
     char unk_005a6d40[1024];                                 // +0x0e5d40 sim H2
-    uint32_t g_shotFlags5a7140;                              // +0x0e6140 sim H2
+    uint32_t g_shotDilemma;                                  // +0x0e6140 sim H2
     int32_t g_messageTimer;                                  // +0x0e6144 sim H2
     Image g_image5a7148;                                     // +0x0e6148 pointer
     uint8_t gap_0e6400[4];                                   // +0x0e6400 unmodeled
@@ -1019,10 +1019,10 @@ struct GameState {
     int32_t g_awardLots;                                     // +0x0e8cb0 sim saved
     int32_t g_awardCashThousands;                            // +0x0e8cb4 sim
     int32_t g_rankComponent3;                                // +0x0e8cb8 sim
-    int32_t unk_005a9cbc;                                    // +0x0e8cbc sim
-    int32_t unk_005a9cc0;                                    // +0x0e8cc0 sim
-    int32_t unk_005a9cc4;                                    // +0x0e8cc4 sim
-    int32_t unk_005a9cc8;                                    // +0x0e8cc8 sim H2
+    int32_t g_zoom2x;                                        // +0x0e8cbc sim
+    int32_t g_zoom2xFrame;                                   // +0x0e8cc0 sim
+    int32_t g_shotSimMode;                                   // +0x0e8cc4 sim
+    int32_t g_curCell;                                       // +0x0e8cc8 sim H2
     int32_t unk_005a9ccc;                                    // +0x0e8ccc sim H2
     int8_t unk_005a9cd0;                                     // +0x0e8cd0 sim
     uint8_t gap_0e8cd1[3];                                   // +0x0e8cd1 unmodeled
@@ -1030,8 +1030,8 @@ struct GameState {
     int32_t unk_005a9cd8;                                    // +0x0e8cd8 sim
     int32_t unk_005a9cdc;                                    // +0x0e8cdc sim
     int32_t g_shotPowerRingIndex;                            // +0x0e8ce0 hidden H2
-    int32_t unk_005a9ce4;                                    // +0x0e8ce4 sim H2
-    int32_t unk_005a9ce8;                                    // +0x0e8ce8 sim H2
+    int32_t g_shotNoSafeLanding;                             // +0x0e8ce4 sim H2
+    int32_t g_shotAimCorner;                                 // +0x0e8ce8 sim H2
     uint8_t gap_0e8cec[4];                                   // +0x0e8cec unmodeled
     int32_t g_employeeViewList[152];                         // +0x0e8cf0 ui
     int32_t g_panelState[7];                                 // +0x0e8f50 ui H3
@@ -1130,7 +1130,7 @@ struct GameState {
     uint8_t g_tileShadeB[2500];                              // +0x36276c sim
     int32_t g_infoPanelTab;                                  // +0x363130 sim
     char g_infoPanelNumBuf[16];                              // +0x363134 hidden H2
-    int32_t g_infoPanelToggle;                               // +0x363144 sim
+    int32_t g_infoPanelStoryPage;                            // +0x363144 sim
     uint32_t g_color16Lut;                                   // +0x363148 pointer
     uint8_t gap_36314c[16];                                  // +0x36314c unmodeled
     int32_t g_spriteSortKey[1024];                           // +0x36315c render H4
@@ -1478,7 +1478,7 @@ static_assert(offsetof(GameState, gap_001ca6) == 0x1ca6 && sizeof(GameState::gap
 static_assert(offsetof(GameState, f_ptrtab_4c2ca8) == 0x1ca8 && sizeof(GameState::f_ptrtab_4c2ca8) == 0x68, "f_ptrtab_4c2ca8");
 static_assert(offsetof(GameState, f_tab_bytes_4c2d10) == 0x1d10 && sizeof(GameState::f_tab_bytes_4c2d10) == 0x15, "f_tab_bytes_4c2d10");
 static_assert(offsetof(GameState, gap_001d25) == 0x1d25 && sizeof(GameState::gap_001d25) == 0x3, "gap_001d25");
-static_assert(offsetof(GameState, f_tab_bytes_4c2d28) == 0x1d28 && sizeof(GameState::f_tab_bytes_4c2d28) == 0x10, "f_tab_bytes_4c2d28");
+static_assert(offsetof(GameState, g_terrainPaletteTypes) == 0x1d28 && sizeof(GameState::g_terrainPaletteTypes) == 0x10, "g_terrainPaletteTypes");
 static_assert(offsetof(GameState, f_tab_point16_4c2d38) == 0x1d38 && sizeof(GameState::f_tab_point16_4c2d38) == 0xc8, "f_tab_point16_4c2d38");
 static_assert(offsetof(GameState, f_w_4c2e00) == 0x1e00 && sizeof(GameState::f_w_4c2e00) == 0x14, "f_w_4c2e00");
 static_assert(offsetof(GameState, g_proChallenger) == 0x1e14 && sizeof(GameState::g_proChallenger) == 0x4, "g_proChallenger");
@@ -1497,7 +1497,7 @@ static_assert(offsetof(GameState, g_levelFalloffKernel) == 0x1f68 && sizeof(Game
 static_assert(offsetof(GameState, gap_001f9a) == 0x1f9a && sizeof(GameState::gap_001f9a) == 0x2, "gap_001f9a");
 static_assert(offsetof(GameState, g_cameraGoalX) == 0x1f9c && sizeof(GameState::g_cameraGoalX) == 0x4, "g_cameraGoalX");
 static_assert(offsetof(GameState, g_heightRelief) == 0x1fa0 && sizeof(GameState::g_heightRelief) == 0x4, "g_heightRelief");
-static_assert(offsetof(GameState, g_soundVariationCycle) == 0x1fa4 && sizeof(GameState::g_soundVariationCycle) == 0x24, "g_soundVariationCycle");
+static_assert(offsetof(GameState, g_soundPitchCycle) == 0x1fa4 && sizeof(GameState::g_soundPitchCycle) == 0x24, "g_soundPitchCycle");
 static_assert(offsetof(GameState, g_debugShotGolfer) == 0x1fc8 && sizeof(GameState::g_debugShotGolfer) == 0x4, "g_debugShotGolfer");
 static_assert(offsetof(GameState, g_shotRedrawGolfer) == 0x1fcc && sizeof(GameState::g_shotRedrawGolfer) == 0x4, "g_shotRedrawGolfer");
 static_assert(offsetof(GameState, gap_001fd0) == 0x1fd0 && sizeof(GameState::gap_001fd0) == 0x4, "gap_001fd0");
@@ -2174,7 +2174,7 @@ static_assert(offsetof(GameState, g_activeObjectLevel) == 0x82ca0 && sizeof(Game
 static_assert(offsetof(GameState, g_jpegRowCursor) == 0x82cf0 && sizeof(GameState::g_jpegRowCursor) == 0x4, "g_jpegRowCursor");
 static_assert(offsetof(GameState, unk_00543cf4) == 0x82cf4 && sizeof(GameState::unk_00543cf4) == 0x4, "unk_00543cf4");
 static_assert(offsetof(GameState, unk_00543cf8) == 0x82cf8 && sizeof(GameState::unk_00543cf8) == 0x4, "unk_00543cf8");
-static_assert(offsetof(GameState, g_amenityUnlockMask) == 0x82cfc && sizeof(GameState::g_amenityUnlockMask) == 0x4, "g_amenityUnlockMask");
+static_assert(offsetof(GameState, g_landmarkUnlockMask) == 0x82cfc && sizeof(GameState::g_landmarkUnlockMask) == 0x4, "g_landmarkUnlockMask");
 static_assert(offsetof(GameState, g_cachedCameraTileY) == 0x82d00 && sizeof(GameState::g_cachedCameraTileY) == 0x4, "g_cachedCameraTileY");
 static_assert(offsetof(GameState, g_cachedCameraTileX) == 0x82d04 && sizeof(GameState::g_cachedCameraTileX) == 0x4, "g_cachedCameraTileX");
 static_assert(offsetof(GameState, g_cursorTileX) == 0x82d08 && sizeof(GameState::g_cursorTileX) == 0x4, "g_cursorTileX");
@@ -2209,7 +2209,7 @@ static_assert(offsetof(GameState, g_surfaces5678b8) == 0xa68b8 && sizeof(GameSta
 static_assert(offsetof(GameState, g_tutorialPage) == 0xa6a18 && sizeof(GameState::g_tutorialPage) == 0x4, "g_tutorialPage");
 static_assert(offsetof(GameState, g_eventFlags567a1c) == 0xa6a1c && sizeof(GameState::g_eventFlags567a1c) == 0x4, "g_eventFlags567a1c");
 static_assert(offsetof(GameState, g_sprites567a20) == 0xa6a20 && sizeof(GameState::g_sprites567a20) == 0xdc, "g_sprites567a20");
-static_assert(offsetof(GameState, g_panelListMode) == 0xa6afc && sizeof(GameState::g_panelListMode) == 0x4, "g_panelListMode");
+static_assert(offsetof(GameState, g_panelMode) == 0xa6afc && sizeof(GameState::g_panelMode) == 0x4, "g_panelMode");
 static_assert(offsetof(GameState, g_ui_567b00) == 0xa6b00 && sizeof(GameState::g_ui_567b00) == 0x4, "g_ui_567b00");
 static_assert(offsetof(GameState, g_tournamentPurse) == 0xa6b04 && sizeof(GameState::g_tournamentPurse) == 0x4, "g_tournamentPurse");
 static_assert(offsetof(GameState, g_sprite567b08) == 0xa6b08 && sizeof(GameState::g_sprite567b08) == 0x2c, "g_sprite567b08");
@@ -2241,7 +2241,7 @@ static_assert(offsetof(GameState, g_shotStartDate) == 0xa862c && sizeof(GameStat
 static_assert(offsetof(GameState, g_tileVariant) == 0xa888c && sizeof(GameState::g_tileVariant) == 0x9c4, "g_tileVariant");
 static_assert(offsetof(GameState, g_surfaces56a250) == 0xa9250 && sizeof(GameState::g_surfaces56a250) == 0x2c0, "g_surfaces56a250");
 static_assert(offsetof(GameState, unk_0056a510) == 0xa9510 && sizeof(GameState::unk_0056a510) == 0x4, "unk_0056a510");
-static_assert(offsetof(GameState, unk_0056a514) == 0xa9514 && sizeof(GameState::unk_0056a514) == 0x4, "unk_0056a514");
+static_assert(offsetof(GameState, g_landmarkPick) == 0xa9514 && sizeof(GameState::g_landmarkPick) == 0x4, "g_landmarkPick");
 static_assert(offsetof(GameState, unk_0056a518) == 0xa9518 && sizeof(GameState::unk_0056a518) == 0x4, "unk_0056a518");
 static_assert(offsetof(GameState, g_nextArrivalOrder) == 0xa951c && sizeof(GameState::g_nextArrivalOrder) == 0x4, "g_nextArrivalOrder");
 static_assert(offsetof(GameState, unk_0056a520) == 0xa9520 && sizeof(GameState::unk_0056a520) == 0x4, "unk_0056a520");
@@ -2310,7 +2310,7 @@ static_assert(offsetof(GameState, gap_0c6ae0) == 0xc6ae0 && sizeof(GameState::ga
 static_assert(offsetof(GameState, g_image587ae8) == 0xc6ae8 && sizeof(GameState::g_image587ae8) == 0x2b8, "g_image587ae8");
 static_assert(offsetof(GameState, g_pendingCourseInfo) == 0xc6da0 && sizeof(GameState::g_pendingCourseInfo) == 0xdc, "g_pendingCourseInfo");
 static_assert(offsetof(GameState, gap_0c6e7c) == 0xc6e7c && sizeof(GameState::gap_0c6e7c) == 0x24, "gap_0c6e7c");
-static_assert(offsetof(GameState, g_value587ea0) == 0xc6ea0 && sizeof(GameState::g_value587ea0) == 0x4, "g_value587ea0");
+static_assert(offsetof(GameState, g_messageWindowHeight) == 0xc6ea0 && sizeof(GameState::g_messageWindowHeight) == 0x4, "g_messageWindowHeight");
 static_assert(offsetof(GameState, gap_0c6ea4) == 0xc6ea4 && sizeof(GameState::gap_0c6ea4) == 0x4, "gap_0c6ea4");
 static_assert(offsetof(GameState, g_surfaces587ea8) == 0xc6ea8 && sizeof(GameState::g_surfaces587ea8) == 0x2680, "g_surfaces587ea8");
 static_assert(offsetof(GameState, g_textBuf) == 0xc9528 && sizeof(GameState::g_textBuf) == 0x10, "g_textBuf");
@@ -2332,7 +2332,7 @@ static_assert(offsetof(GameState, g_placed_objects) == 0xcacb8 && sizeof(GameSta
 static_assert(offsetof(GameState, g_sprites58ccb8) == 0xcbcb8 && sizeof(GameState::g_sprites58ccb8) == 0x6b4, "g_sprites58ccb8");
 static_assert(offsetof(GameState, g_courseYards) == 0xcc36c && sizeof(GameState::g_courseYards) == 0x4, "g_courseYards");
 static_assert(offsetof(GameState, g_pathGrid) == 0xcc370 && sizeof(GameState::g_pathGrid) == 0x9c4, "g_pathGrid");
-static_assert(offsetof(GameState, unk_0058dd34) == 0xccd34 && sizeof(GameState::unk_0058dd34) == 0x17, "unk_0058dd34");
+static_assert(offsetof(GameState, g_terrainPaletteSlot) == 0xccd34 && sizeof(GameState::g_terrainPaletteSlot) == 0x17, "g_terrainPaletteSlot");
 static_assert(offsetof(GameState, gap_0ccd4b) == 0xccd4b && sizeof(GameState::gap_0ccd4b) == 0x5, "gap_0ccd4b");
 static_assert(offsetof(GameState, g_golfPros) == 0xccd50 && sizeof(GameState::g_golfPros) == 0x15e0, "g_golfPros");
 static_assert(offsetof(GameState, g_playerShotStyle) == 0xce330 && sizeof(GameState::g_playerShotStyle) == 0x4, "g_playerShotStyle");
@@ -2348,11 +2348,11 @@ static_assert(offsetof(GameState, g_funRating) == 0xd9e78 && sizeof(GameState::g
 static_assert(offsetof(GameState, g_nextGolferSlot) == 0xd9e7c && sizeof(GameState::g_nextGolferSlot) == 0x4, "g_nextGolferSlot");
 static_assert(offsetof(GameState, g_holePoints) == 0xd9e80 && sizeof(GameState::g_holePoints) == 0x1c8, "g_holePoints");
 static_assert(offsetof(GameState, g_lastStoryAdvanceDate) == 0xda048 && sizeof(GameState::g_lastStoryAdvanceDate) == 0x4, "g_lastStoryAdvanceDate");
-static_assert(offsetof(GameState, unk_0059b04c) == 0xda04c && sizeof(GameState::unk_0059b04c) == 0x4, "unk_0059b04c");
+static_assert(offsetof(GameState, g_dbgNoFrameWait59b04c) == 0xda04c && sizeof(GameState::g_dbgNoFrameWait59b04c) == 0x4, "g_dbgNoFrameWait59b04c");
 static_assert(offsetof(GameState, g_surfaces59b050) == 0xda050 && sizeof(GameState::g_surfaces59b050) == 0x6e0, "g_surfaces59b050");
 static_assert(offsetof(GameState, g_challengeLevel) == 0xda730 && sizeof(GameState::g_challengeLevel) == 0x4, "g_challengeLevel");
-static_assert(offsetof(GameState, unk_0059b734) == 0xda734 && sizeof(GameState::unk_0059b734) == 0x4, "unk_0059b734");
-static_assert(offsetof(GameState, unk_0059b738) == 0xda738 && sizeof(GameState::unk_0059b738) == 0x4, "unk_0059b738");
+static_assert(offsetof(GameState, g_exitRequested) == 0xda734 && sizeof(GameState::g_exitRequested) == 0x4, "g_exitRequested");
+static_assert(offsetof(GameState, g_shotSearchDoneThisFrame) == 0xda738 && sizeof(GameState::g_shotSearchDoneThisFrame) == 0x4, "g_shotSearchDoneThisFrame");
 static_assert(offsetof(GameState, unk_0059b73c) == 0xda73c && sizeof(GameState::unk_0059b73c) == 0x4, "unk_0059b73c");
 static_assert(offsetof(GameState, g_sprite59b740) == 0xda740 && sizeof(GameState::g_sprite59b740) == 0x2c, "g_sprite59b740");
 static_assert(offsetof(GameState, g_loopCounter59b76c) == 0xda76c && sizeof(GameState::g_loopCounter59b76c) == 0x8, "g_loopCounter59b76c");
@@ -2414,7 +2414,7 @@ static_assert(offsetof(GameState, g_tileMoodUp) == 0xe5378 && sizeof(GameState::
 static_assert(offsetof(GameState, g_year) == 0xe5d3c && sizeof(GameState::g_year) == 0x2, "g_year");
 static_assert(offsetof(GameState, gap_0e5d3e) == 0xe5d3e && sizeof(GameState::gap_0e5d3e) == 0x2, "gap_0e5d3e");
 static_assert(offsetof(GameState, unk_005a6d40) == 0xe5d40 && sizeof(GameState::unk_005a6d40) == 0x400, "unk_005a6d40");
-static_assert(offsetof(GameState, g_shotFlags5a7140) == 0xe6140 && sizeof(GameState::g_shotFlags5a7140) == 0x4, "g_shotFlags5a7140");
+static_assert(offsetof(GameState, g_shotDilemma) == 0xe6140 && sizeof(GameState::g_shotDilemma) == 0x4, "g_shotDilemma");
 static_assert(offsetof(GameState, g_messageTimer) == 0xe6144 && sizeof(GameState::g_messageTimer) == 0x4, "g_messageTimer");
 static_assert(offsetof(GameState, g_image5a7148) == 0xe6148 && sizeof(GameState::g_image5a7148) == 0x2b8, "g_image5a7148");
 static_assert(offsetof(GameState, gap_0e6400) == 0xe6400 && sizeof(GameState::gap_0e6400) == 0x4, "gap_0e6400");
@@ -2437,10 +2437,10 @@ static_assert(offsetof(GameState, g_awardHoleHonours) == 0xe8cac && sizeof(GameS
 static_assert(offsetof(GameState, g_awardLots) == 0xe8cb0 && sizeof(GameState::g_awardLots) == 0x4, "g_awardLots");
 static_assert(offsetof(GameState, g_awardCashThousands) == 0xe8cb4 && sizeof(GameState::g_awardCashThousands) == 0x4, "g_awardCashThousands");
 static_assert(offsetof(GameState, g_rankComponent3) == 0xe8cb8 && sizeof(GameState::g_rankComponent3) == 0x4, "g_rankComponent3");
-static_assert(offsetof(GameState, unk_005a9cbc) == 0xe8cbc && sizeof(GameState::unk_005a9cbc) == 0x4, "unk_005a9cbc");
-static_assert(offsetof(GameState, unk_005a9cc0) == 0xe8cc0 && sizeof(GameState::unk_005a9cc0) == 0x4, "unk_005a9cc0");
-static_assert(offsetof(GameState, unk_005a9cc4) == 0xe8cc4 && sizeof(GameState::unk_005a9cc4) == 0x4, "unk_005a9cc4");
-static_assert(offsetof(GameState, unk_005a9cc8) == 0xe8cc8 && sizeof(GameState::unk_005a9cc8) == 0x4, "unk_005a9cc8");
+static_assert(offsetof(GameState, g_zoom2x) == 0xe8cbc && sizeof(GameState::g_zoom2x) == 0x4, "g_zoom2x");
+static_assert(offsetof(GameState, g_zoom2xFrame) == 0xe8cc0 && sizeof(GameState::g_zoom2xFrame) == 0x4, "g_zoom2xFrame");
+static_assert(offsetof(GameState, g_shotSimMode) == 0xe8cc4 && sizeof(GameState::g_shotSimMode) == 0x4, "g_shotSimMode");
+static_assert(offsetof(GameState, g_curCell) == 0xe8cc8 && sizeof(GameState::g_curCell) == 0x4, "g_curCell");
 static_assert(offsetof(GameState, unk_005a9ccc) == 0xe8ccc && sizeof(GameState::unk_005a9ccc) == 0x4, "unk_005a9ccc");
 static_assert(offsetof(GameState, unk_005a9cd0) == 0xe8cd0 && sizeof(GameState::unk_005a9cd0) == 0x1, "unk_005a9cd0");
 static_assert(offsetof(GameState, gap_0e8cd1) == 0xe8cd1 && sizeof(GameState::gap_0e8cd1) == 0x3, "gap_0e8cd1");
@@ -2448,8 +2448,8 @@ static_assert(offsetof(GameState, unk_005a9cd4) == 0xe8cd4 && sizeof(GameState::
 static_assert(offsetof(GameState, unk_005a9cd8) == 0xe8cd8 && sizeof(GameState::unk_005a9cd8) == 0x4, "unk_005a9cd8");
 static_assert(offsetof(GameState, unk_005a9cdc) == 0xe8cdc && sizeof(GameState::unk_005a9cdc) == 0x4, "unk_005a9cdc");
 static_assert(offsetof(GameState, g_shotPowerRingIndex) == 0xe8ce0 && sizeof(GameState::g_shotPowerRingIndex) == 0x4, "g_shotPowerRingIndex");
-static_assert(offsetof(GameState, unk_005a9ce4) == 0xe8ce4 && sizeof(GameState::unk_005a9ce4) == 0x4, "unk_005a9ce4");
-static_assert(offsetof(GameState, unk_005a9ce8) == 0xe8ce8 && sizeof(GameState::unk_005a9ce8) == 0x4, "unk_005a9ce8");
+static_assert(offsetof(GameState, g_shotNoSafeLanding) == 0xe8ce4 && sizeof(GameState::g_shotNoSafeLanding) == 0x4, "g_shotNoSafeLanding");
+static_assert(offsetof(GameState, g_shotAimCorner) == 0xe8ce8 && sizeof(GameState::g_shotAimCorner) == 0x4, "g_shotAimCorner");
 static_assert(offsetof(GameState, gap_0e8cec) == 0xe8cec && sizeof(GameState::gap_0e8cec) == 0x4, "gap_0e8cec");
 static_assert(offsetof(GameState, g_employeeViewList) == 0xe8cf0 && sizeof(GameState::g_employeeViewList) == 0x260, "g_employeeViewList");
 static_assert(offsetof(GameState, g_panelState) == 0xe8f50 && sizeof(GameState::g_panelState) == 0x1c, "g_panelState");
@@ -2548,7 +2548,7 @@ static_assert(offsetof(GameState, g_infoPanelHoverFrames) == 0x362768 && sizeof(
 static_assert(offsetof(GameState, g_tileShadeB) == 0x36276c && sizeof(GameState::g_tileShadeB) == 0x9c4, "g_tileShadeB");
 static_assert(offsetof(GameState, g_infoPanelTab) == 0x363130 && sizeof(GameState::g_infoPanelTab) == 0x4, "g_infoPanelTab");
 static_assert(offsetof(GameState, g_infoPanelNumBuf) == 0x363134 && sizeof(GameState::g_infoPanelNumBuf) == 0x10, "g_infoPanelNumBuf");
-static_assert(offsetof(GameState, g_infoPanelToggle) == 0x363144 && sizeof(GameState::g_infoPanelToggle) == 0x4, "g_infoPanelToggle");
+static_assert(offsetof(GameState, g_infoPanelStoryPage) == 0x363144 && sizeof(GameState::g_infoPanelStoryPage) == 0x4, "g_infoPanelStoryPage");
 static_assert(offsetof(GameState, g_color16Lut) == 0x363148 && sizeof(GameState::g_color16Lut) == 0x4, "g_color16Lut");
 static_assert(offsetof(GameState, gap_36314c) == 0x36314c && sizeof(GameState::gap_36314c) == 0x10, "gap_36314c");
 static_assert(offsetof(GameState, g_spriteSortKey) == 0x36315c && sizeof(GameState::g_spriteSortKey) == 0x1000, "g_spriteSortKey");

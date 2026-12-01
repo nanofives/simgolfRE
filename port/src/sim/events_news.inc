@@ -37,7 +37,7 @@ void announce_landmark(Ctx &ctx, int32_t g, int32_t who) {
     }
     const unsigned bit = 1u << (id - 0x168);
     G<unsigned>(ctx, GS(g_freeUnlockMask)) |= bit;
-    G<unsigned>(ctx, GS(g_amenityUnlockMask)) |= bit;
+    G<unsigned>(ctx, GS(g_landmarkUnlockMask)) |= bit;
     CatAt(GS(f_strpool_4e409c));
     kLandmarkName(id - 0x168, 1);
     CatAt((GS(f_strpool_4e4004) + 108));
@@ -127,7 +127,7 @@ void patron_event(Ctx &ctx, int32_t g) {
             int lm;
             for (;;) {
                 lm = kClamp(Rnd(counter) & 0xFFFF, 0, 0xf);
-                if (((1u << (lm & 0x1f)) & G<unsigned>(ctx, GS(g_amenityUnlockMask))) == 0) break;
+                if (((1u << (lm & 0x1f)) & G<unsigned>(ctx, GS(g_landmarkUnlockMask))) == 0) break;
                 ++counter;
                 if (counter > 0x18) break;
             }
@@ -163,7 +163,7 @@ void patron_event(Ctx &ctx, int32_t g) {
             kPlaySound(0x2f, 100, 0, 0, 0);
             kLogTick(0x160, lm);
             const unsigned bit = 1u << (lm & 0x1f);
-            G<unsigned>(ctx, GS(g_amenityUnlockMask)) |= bit;
+            G<unsigned>(ctx, GS(g_landmarkUnlockMask)) |= bit;
             G<unsigned>(ctx, GS(g_freeUnlockMask)) |= bit;
         }
     }

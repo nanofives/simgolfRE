@@ -11,7 +11,7 @@
 // Returns ebx (the count read at ML+0x88e).
 int SV_golferScan(u32 F) {
     s8 dl_b = G8((GS(g_holes) + 520));                       // ML+0x75c
-    int sel567 = G32(GS(g_panelListMode));                   // ML+0x762
+    int sel567 = G32(GS(g_panelMode));                   // ML+0x762
     int count = 0;                                  // ML+0x767 ebx
     FD(0x28) = (dl_b != 0) ? 1 : 0;                 // ML+0x769..ML+0x776 (setne cl)
     FD(0xC) = 0;                                    // ML+0x77a
@@ -539,7 +539,7 @@ void P1_t11_410ea4(u32 F, int ebp, int ebx, u32* pEsi, u32* pEdi) {
     int idx = P1_nb(eax, ebp, ebx);                                                // ML+0x1905
     if (!P1_offT(eax, ebp, ebx) && (FD(0xb4) & G8(GV(g_tileWallMask) + idx)) != 0 && G8(GV(g_tileType) + idx) == 0x11) {   // ML+0x1918, ML+0x1921 (P28A)
         int c = cc("cellAt", 0x237, (G32(GS(g_date)) + ebp * 7) % G32((GS(g_sheetCols) + 2268)), 3);   // ML+0x1943 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x194f
+        G32(GS(g_curCell)) = c;                                                       // ML+0x194f
         cc("addSprite", FD(0x50) - G32(GS(g_tileStep4c2840)) / 2, FD(0x40) / 3 + FD(0x44), FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1982 addSprite
     }
     // ML+0x198a
@@ -550,7 +550,7 @@ void P1_t11_410ea4(u32 F, int ebp, int ebx, u32* pEsi, u32* pEdi) {
     if (!ML_T(G32(esi) + ebp, G32(edi) + ebx) && (FD(0xcc) & G8(GV(g_tileWallMask) + idx)) != 0 && G8(GV(g_tileType) + idx) == 0x11) {   // ML+0x19c6, ML+0x19cf (P28A)
         const P35B_FallScope fall(ctx, ebp, ebx, G32(esi) + ebp, G32(edi) + ebx);   // P35B mainLoop.fallOverNearerGround (tick.cpp; render-only)
         int c = cc("cellAt", 0x237, (G32(GS(g_date)) + ebp * 7) % G32((GS(g_sheetCols) + 2268)), 2);   // ML+0x19f1 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x19fd
+        G32(GS(g_curCell)) = c;                                                       // ML+0x19fd
         cc("addSprite", G32(GS(g_tileStep4c2840)) / 2 + FD(0x50), FD(0x40) / 3 + FD(0x44), FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1a30 addSprite
     }
     *pEsi = esi;
@@ -582,12 +582,12 @@ void P1_t11_410ff8(u32 F, int ebp, int ebx, u32 esi, u32 edi) {
         int edi2 = ebp * 7;
         int esi2 = eax / 8;                                                        // ML+0x1b0e..ML+0x1b28
         int c = cc("cellAt", 0x237, (G32(GS(g_date)) + edi2) % G32((GS(g_sheetCols) + 2268)), 0);   // ML+0x1b31 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1b39
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1b39
         if (esi2 > 0) {                                                            // ML+0x1b40
             cc("addSprite", G32(GS(g_tileStep4c2840)) / 2 + FD(0x50), FD(0x44) - FD(0x40) / 2 - esi2, FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1b72 addSprite
         }
         c = cc("cellAt", 0x23b, (G32(GS(g_date)) + edi2) % G32((GS(g_sheetCols) + 2284)), 0);  // ML+0x1b92 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1ba0
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1ba0
         int dv = (esi2 != 0 ? 1 : 0) + 2;                                          // ML+0x1bac setne, ML+0x1bb0
         cc("addSprite", G32(GS(g_tileStep4c2840)) / 2 + FD(0x50), FD(0x44) - FD(0x40) / dv, FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1bd2 addSprite
     } else {
@@ -596,10 +596,10 @@ void P1_t11_410ff8(u32 F, int ebp, int ebx, u32 esi, u32 edi) {
         int esi2 = ebp * 7;
         int edi2 = eax / 8;                                                        // ML+0x1bf8..ML+0x1c14
         int c = cc("cellAt", 0x238, (G32(GS(g_date)) + esi2) % G32((GS(g_sheetCols) + 2272)), 0);   // ML+0x1c1d cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1c2d
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1c2d
         cc("addSprite", G32(GS(g_tileStep4c2840)) / 2 + FD(0x50), FD(0x44) - FD(0x40) / 2 - edi2, FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1c57 addSprite
         c = cc("cellAt", 0x23c, (G32(GS(g_date)) + esi2) % G32((GS(g_sheetCols) + 2288)), 0);  // ML+0x1c72 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1c7e
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1c7e
         cc("addSprite", G32(GS(g_tileStep4c2840)) / 2 + FD(0x50), FD(0x44) - FD(0x40) / 3, FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1cba addSprite
     }
 }
@@ -623,12 +623,12 @@ void P1_t11_411282(u32 F, int ebp, int ebx) {
         int edi2 = ebp * 7;
         int esi2 = eax / 8;                                                        // ML+0x1d6f..ML+0x1d8b
         int c = cc("cellAt", 0x237, (G32(GS(g_date)) + edi2) % G32((GS(g_sheetCols) + 2268)), 1);   // ML+0x1d94 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1d9c
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1d9c
         if (esi2 > 0) {                                                            // ML+0x1da3
             cc("addSprite", FD(0x50) - G32(GS(g_tileStep4c2840)) / 2, FD(0x44) - FD(0x40) / 2 - esi2, FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1dd5 addSprite
         }
         c = cc("cellAt", 0x23b, (G32(GS(g_date)) + edi2) % G32((GS(g_sheetCols) + 2284)), 1);  // ML+0x1df5 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1e03
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1e03
         int dv = (esi2 != 0 ? 1 : 0) + 2;                                          // ML+0x1e0f setne, ML+0x1e13
         cc("addSprite", FD(0x50) - G32(GS(g_tileStep4c2840)) / 2, FD(0x44) - FD(0x40) / dv, FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1e35 addSprite
     } else {
@@ -637,10 +637,10 @@ void P1_t11_411282(u32 F, int ebp, int ebx) {
         int esi2 = ebp * 7;
         int edi2 = eax / 8;                                                        // ML+0x1e5b..ML+0x1e75
         int c = cc("cellAt", 0x238, (G32(GS(g_date)) + esi2) % G32((GS(g_sheetCols) + 2272)), 1);   // ML+0x1e7e cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1e8e
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1e8e
         cc("addSprite", FD(0x50) - G32(GS(g_tileStep4c2840)) / 2, FD(0x44) - FD(0x40) / 2 - edi2, FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1eb8 addSprite
         c = cc("cellAt", 0x23c, (G32(GS(g_date)) + esi2) % G32((GS(g_sheetCols) + 2288)), 1);  // ML+0x1ed5 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1ee1
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1ee1
         cc("addSprite", FD(0x50) - G32(GS(g_tileStep4c2840)) / 2, FD(0x44) - FD(0x40) / 3, FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);   // ML+0x1f1d addSprite
     }
 }
@@ -715,7 +715,7 @@ void P1_type11Deco(u32 F, int ebp, int ebx, int edi) {
         if (al == 2 || al == 3) k = G32(GS(g_cameraRot)) / 2 + 1;                       // ML+0x20b8, ML+0x20bc -> ML+0x20cb
         else k = G32(GS(g_cameraRot)) / 2 - 1;                                          // ML+0x20be
         int c = cc("cellAt", ecx, (G32(GS(g_date)) + ebp * 7) % G32(GS(g_sheetCols) + ecx * 4), k & 3);   // ML+0x20f5 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x2101
+        G32(GS(g_curCell)) = c;                                                       // ML+0x2101
         cc("addSprite", FD(0x50), FD(0x44), FD(0x44), 0x3c, 0x3c, c, 4, 0xb2);      // ML+0x2119 addSprite
     }
     // ML+0x2121
@@ -743,7 +743,7 @@ void P1_type11Deco(u32 F, int ebp, int ebx, int edi) {
     if (cc("worldToScreen", FD(0xc) << 10, edi << 10, FA(0x208), FA(0x1dc), 0) == 0) return;   // ML+0x2214 worldToScreen, ML+0x221e
     int ecx = (G32(GS(g_cameraRot)) / 2 - ebx + ebp + 1) & 3;                           // ML+0x2220..ML+0x223d
     int c = cc("cellAt", esi, G32(GS(g_date)) % G32(GS(g_sheetCols) + esi * 4), ecx); // ML+0x2243 cellAt
-    G32(GS(unk_005a9cc8)) = c;                                                           // ML+0x2256
+    G32(GS(g_curCell)) = c;                                                           // ML+0x2256
     cc("addSprite", FD(0x208), FD(0x1dc), FD(0x1dc), 0x3c, 0x3c, c, 4, 0xb2);       // ML+0x226a addSprite
 }
 
@@ -808,7 +808,7 @@ void P1_flag20Rest(u32 F, int ebp, int ebx) {
         if (!P1_offF(eax, ebp, ebx) && (GU8(GV(g_tileFlags) + idx * 2) & 0x20) != 0 && G8(GV(g_tileType) + idx) != 0x11) {   // ML+0x276f, ML+0x2778 (P28A: no flags outside)
             int c = cc("cellAt", 0x1ff, 0, (-1 - esi) & 3);                      // ML+0x278a cellAt
             int ecx = (G32(edi) - 1) * FD(0x40);                                   // ML+0x278f..ML+0x2798
-            G32(GS(unk_005a9cc8)) = c;                                                   // ML+0x279f
+            G32(GS(g_curCell)) = c;                                                   // ML+0x279f
             cc("enqueueSprite", FD(0x50), FD(0x44), ecx + FD(0x44), 0x3c, 0x3c, c, 4, 0x4e);   // ML+0x27b2 enqueueSprite
         }
         edi += 8;                                                                  // ML+0x27ba
@@ -819,11 +819,11 @@ void P1_flag20Rest(u32 F, int ebp, int ebx) {
     int s = FB(0x10c + eax);                                                       // ML+0x27d6
     int e = FD(0xc);                                                               // ML+0x27de
     int c = cc("cellAt", (int)(short)e, 0, s);                                   // ML+0x27e9 cellAt
-    G32(GS(unk_005a9cc8)) = c;                                                           // ML+0x27f6
+    G32(GS(g_curCell)) = c;                                                           // ML+0x27f6
     cc("enqueueSprite", FD(0x50), FD(0x44), FD(0x44) - FD(0x40), 0x3c, 0x3c, c, 4, 0x4e);   // ML+0x280f enqueueSprite
     if ((short)e != 0x1fe) return;                                                 // ML+0x281c
     c = cc("cellAt", 0x204, G32(GS(g_date)) % G32((GS(g_sheetCols) + 2064)), s);               // ML+0x2831 cellAt
-    G32(GS(unk_005a9cc8)) = c;                                                           // ML+0x283a
+    G32(GS(g_curCell)) = c;                                                           // ML+0x283a
     cc("addSprite", FD(0x50), FD(0x44), FD(0x44), 0x3c, 0x3c, c, 4, 0x4e);          // ML+0x284f addSprite
 }
 
@@ -853,7 +853,7 @@ bool P39A1_TilePoint(int x, int y, int &sx, int &sy) {
 // the other is off screen).
 void P39A1_Art(const Crossing &c, int part, int px, int py, int lift, bool preview) {
     const int cell = cc("cellAt", 0x226 + (c.style & 7), 0, P39A1_Frame(c));
-    G32(GS(unk_005a9cc8)) = cell;
+    G32(GS(g_curCell)) = cell;
     const char *fn = preview ? "addSprite" : "enqueueSprite";
     const int flags = preview ? 0x2a9 : 0xa9;
     if (P39A1_ArtMode() == 1) {
@@ -912,7 +912,7 @@ void P39A3_GapArt(u32 F, int x, int y, const Crossing &c, int part) {
     const int mode = P39A3_DeckMode();
     if (mode == 1 || (mode == 2 && c.span == 1)) {
         const int cell = cc("cellAt", 0x226 + (c.style & 7), 0, sel);
-        G32(GS(unk_005a9cc8)) = cell;
+        G32(GS(g_curCell)) = cell;
         cc("enqueueSprite", px, py, py - FD(0x40), 0x28, 0x28, cell, 4, 0xa9);
         return;
     }
@@ -925,19 +925,19 @@ void P39A3_GapArt(u32 F, int x, int y, const Crossing &c, int part) {
         if (seen && (oy > py || (oy == py && other == 1))) return;   // the other tile draws it
         if (!seen) ox = px, oy = py;
         const int cell = cc("cellAt", 0x226 + (c.style & 7), 0, sel);
-        G32(GS(unk_005a9cc8)) = cell;
+        G32(GS(g_curCell)) = cell;
         cc("enqueueSprite", (px + ox) / 2, (py + oy) / 2, std::min(py, oy) - FD(0x40), 0x28, 0x28, cell, 8, 0xa9);
         return;
     }
     // the boardwalk's straight run (P1_flag20 ML+0x25ed..ML+0x26b1 with the mask's bits 0 / 2 standing for the deck's axis)
     int cell = cc("cellAt", 0x1ff, 0, sel);
-    G32(GS(unk_005a9cc8)) = cell;
+    G32(GS(g_curCell)) = cell;
     const int z = G32(GS(g_tileStep4c2840));
     const int hs = FD(0x40) / 2;
     const int ex = sel ? -(z / 2) : z / 2;
     cc("enqueueSprite", ex + px, py - hs, py - hs, 0x3c, 0x3c, cell, 4, 0x4e);
     cell = cc("cellAt", 0x1ff, 0, sel + 2);
-    G32(GS(unk_005a9cc8)) = cell;
+    G32(GS(g_curCell)) = cell;
     cc("enqueueSprite", px - ex, hs + py, py - FD(0x40), 0x3c, 0x3c, cell, 4, 0x4e);
 }
 // P1_tile's play branch for a path tile: true when (x, y) is a tile of a two-tile bridge (its art drawn here, P1_flag20 skipped);
@@ -973,7 +973,7 @@ bool P39A1_Preview(u32 F, int style) {
         return true;
     }
     const int cell = cc("cellAt", 0x226 + (style & 7), 0, 0);
-    G32(GS(unk_005a9cc8)) = cell;
+    G32(GS(g_curCell)) = cell;
     cc("addSprite", FD(0x60), FD(0x64), FD(0x64), 0x28, 0x28, cell, 4, 0x2a9);
     return false;
 }
@@ -1036,22 +1036,22 @@ void P1_flag20(u32 F, int ebp, int ebx) {
         if ((eax & 0x100) != 0) {                                                  // ML+0x259f (test cx, cx)
             int sel = (FD(0x20) & 5) != 0 ? 1 : 0;                                 // ML+0x25a8..ML+0x25b4 (and dl, 5 / neg / sbb / neg)
             int c = cc("cellAt", (eax & 0x1f) + 0x226, 0, sel);                  // ML+0x25ba cellAt
-            G32(GS(unk_005a9cc8)) = c;                                                   // ML+0x25ce
+            G32(GS(g_curCell)) = c;                                                   // ML+0x25ce
             cc("enqueueSprite", FD(0x50), FD(0x44), FD(0x44) - FD(0x40), 0x28, 0x28, c, 4, 0xa9);   // ML+0x25e3 enqueueSprite
             return;                                                                // ML+0x25e8 -> ML+0x2854
         }
         // ML+0x25ed
         int e5 = FD(0x20) & 5;
         int c = cc("cellAt", 0x1ff, 0, e5 != 0 ? 1 : 0);                         // ML+0x25f9 setne, ML+0x2604 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x2609
+        G32(GS(g_curCell)) = c;                                                       // ML+0x2609
         int z = G32(GS(g_tileStep4c2840));                                                   // ML+0x260e
         int ecx = (e5 != 0) ? -(z / 2) : z / 2;                                    // ML+0x2619 -> ML+0x261b / ML+0x2625
         int hs = FD(0x40) / 2;                                                     // ML+0x262b..ML+0x2640 (esi)
         int y = FD(0x44) - hs;                                                     // ML+0x2645
-        cc("enqueueSprite", ecx + FD(0x50), y, y, 0x3c, 0x3c, G32(GS(unk_005a9cc8)), 4, 0x4e);   // ML+0x2654 enqueueSprite
+        cc("enqueueSprite", ecx + FD(0x50), y, y, 0x3c, 0x3c, G32(GS(g_curCell)), 4, 0x4e);   // ML+0x2654 enqueueSprite
         c = cc("cellAt", 0x1ff, 0, (e5 != 0 ? 1 : 0) + 2);                       // ML+0x265d setne, ML+0x266b cellAt
         z = G32(GS(g_tileStep4c2840));                                                       // ML+0x2672
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x267a
+        G32(GS(g_curCell)) = c;                                                       // ML+0x267a
         int ax = (e5 != 0) ? -(z / 2) : z / 2;                                     // ML+0x2683 -> ML+0x2685 / ML+0x268d
         cc("enqueueSprite", FD(0x50) - ax, hs + FD(0x44), FD(0x44) - FD(0x40), 0x3c, 0x3c, c, 4, 0x4e);   // ML+0x26b1 enqueueSprite
         return;                                                                    // ML+0x26b9 -> ML+0x2857
@@ -1073,7 +1073,7 @@ void P1_flag20(u32 F, int ebp, int ebx) {
         }
         // ML+0x26f8
         int c = cc("cellAt", 0x205, 0, k);                                       // ML+0x2700 cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x270d
+        G32(GS(g_curCell)) = c;                                                       // ML+0x270d
         cc("enqueueSprite", FD(0x50), FD(0x44), FD(0x44) - FD(0x40), 0x3c, 0x3c, c, 4, 0x4e);   // ML+0x2726 enqueueSprite
         return;                                                                    // ML+0x272b -> ML+0x2854
     }
@@ -1096,7 +1096,7 @@ void P1_flag200(u32 F, int ebp, int ebx) {
             int edx = (-2 - esi / 2) & 3;                                          // ML+0x28b2..ML+0x28c8
             int c = cc("cellAt", rem + 0x208, 0, edx);                           // ML+0x28cf cellAt
             int ecx = G32(GS(f_tab_dirDy_4c2898) + esi * 4) * G32(GS(g_zoomScale));                 // ML+0x28d4, ML+0x28e1
-            G32(GS(unk_005a9cc8)) = c;                                                   // ML+0x28eb
+            G32(GS(g_curCell)) = c;                                                   // ML+0x28eb
             int y0 = FD(0x44);                                                     // ML+0x28f1
             int y3 = y0 - (ecx * 6) / 2;                                           // ML+0x28f5..ML+0x2903
             int y2 = y0 - (ecx * 5) / 2;                                           // ML+0x2907..ML+0x2914
@@ -1111,7 +1111,7 @@ void P1_flag200(u32 F, int ebp, int ebx) {
     if (esi == 0) GU8((GV(g_tileFlags) + 1) + FD(0x14) * 2) &= 0xfd;                          // ML+0x294e, ML+0x2954
 }
 
-// ---- ML+0x297a..ML+0x2aeb: tile with flag 0x80: with mode [g_panelListMode] == 3 and the selected record
+// ---- ML+0x297a..ML+0x2aeb: tile with flag 0x80: with mode [g_panelMode] == 3 and the selected record
 // [g_playerGolfer] (stride 0x100) whose g_golfers+0x21 byte equals the tile's low 5 flag bits, Sprite_draw of g_sprite5423e8
 // (only while flag 4 of the date's low byte or flag 4 of g_flags is set); then an enqueued cell 0x185 / 0x189 + [g_courseType].
 // edi = [F+0x14], eax = [F+0xc] = flag word & 0x1f.
@@ -1120,7 +1120,7 @@ void P1_flag200(u32 F, int ebp, int ebx) {
 // original's draw.
 bool P39C_OutlineReplacesMarker(int h) { return green_highlight_on() && !green_outline(ctx, h).edges.empty(); }
 void P1_flag80(u32 F, int edi, int eax) {
-    if (G32(GS(g_panelListMode)) == 3) {                                                    // ML+0x2981
+    if (G32(GS(g_panelMode)) == 3) {                                                    // ML+0x2981
         int ecx = G32(GS(g_playerGolfer));                                                 // ML+0x2983
         if (ecx != -1 && G8((GS(g_golfers) + 33) + (ecx << 8)) == eax                        // ML+0x298c, ML+0x299a
             && ((GU8(GS(g_date)) & 4) != 0 || (GU8(GS(g_flags)) & 4) != 0)       // ML+0x29a3, ML+0x29ac
@@ -1157,7 +1157,7 @@ void P1_flag80(u32 F, int edi, int eax) {
     // ML+0x2ab0
     int c = cc("cellAt", ebx, edi, eax);                                         // ML+0x2ab3 cellAt
     int y = FD(0x2c) + FD(0x40);                                                   // ML+0x2ab8..ML+0x2ac5
-    G32(GS(unk_005a9cc8)) = c;                                                           // ML+0x2acc
+    G32(GS(g_curCell)) = c;                                                           // ML+0x2acc
     cc("enqueueSprite", G32(GS(g_tileStep4c2840)) + FD(0x28), y, y, 0x28, 0x28, c, 4, 0x63);      // ML+0x2ade enqueueSprite
 }
 
@@ -1207,7 +1207,7 @@ void P1_hole(u32 F, int eax, int edi) {
     // ML+0x2bf6
     int c = cc("cellAt", a, ecx2, 0);                                            // ML+0x2bfa cellAt
     u32 pB = GS(f_tab_dirDy_4c2898) + ebx * 4;                                                 // ML+0x2c02 (esi)
-    G32(GS(unk_005a9cc8)) = c;                                                           // ML+0x2c13
+    G32(GS(g_curCell)) = c;                                                           // ML+0x2c13
     u32 pA = GS(f_tab_dirDx_4c2878) + ebx * 4;                                                 // ML+0x2c18 (ebx)
     int x2, y2, c2;
     if (ebx & 1) {                                                                 // ML+0x2c09 test bl, 1; ML+0x2c21
@@ -1216,7 +1216,7 @@ void P1_hole(u32 F, int eax, int edi) {
         cc("addSprite", FD(0x50) + dx * 4, FD(0x44) + dy * 2, FD(0x44), 0x28, 0x28, c, 4, 0x5e);   // ML+0x2c41 addSprite
         dy = G32(pB) * G32(GS(g_sprite58b384));                                            // ML+0x2c46..ML+0x2c53
         dx = G32(GS(g_sprite58b384)) * G32(pA);                                            // ML+0x2c56
-        c2 = G32(GS(unk_005a9cc8));                                                      // ML+0x2c4d
+        c2 = G32(GS(g_curCell));                                                      // ML+0x2c4d
         y2 = FD(0x44) - dy * 2;                                                    // ML+0x2c66..ML+0x2c69
         x2 = FD(0x50) - dx * 4;                                                    // ML+0x2c6c..ML+0x2c76
     } else {
@@ -1226,7 +1226,7 @@ void P1_hole(u32 F, int eax, int edi) {
         int yy = FD(0x44) + dy * 2 + dy;                                           // ML+0x2c89..ML+0x2c91
         int xx = FD(0x50) + dx * 4 + dx;                                           // ML+0x2c94..ML+0x2c9d
         cc("addSprite", xx, yy, FD(0x44), 0x28, 0x28, c, 4, 0x5e);                  // ML+0x2ca0 addSprite
-        c2 = G32(GS(unk_005a9cc8));                                                      // ML+0x2ca5
+        c2 = G32(GS(g_curCell));                                                      // ML+0x2ca5
         int z = G32(GS(g_sprite58b384));                                                   // ML+0x2caa
         dy = G32(pB) * z;                                                          // ML+0x2cb5, ML+0x2cb7
         dx = z * G32(pA);                                                          // ML+0x2cba
@@ -1280,7 +1280,7 @@ void P1_tile(u32 F, int ebp, int ebx) {
     if (G8(GV(g_tileType) + edi) == 0xb && G8(GS(g_courseType)) == 3                         // ML+0x1f30, ML+0x1f39
         && (GU16(GV(g_tileFlags) + edi * 2) & 0x100) == 0) {                            // ML+0x1f3b..ML+0x1f4c
         int c = cc("cellAt", 0x12a, 0, (G32(GS(g_cameraRot)) / 2 - ebx * 2 + ebp) & 3);   // ML+0x1f6a cellAt
-        G32(GS(unk_005a9cc8)) = c;                                                       // ML+0x1f85
+        G32(GS(g_curCell)) = c;                                                       // ML+0x1f85
         int k = ((ebx + ebp) % 3 != 0) ? 3 : 4;                                    // ML+0x1f7f idiv, ML+0x1f8b..ML+0x1f8f
         cc("enqueueSprite", FD(0x50), FD(0x44), FD(0x44), 0x28, 0x26, c, k, 0xa3);      // ML+0x1f9f enqueueSprite
     }
@@ -1336,11 +1336,11 @@ void Ph_00410604(u32 F) {
 // offset and width; every callee is called at its original address (CC cdecl, TC thiscall).
 // Loop: b = [F+0x30] (esi) outer 0..49, a = [F+0x20] (ebp) inner 0..49, tile index idx = a * 50 + b ([F+0x14]).
 
-// cellAt cellAt (cdecl, 3 arguments) followed by the store of its result into [unk_005a9cc8], the order every
+// cellAt cellAt (cdecl, 3 arguments) followed by the store of its result into [g_curCell], the order every
 // cellAt site of this range has (no call between the two)
 int P2_cell(int t, int f, int r) {
     int c = cc("cellAt", t, f, r);
-    G32(GS(unk_005a9cc8)) = c;
+    G32(GS(g_curCell)) = c;
     return c;
 }
 // enqueueSprite enqueueSprite (cdecl, 8 arguments) with the arguments ([F+0x3c], [F+0x38], [F+0x38], w, h, cell, 4, k)
@@ -1426,7 +1426,7 @@ u32 P2_label(u32 F, int a, int idx) {
     if (d & 7) return ecx;                     // ML+0x3050 test dl, 7 / ML+0x3053
     if (GU8(GS(g_preferences)) & 1) return ecx;       // ML+0x3055 / ML+0x305c
     if (G32(GS(g_zoomScale)) <= 2) return ecx;      // ML+0x305e / ML+0x3065
-    if (G32(GS(g_panelListMode)) == 3) return ecx;      // ML+0x3067 / ML+0x306e
+    if (G32(GS(g_panelMode)) == 3) return ecx;      // ML+0x3067 / ML+0x306e
     cc("drawCenteredText2", (int)kBuf, FD(0x3c), FD(0x38) - 3, (int)0x80007FFF);   // ML+0x3087 drawCenteredText2
     return 0;   // ecx as drawCenteredText2 leaves it: not determined (notes, UNCERTAIN 1)
 }
@@ -1490,7 +1490,7 @@ void P2_paths(u32 F, int idx, u32 ecx) {
     }
     int cell = cc("cellAt", t, frame, rot);  // ML+0x3222 cellAt
     int k2c = FD(0x2c);                        // ML+0x3227
-    G32(GS(unk_005a9cc8)) = cell;                    // ML+0x3232
+    G32(GS(g_curCell)) = cell;                    // ML+0x3232
     cc("addSprite", FD(0x3c), FD(0x38), FD(0x38), 0x2a, 0x2a, cell, 4, k2c);   // ML+0x3243 addSprite
     int bb = FD(0x30);                         // ebx ML+0x3248
     int aa = FD(0x20);                         // esi ML+0x324c
@@ -1516,7 +1516,7 @@ void P2_paths(u32 F, int idx, u32 ecx) {
                 }
                 int c2 = cc("cellAt", t2, fr2, rot2);   // ML+0x3326 cellAt
                 u32 sw = GU32(GS(g_cameraRot));     // ML+0x332b
-                G32(GS(unk_005a9cc8)) = c2;          // ML+0x3337
+                G32(GS(g_curCell)) = c2;          // ML+0x3337
                 switch (sw) {                  // ML+0x3334 ja ML+0x33dc; ML+0x3342 jmp [table ML+0x120c4]
                 case 0:                        // -> ML+0x3349
                     cc("enqueueSprite", FD(0x3c) - G32(GS(g_tileStep4c2840)), FD(0x38), FD(0x38), 0x50, 0x4c, c2, 4, k);   // ML+0x3364 enqueueSprite
@@ -1549,7 +1549,7 @@ void P2_scenery(u32 F) {
     int aa = FD(0x20);                         // ebx ML+0x33e8
     if (!(GU16(GV(g_tileFlags) + 2 * ti) & 0x100)) return;   // ML+0x33ec..ML+0x33fc -> ML+0x3b5c
     tc("setDrawTarget", Root(), GS(g_fontRef_519fd8), 0, 0, 0);   // ML+0x3413 setDrawTarget
-    if (!(GU8(GS(g_preferences)) & 1) && G32(GS(g_zoomScale)) > 2 && G32(GS(g_panelListMode)) != 3) {   // ML+0x3418..ML+0x3431
+    if (!(GU8(GS(g_preferences)) & 1) && G32(GS(g_zoomScale)) > 2 && G32(GS(g_panelMode)) != 3) {   // ML+0x3418..ML+0x3431
         int b0 = FD(0x30);                     // ML+0x3433
         GU8(kBuf) = 0;                         // ML+0x343b
         if (cc("sceneryLabel", aa, b0, 1) != 0)    // ML+0x3442 sceneryLabel / ML+0x344c
@@ -1618,17 +1618,17 @@ void P2_scenery(u32 F) {
                 c2 = cc("cellAt", st, f, (aa - twob) & 3);   // ML+0x3699..ML+0x36a3 cellAt
                 int lastf = G32(GS(g_sheetCols) + 4 * st) - 1;      // ML+0x36a8 / ML+0x36b6
                 int f2 = FD(0x10);             // ML+0x36af
-                G32(GS(unk_005a9cc8)) = c2;          // ML+0x36b9
+                G32(GS(g_curCell)) = c2;          // ML+0x36b9
                 if (f2 == lastf) GU8((GV(g_tileFlags) + 1) + 2 * FD(0x14)) &= 0xbf;   // ML+0x36b7 / ML+0x36be / ML+0x36c4
                 if (FD(0x10) == 0) {           // ML+0x36cc..ML+0x36d2
                     cc("playSound", 0x93, 0x64, 0, 0, 0);   // ML+0x36e1 playSound
-                    c2 = G32(GS(unk_005a9cc8));      // ML+0x36e6
+                    c2 = G32(GS(g_curCell));      // ML+0x36e6
                 }
                 FD(0x10) = -2;                 // ML+0x36ee
             } else {                           // ML+0x36f8
                 int lastf = G32(GS(g_sheetCols) + 4 * st) - 1;      // ML+0x36f8 / ML+0x3704
                 c2 = cc("cellAt", st, lastf, (aa - twob) & 3);   // ML+0x36ff..ML+0x3708 cellAt
-                G32(GS(unk_005a9cc8)) = c2;          // ML+0x3710
+                G32(GS(g_curCell)) = c2;          // ML+0x3710
             }
             if (st == 0xf9)                    // ML+0x3716 / ML+0x371f
                 cc("enqueueSprite", FD(0x3c), FD(0x38), FD(0x38), 0x8c, 0x8c, c2, 4, k);   // ML+0x3736 enqueueSprite
@@ -1773,7 +1773,7 @@ void P2_obj2(u32 F, int& ebx) {
         }
         int cell = cc("cellAt", t, fr, rot); // ML+0x3e05 cellAt
         int k18 = FD(0x18);                    // ML+0x3e0a
-        G32(GS(unk_005a9cc8)) = cell;                // ML+0x3e18
+        G32(GS(g_curCell)) = cell;                // ML+0x3e18
         cc("addSprite", FD(0xe0), FD(0xe4), FD(0xe4), 0x2a, 0x2a, cell, 4, k18);   // ML+0x3e2c addSprite
     } else {                                   // ML+0x3e36
         int j = (m - 1) & 0xf;                 // ML+0x3e36 / ML+0x3e3b
@@ -2009,7 +2009,7 @@ stk[--sp] = (int)(0); // ML+0x40d0  push 0
 stk[--sp] = (int)(-1); // ML+0x40d2  push -1
 stk[--sp] = (int)(0); // ML+0x40d4  push 0
 stk[--sp] = (int)(0x9a); // ML+0x40d6  push 0x9a
-G32(GS(unk_005a9cc4)) = 2; // ML+0x40db  mov dword ptr [unk_005a9cc4], 2
+G32(GS(g_shotSimMode)) = 2; // ML+0x40db  mov dword ptr [g_shotSimMode], 2
 eax = cc("prepareShot", stk[sp+0], stk[sp+1], stk[sp+2], stk[sp+3], stk[sp+4]); // prepareShot  ML+0x40e5
 eax = G32(GS(g_shotTargetX)); // ML+0x40ea  mov eax, dword ptr [g_shotTargetX]
 ecx = G32(GS(g_shotTargetY)); // ML+0x40ef  mov ecx, dword ptr [g_shotTargetY]
@@ -2026,7 +2026,7 @@ edi = (edi) + (4); // ML+0x4112  add edi, 4
 G32((GS(g_golfers) + 39628)) = eax; // ML+0x4115  mov dword ptr [g_golfers+0x9acc], eax
 G32((GS(g_golfers) + 39632)) = ecx; // ML+0x411a  mov dword ptr [g_golfers+0x9ad0], ecx
 ebp = (ebp) + (4); // ML+0x4120  add ebp, 4
-G32(GS(unk_005a9cc4)) = 0; // ML+0x4123  mov dword ptr [unk_005a9cc4], 0
+G32(GS(g_shotSimMode)) = 0; // ML+0x4123  mov dword ptr [g_shotSimMode], 0
 goto La_41370e; // ML+0x412d  jmp ML+0x414e
 La_4136ef:;
 edx = FD(0xc); // ML+0x412f  mov edx, dword ptr [F+0xc]
@@ -2724,7 +2724,7 @@ sp += 3; // ML+0x4a25  add esp, 0xc  (caller stack cleanup)
 stk[--sp] = (int)(eax); // ML+0x4a28  push eax
 stk[--sp] = (int)(0x184); // ML+0x4a29  push 0x184
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x4a2e
-G32(GS(unk_005a9cc8)) = eax; // ML+0x4a33  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x4a33  mov dword ptr [g_curCell], eax
 stk[--sp] = (int)(0x4c); // ML+0x4a38  push 0x4c
 goto La_41402a; // ML+0x4a3a  jmp ML+0x4a6a
 La_413ffc:;
@@ -2741,7 +2741,7 @@ sp += 3; // ML+0x4a55  add esp, 0xc  (caller stack cleanup)
 stk[--sp] = (int)(eax); // ML+0x4a58  push eax
 stk[--sp] = (int)(0x190); // ML+0x4a59  push 0x190
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x4a5e
-G32(GS(unk_005a9cc8)) = eax; // ML+0x4a63  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x4a63  mov dword ptr [g_curCell], eax
 stk[--sp] = (int)(0x4d); // ML+0x4a68  push 0x4d
 La_41402a:;
 ecx = FD(0x6c); // ML+0x4a6a  mov ecx, dword ptr [F+0x6c]
@@ -2928,7 +2928,7 @@ ecx = eax; // ML+0x4ce4  mov ecx, eax
 stk[--sp] = (int)(ecx); // ML+0x4ce6  push ecx
 stk[--sp] = (int)(edx); // ML+0x4ce7  push edx
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x4ce8
-G32(GS(unk_005a9cc8)) = eax; // ML+0x4ced  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x4ced  mov dword ptr [g_curCell], eax
 eax = FD(0x10); // ML+0x4cf2  mov eax, dword ptr [F+0x10]
 sp += 3; // ML+0x4cf6  add esp, 0xc  (caller stack cleanup)
 ecx = G32(eax*4 + GS(g_sheetCols)); // ML+0x4cf9  mov ecx, dword ptr [eax*4 + g_sheetCols]
@@ -2956,7 +2956,7 @@ La_414302:;
 // ML+0x4d42  cmp ebx, -1
 if ((ebx) == (-1)) goto La_414359; // ML+0x4d45  je ML+0x4d99
 eax = FD(0x20); // ML+0x4d47  mov eax, dword ptr [F+0x20]
-ecx = G32(GS(unk_005a9cc8)); // ML+0x4d4b  mov ecx, dword ptr [unk_005a9cc8]
+ecx = G32(GS(g_curCell)); // ML+0x4d4b  mov ecx, dword ptr [g_curCell]
 edx = FD(0x40); // ML+0x4d51  mov edx, dword ptr [F+0x40]
 stk[--sp] = (int)(ebx); // ML+0x4d55  push ebx
 stk[--sp] = (int)(eax); // ML+0x4d56  push eax
@@ -3003,7 +3003,7 @@ edx = (edx) - 1; // ML+0x4de7  dec edx
 stk[--sp] = (int)(edx); // ML+0x4de8  push edx
 stk[--sp] = (int)(eax); // ML+0x4de9  push eax
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x4dea
-G32(GS(unk_005a9cc8)) = eax; // ML+0x4def  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x4def  mov dword ptr [g_curCell], eax
 eax = FD(0x18); // ML+0x4df4  mov eax, dword ptr [F+0x18]
 sp += 3; // ML+0x4df8  add esp, 0xc  (caller stack cleanup)
 // ML+0x4dfb  test ah, 0x20
@@ -3023,7 +3023,7 @@ eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x4e22
 ecx = G32(GS(g_tileStep4c2840)); // ML+0x4e27  mov ecx, dword ptr [g_tileStep4c2840]
 stk[--sp] = (int)(0xa6); // ML+0x4e2d  push 0xa6
 stk[--sp] = (int)(4); // ML+0x4e32  push 4
-G32(GS(unk_005a9cc8)) = eax; // ML+0x4e34  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x4e34  mov dword ptr [g_curCell], eax
 stk[--sp] = (int)(eax); // ML+0x4e39  push eax
 eax = 0x2aaaaaab; // ML+0x4e3a  mov eax, 2aaaaaab
 { long long _p = (long long)(int)eax * (long long)(int)(ecx); eax=(int)_p; edx=(int)((unsigned long long)_p>>32);} // ML+0x4e3f  imul ecx
@@ -3158,7 +3158,7 @@ stk[--sp] = (int)(edx); // ML+0x4f98  push edx
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x4f99
 ecx = FD(0x10); // ML+0x4f9e  mov ecx, dword ptr [F+0x10]
 sp += 3; // ML+0x4fa2  add esp, 0xc  (caller stack cleanup)
-G32(GS(unk_005a9cc8)) = eax; // ML+0x4fa5  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x4fa5  mov dword ptr [g_curCell], eax
 edx = G32(ecx*4 + GS(g_sheetCols)); // ML+0x4faa  mov edx, dword ptr [ecx*4 + g_sheetCols]
 edx = (edx) - 1; // ML+0x4fb1  dec edx
 // ML+0x4fb2  cmp ebx, edx
@@ -3174,7 +3174,7 @@ stk[--sp] = (int)(ebx); // ML+0x4fc8  push ebx
 stk[--sp] = (int)(0x32); // ML+0x4fc9  push 0x32
 stk[--sp] = (int)(0x91); // ML+0x4fcb  push 0x91
 eax = cc("playSound", stk[sp+0], stk[sp+1], stk[sp+2], stk[sp+3], stk[sp+4]); // playSound  ML+0x4fd0
-eax = G32(GS(unk_005a9cc8)); // ML+0x4fd5  mov eax, dword ptr [unk_005a9cc8]
+eax = G32(GS(g_curCell)); // ML+0x4fd5  mov eax, dword ptr [g_curCell]
 sp += 5; // ML+0x4fda  add esp, 0x14  (caller stack cleanup)
 La_41459d:;
 FD(0x30) = 0xfffffffe; // ML+0x4fdd  mov dword ptr [F+0x30], fffffffe
@@ -3188,7 +3188,7 @@ stk[--sp] = (int)(ecx); // ML+0x4ffb  push ecx
 stk[--sp] = (int)(eax); // ML+0x4ffc  push eax
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x4ffd
 sp += 3; // ML+0x5002  add esp, 0xc  (caller stack cleanup)
-G32(GS(unk_005a9cc8)) = eax; // ML+0x5005  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x5005  mov dword ptr [g_curCell], eax
 La_4145ca:;
 // ML+0x500a  cmp dword ptr [F+0x10], 0x192
 if ((FD(0x10)) != (0x192)) goto La_414695; // ML+0x5012  jne ML+0x50d5
@@ -3228,7 +3228,7 @@ ecx = edi; // ML+0x5071  mov ecx, edi
 edx = (edx) & (1); // ML+0x5073  and edx, 1
 ecx = (ecx & ~0xffu) | ((((ecx & 0xff)) & (2)) & 0xff); // ML+0x5076  and cl, 2
 edx = (edx) + (eax); // ML+0x5079  add edx, eax
-eax = G32(GS(unk_005a9cc8)); // ML+0x507b  mov eax, dword ptr [unk_005a9cc8]
+eax = G32(GS(g_curCell)); // ML+0x507b  mov eax, dword ptr [g_curCell]
 stk[--sp] = (int)(ebp); // ML+0x5080  push ebp
 ebp = G32(GS(g_tileStep4c2840)); // ML+0x5081  mov ebp, dword ptr [g_tileStep4c2840]
 stk[--sp] = (int)(edx); // ML+0x5087  push edx
@@ -3339,7 +3339,7 @@ ebx = ecx; // ML+0x51b1  mov ebx, ecx
 stk[--sp] = (int)(ebx); // ML+0x51b3  push ebx
 stk[--sp] = (int)(ebp); // ML+0x51b4  push ebp
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x51b5
-G32(GS(unk_005a9cc8)) = eax; // ML+0x51ba  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x51ba  mov dword ptr [g_curCell], eax
 eax = G32(ebp*4 + GS(g_sheetCols)); // ML+0x51bf  mov eax, dword ptr [ebp*4 + g_sheetCols]
 sp += 3; // ML+0x51c6  add esp, 0xc  (caller stack cleanup)
 eax = (eax) - 1; // ML+0x51c9  dec eax
@@ -3368,7 +3368,7 @@ stk[--sp] = (int)(ecx); // ML+0x5207  push ecx
 stk[--sp] = (int)(ebp); // ML+0x5208  push ebp
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x5209
 sp += 3; // ML+0x520e  add esp, 0xc  (caller stack cleanup)
-G32(GS(unk_005a9cc8)) = eax; // ML+0x5211  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x5211  mov dword ptr [g_curCell], eax
 La_4147d6:;
 edx = esi; // ML+0x5216  mov edx, esi
 eax = edi; // ML+0x5218  mov eax, edi
@@ -3392,7 +3392,7 @@ ecx = FD(0xc); // ML+0x524a  mov ecx, dword ptr [F+0xc]
 edx = FD(0x40); // ML+0x524e  mov edx, dword ptr [F+0x40]
 stk[--sp] = (int)(ebp); // ML+0x5252  push ebp
 eax = (int)(ecx + edx); // ML+0x5253  lea eax, [ecx + edx]
-edx = G32(GS(unk_005a9cc8)); // ML+0x5256  mov edx, dword ptr [unk_005a9cc8]
+edx = G32(GS(g_curCell)); // ML+0x5256  mov edx, dword ptr [g_curCell]
 ecx = esi; // ML+0x525c  mov ecx, esi
 FD(0x34) = eax; // ML+0x525e  mov dword ptr [F+0x34], eax
 ecx = ((u32)(ecx)) >> (1); // ML+0x5262  shr ecx, 1
@@ -3418,7 +3418,7 @@ eax = (eax) + (FD(0x7c)); // ML+0x5295  add eax, dword ptr [F+0x7c]
 stk[--sp] = (int)(eax); // ML+0x529c  push eax
 eax = treeEnqueue(stk[sp+0], stk[sp+1], stk[sp+2], stk[sp+3], stk[sp+4], stk[sp+5], stk[sp+6], stk[sp+7]); // enqueueSprite  ML+0x529d (P11A: budget at zoom 1)
 edx = esi; // ML+0x52a2  mov edx, esi
-eax = G32(GS(unk_005a9cc8)); // ML+0x52a4  mov eax, dword ptr [unk_005a9cc8]
+eax = G32(GS(g_curCell)); // ML+0x52a4  mov eax, dword ptr [g_curCell]
 edx = ~(edx); // ML+0x52a9  not edx
 edx = ((u32)(edx)) >> (1); // ML+0x52ab  shr edx, 1
 ecx = FD(0x34); // ML+0x52ad  mov ecx, dword ptr [F+0x34]
@@ -3459,7 +3459,7 @@ eax = treeEnqueue(stk[sp+0], stk[sp+1], stk[sp+2], stk[sp+3], stk[sp+4], stk[sp+
 sp += 16; // ML+0x530b  add esp, 0x40  (caller stack cleanup)
 goto La_41491d; // ML+0x530e  jmp ML+0x535d
 La_4148d0:;
-eax = G32(GS(unk_005a9cc8)); // ML+0x5310  mov eax, dword ptr [unk_005a9cc8]
+eax = G32(GS(g_curCell)); // ML+0x5310  mov eax, dword ptr [g_curCell]
 ecx = FD(0xc); // ML+0x5315  mov ecx, dword ptr [F+0xc]
 edx = FD(0x40); // ML+0x5319  mov edx, dword ptr [F+0x40]
 stk[--sp] = (int)(ebp); // ML+0x531d  push ebp
@@ -4364,7 +4364,7 @@ stk[--sp] = (int)(ecx); // ML+0x5f66  push ecx
 eax = cc("cellAt", stk[sp+0], stk[sp+1], stk[sp+2]); // cellAt  ML+0x5f67
 edx = (int)(G16(ebp + (GS(g_golfers) + 182))); // ML+0x5f6c  movsx edx, word ptr [ebp + g_golfers+0xb6]
 sp += 3; // ML+0x5f73  add esp, 0xc  (caller stack cleanup)
-G32(GS(unk_005a9cc8)) = eax; // ML+0x5f76  mov dword ptr [unk_005a9cc8], eax
+G32(GS(g_curCell)) = eax; // ML+0x5f76  mov dword ptr [g_curCell], eax
 ecx = (int)(edx*8); // ML+0x5f7b  lea ecx, [edx*8]
 ecx = (ecx) - (edx); // ML+0x5f82  sub ecx, edx
 ecx = (int)(ecx + ecx*4); // ML+0x5f84  lea ecx, [ecx + ecx*4]
@@ -4519,7 +4519,7 @@ stk[--sp] = (int)(eax); // ML+0x6145  push eax
 eax = cc("worldToScreen", stk[sp+0], stk[sp+1], stk[sp+2], stk[sp+3], stk[sp+4]); // worldToScreen  ML+0x6146
 sp += 5; // ML+0x614b  add esp, 0x14  (caller stack cleanup)
 La_41570e:;
-ecx = G32(GS(unk_005a9cbc)); // ML+0x614e  mov ecx, dword ptr [unk_005a9cbc]
+ecx = G32(GS(g_zoom2x)); // ML+0x614e  mov ecx, dword ptr [g_zoom2x]
 stk[--sp] = (int)(-1); // ML+0x6154  push -1
 ecx = -(ecx); // ML+0x6156  neg ecx
 ecx = -(int)(((ecx) != 0)); // ML+0x6158  sbb ecx, ecx
@@ -4670,7 +4670,7 @@ void P4_records5736b8(u32 F) {
 // ---------------------------------------------------------------------------------------------------------------
 // ML+0x63ae..ML+0x6437: drawWalkers, then the counter [g_landingAnimFrame]: while it is not -1 and below
 // [g_sheetCols+0x3e0] it queues cell (0xf8, counter, 0) as a sprite at the projection of (g_golfer5787fc, g_golfer578800)
-// (stored to unk_005a9cc8) and steps; at the limit it becomes -1.
+// (stored to g_curCell) and steps; at the limit it becomes -1.
 void P4_flyingBall(u32 F) {
     cc("drawWalkers");                                                           // drawWalkers ML+0x63ae (pushes nothing)
     int esi = G32(GS(g_landingAnimFrame));                                                // ML+0x63b3
@@ -4678,7 +4678,7 @@ void P4_flyingBall(u32 F) {
     if (esi < G32((GS(g_sheetCols) + 992))) {                                              // ML+0x63c4 jge ML+0x642d
         if (cc("worldToScreen", G32(GS(g_golfer5787fc)), G32(GS(g_golfer578800)), FA(0x20c), FA(0x1e0), 0) != 0) {   // worldToScreen ML+0x63e5, ML+0x63ef
             int cell = cc("cellAt", 0xf8, esi, 0);                          // cellAt ML+0x63f9
-            G32(GS(unk_005a9cc8)) = cell;                                           // ML+0x6409
+            G32(GS(g_curCell)) = cell;                                           // ML+0x6409
             cc("enqueueSprite", FD(0x20c), FD(0x1e0), FD(0x1e0), 0x28, 0x28, cell, 4, 0x1d);   // enqueueSprite ML+0x641d
         }
         G32(GS(g_landingAnimFrame)) += 1;                                                 // ML+0x6425
@@ -4738,7 +4738,7 @@ void P4_markerCircle(u32 F) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // ML+0x64b7..ML+0x65ad: updateVipResidents; with [g_playerGolfer] == -1 and bit 200000 of [g_flags] clear, six
-// fields of golfer record 0x99 are set; in mode [g_panelListMode] == 3 the golfer [g_playerGolfer] with x > 0 gets the
+// fields of golfer record 0x99 are set; in mode [g_panelMode] == 3 the golfer [g_playerGolfer] with x > 0 gets the
 // image g_surfaces59b050 + 44 * clamp(byte +0x2e + 2, 0, 4), drawn when that byte is below 3 or when the date has
 // bit 4 (|byte| == 3) or bit 2 (otherwise) set.
 void P4_animalsAndImage(u32 F) {
@@ -4754,7 +4754,7 @@ void P4_animalsAndImage(u32 F) {
         GU8((GS(g_golfers) + 39192)) = 0x24;                                               // ML+0x64f8
         GU8((GS(g_golfers) + 39197)) = 7;                                                  // ML+0x64ff
     }
-    if (G32(GS(g_panelListMode)) != 3) return;                                         // ML+0x6506 / ML+0x650d
+    if (G32(GS(g_panelMode)) != 3) return;                                         // ML+0x6506 / ML+0x650d
     u32 g = (u32)esi << 8;                                                    // ML+0x6513 / ML+0x6515 (and ML+0x6526)
     if (G32(g + (GS(g_golfers) + 8)) <= 0) return;                                     // ML+0x6518 / ML+0x6520 jle
     int c = cc("clamp", (int)G8(g + (GS(g_golfers) + 54)) + 2, 0, 4);                // clamp ML+0x6538
@@ -4777,7 +4777,7 @@ void P4_animalsAndImage(u32 F) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // ML+0x65ad..ML+0x667a: renderSpriteQueue, flushCourseInfo, then the selection resets: [f_w_4c2848] and
-// [f_w_4c2848+0xc] to -1 by mode [g_panelListMode] and the flags [g_buildPanelSlot] / [g_buildPanelPick]; when either selection was
+// [f_w_4c2848+0xc] to -1 by mode [g_panelMode] and the flags [g_buildPanelSlot] / [g_buildPanelPick]; when either selection was
 // set, bit 8000000 of [g_flags] is cleared and the zoom [g_zoomScale] becomes 4; from hole 0x13 on a
 // selection of 0 is cleared. Then the font target by zoom (>= 4: g_font51b360) and the label loop counters.
 void P4_queueAndSelection(u32 F) {
@@ -4785,7 +4785,7 @@ void P4_queueAndSelection(u32 F) {
     const int esi = 0;                                                        // ML+0x65bc
     cc("renderSpriteQueue");                                                           // renderSpriteQueue ML+0x65ad
     cc("flushCourseInfo");                                                           // flushCourseInfo ML+0x65b2
-    eax = G32(GS(g_panelListMode));                                                    // ML+0x65b7
+    eax = G32(GS(g_panelMode));                                                    // ML+0x65b7
     if (eax == esi && G32(GS(g_buildPanelSlot)) == esi) {                               // ML+0x65c0 / ML+0x65c8
         ecx = G32(GS(f_w_4c2848));                                                // ML+0x65f8
         goto L_415bbe;
@@ -5044,7 +5044,7 @@ void P4_ballLabel(u32 F) {
             if (e != 0 && bp != 0)                                            // ML+0x6e7b / ML+0x6e7f / ML+0x6e81 / ML+0x6e83
                 StrCpy(kBuf, (GS(f_strpool_4c64a8) + 896));                                     // ML+0x6e85..ML+0x6ea5, shared tail ML+0x6ed0..ML+0x6ed3
         } else {
-            if (G32(GS(g_panelListMode)) != 0)                                         // ML+0x6ea7 / ML+0x6eae
+            if (G32(GS(g_panelMode)) != 0)                                         // ML+0x6ea7 / ML+0x6eae
                 StrCpy(kBuf, (GS(f_strpool_4c64a8) + 856));                                     // ML+0x6eb0..ML+0x6ed3
         }
         if ((bl & 0x18) != 0 || ball_mode != 0) {                             // ML+0x6ed5 / ML+0x6ed8 jne ML+0x71a0 (P23D fix 7 staging)
@@ -5079,7 +5079,7 @@ void P4_ballLabel(u32 F) {
     // ML+0x708d
     int edx = G32(GS(g_date));                                                // ML+0x708d
     if ((edx & 0x40) != 0) {                                                  // ML+0x7093 / ML+0x7096
-        int m = G32(GS(g_panelListMode));                                              // ML+0x709c
+        int m = G32(GS(g_panelMode));                                              // ML+0x709c
         if (m == 0) {                                                         // ML+0x70a1 / ML+0x70a4
             u32 s;
             if (G32(GS(g_buildPanelSlot)) != 0)                                         // ML+0x7134 / ML+0x713b
@@ -5124,7 +5124,7 @@ void P4_golferOne(u32 F, u32 esi) {
     if (cc("worldToScreen", G32(esi - 8), G32(esi - 4), FA(0x78), FA(0x74), 0) == 0) return;   // worldToScreen ML+0x72a7, ML+0x72b1
     int edx = G32(GS(g_zoomScale));                                                // ML+0x72b7
     int ebx = edx * 10;                                                       // ML+0x72c2 / ML+0x72c5
-    if (G32(GS(unk_005a9cbc)) == 0 && G32((GS(f_w_4c2e00) + 8)) != FD(0x14) && GU8(GS(g_ui_569498)) == 0 &&
+    if (G32(GS(g_zoom2x)) == 0 && G32((GS(f_w_4c2e00) + 8)) != FD(0x14) && GU8(GS(g_ui_569498)) == 0 &&
         G32(GS(f_w_4c2848)) == -1 && G32((GS(f_w_4c2848) + 12)) == -1 && edx == 4) {         // ML+0x72c9 / ML+0x72db / ML+0x72e8 / ML+0x72f9 / ML+0x7305 / ML+0x730e
         u8 al = GU8(esi + 0x15);                                              // ML+0x7314
         bool go;
@@ -5132,7 +5132,7 @@ void P4_golferOne(u32 F, u32 esi) {
             go = true;
         else
             go = (al == 0xd);                                                 // ML+0x732d / ML+0x732f
-        if (go && G32(GS(g_panelListMode)) != 3) {                                     // ML+0x7335 / ML+0x733c
+        if (go && G32(GS(g_panelMode)) != 3) {                                     // ML+0x7335 / ML+0x733c
             int eax = G32(esi);                                               // ML+0x7342
             int ecx = 0;
             if (eax > 0x50 && (ecx = G32(esi + 4)) > 0x50 && eax < 0x2d0 && ecx < 0x208 &&   // ML+0x7347 / ML+0x7353 / ML+0x735e / ML+0x736a
@@ -5487,7 +5487,7 @@ void P4_holeHud(u32 F) {
 }
 
 // P39C (re/roadmap/P39_COURSE_FEATURES.md, log/roadmap/P39/P39C_notes.md; app option --green-highlight, RENDER-ONLY): while the
-// original would blink P1_flag80's marker on the player's cup tile (g_panelListMode == 3, the player's golfer +0x21 hole, the
+// original would blink P1_flag80's marker on the player's cup tile (g_panelMode == 3, the player's golfer +0x21 hole, the
 // date / g_flags bit 2 blink), the whole green of that cup is outlined: greenline.h's tiles and sides, each side projected with
 // worldToScreen inside its tile and drawn with drawMapLine (a black shadow, then the line), after the sprite queue next to the
 // terrain tool's marks and in their GfxWideLineScope, so a wide window draws the outline whole past the frame's columns.
@@ -5864,7 +5864,7 @@ void P5_monthly(u32 F, int edi) {
     // ML+0x8949..ML+0x89c7: the build hint while mode [g_difficulty] is 0 and hole 1's dwords +0x8 or +0x18 are 0
     if (G32(GS(g_difficulty)) == 0 && (G32((GS(g_holes) + 528)) == 0 || G32((GS(g_holes) + 544)) == 0)) {   // ML+0x8950, ML+0x8959, ML+0x8962
         StrCpy(kBuf, GS(f_strpool_4c6378));                          // ML+0x8964..ML+0x8995
-        G32(GS(g_panelListMode)) = 0;                               // ML+0x898d (eax = 0 from ML+0x896c), inside the copy above
+        G32(GS(g_panelMode)) = 0;                               // ML+0x898d (eax = 0 from ML+0x896c), inside the copy above
         StrCat(kBuf, GS(f_strpool_4c6328));                          // ML+0x8997..ML+0x89c0
         cc("startMessage", (int)0x80006000, 1, -1);            // ML+0x89c2 startMessage (pushes ML+0x896e / ML+0x8976 / ML+0x8981)
     }
@@ -5928,7 +5928,7 @@ void P5_ambient() {
 
 void P5_sim(u32 F) {
     const u8 al = GU8(GS(g_flags));                         // ML+0x8032
-    G32(GS(unk_0059b738)) = 0;                                   // ML+0x8037
+    G32(GS(g_shotSearchDoneThisFrame)) = 0;                                   // ML+0x8037
     if (al & 4) return;                                    // ML+0x8041 / ML+0x8043 -> ML+0x8ffb
     cc("updateGolfers");                                        // ML+0x8049 updateGolfers
     cc("updateWalkers");                                        // ML+0x804e updateWalkers
@@ -6073,12 +6073,12 @@ void P5_simfoto(u32 F) {
 }
 
 // ====================================================================================================================
-// ML+0x9545..ML+0x9605: while [unk_005a9cbc] is non-zero, the centre 400x300 of the widget surface g_rootWindow+0x274 is
+// ML+0x9545..ML+0x9605: while [g_zoom2x] is non-zero, the centre 400x300 of the widget surface g_rootWindow+0x274 is
 // blitted over its whole 800x600 (Surface_blit3), then for each of the [g_nameLabelCount] points (g_ballScreenXs / g_ballScreenYs)
 // mapped to 2x - 400, 2y - 300 inside the screen whose pixel reads 0x7fff, the Image g_sprite567b08 is drawn at x - 2, y - 1.
 // ====================================================================================================================
 void P5_zoom() {
-    if (G32(GS(unk_005a9cbc)) == 0) return;                      // ML+0x9545..ML+0x954c -> ML+0x9607
+    if (G32(GS(g_zoom2x)) == 0) return;                      // ML+0x9545..ML+0x954c -> ML+0x9607
     // ML+0x9552..ML+0x9573: `neg / sbb / and g_rootWindow+0x274` of the constant g_rootWindow (non-zero) is the constant g_rootWindow+0x274
     tc("Surface_blit3", (GS(g_rootWindow) + 628), (GS(g_rootWindow) + 628), 0xc8, 0x96, 0x190, 0x12c, 0, 0, 0x320, 0x258);   // ML+0x9588 Surface_blit3
     int ebx = 0;                                           // ML+0x9592
@@ -6111,7 +6111,7 @@ void Ph_004175f2(u32 F) {
 //   P6_Census     ML+0x9607..ML+0x9717  course census counters, the current course record's summary bytes
 //   P6_Hud        ML+0x9717..ML+0x9ef5  golfer list column, title / difficulty / date lines, the counts row
 //   P6_StatusBar  ML+0x9ef5..ML+0xa1ba  cash, fun / skill ratings, the waiting-list text, cursor to view coords
-//   P6_Panels     ML+0xa1ba..ML+0xa37e  radial menu, the panel of the current mode [g_panelListMode], hole / golfer popups
+//   P6_Panels     ML+0xa1ba..ML+0xa37e  radial menu, the panel of the current mode [g_panelMode], hole / golfer popups
 //   P6_PauseLabel ML+0xa37e..ML+0xa3f4  pause / speed label text
 //   P6_Cursor     ML+0xa3f4..ML+0xa657  label draw, input pump, cursor tile, measured distance
 //   P6_ToolLabel  ML+0xa657..ML+0xa746  build-tool label at the cursor tile
@@ -6277,7 +6277,7 @@ void P32D_ShotMargin() {
     if (vl < 256.0) return;
     const double base = std::atan2(vy, vx);
     const int pitch = G32(GS(g_zoomScale));
-    const int width = pitch < 4 ? 1 : (G32(GS(unk_005a9cbc)) != 0 ? 3 : 2);   // the aim line's width (ML+0xc016..ML+0xc037)
+    const int width = pitch < 4 ? 1 : (G32(GS(g_zoom2x)) != 0 ? 3 : 2);   // the aim line's width (ML+0xc016..ML+0xc037)
     const int kFar = 1 << 24;
     // the outline: the far arc, the near arc back, closed (the angle range and the length range at the aim distance)
     constexpr int kSteps = 12;
@@ -6603,8 +6603,8 @@ void P6_StatusBar(u32 F) {
 
 // ------------------------------------------------------------------------------------------------------------------
 // ML+0xa1ba..ML+0xa37e  [g_ui_5a34e4+0x4] = [g_zoomScale], [g_zoomScale] = 4 for the panels (restored after each); bit 0x800
-// of [g_flags] forces mode [g_panelListMode] = 1, [g_buildPanelPick] = 0, [f_w_4c2848+0xc] = 0xf. showMainRadialMenu at the view
-// point (F+0xb8, F+0xb0), then the panel of mode [g_panelListMode]: 0 showInfoCursorPanel, 1 drawBuildingPanel,
+// of [g_flags] forces mode [g_panelMode] = 1, [g_buildPanelPick] = 0, [f_w_4c2848+0xc] = 0xf. showMainRadialMenu at the view
+// point (F+0xb8, F+0xb0), then the panel of mode [g_panelMode]: 0 showInfoCursorPanel, 1 drawBuildingPanel,
 // 2 drawEmployeeViewPanel, 3 / 4 drawGolferActionPanel; any other mode moves [g_panelSelectPending] into F+0x14 (and sets it
 // to -1) when x >= 0x294 or [g_panelSelectPending] != -1, and [f_w_4c2e00+0xc] == -1; else F+0x14 = -1. Mode 0 with [f_w_4c2848+0xc] == 5
 // and [g_ui_56d1a8+0x8] <= 0 sets [f_w_4c2848+0xc] = -1. Then the popup request [g_msgState53df54]: < 0 showHoleStatsScreen(-v);
@@ -6616,12 +6616,12 @@ void P6_Panels(u32 F) {
     G32((GS(g_ui_5a34e4) + 4)) = zoom;                     // ML+0xa1c8
     G32(GS(g_zoomScale)) = 4;                        // ML+0xa1ce
     if (flags & 0x800) {                        // ML+0xa1c5 test ah, 8 / ML+0xa1d8
-        G32(GS(g_panelListMode)) = 1;                    // ML+0xa1da
+        G32(GS(g_panelMode)) = 1;                    // ML+0xa1da
         G32(GS(g_buildPanelPick)) = 0;                    // ML+0xa1e4
         G32((GS(f_w_4c2848) + 12)) = 0xf;                  // ML+0xa1ea
     }
     cc("showMainRadialMenu", FD(0xb8), FD(0xb0));         // ML+0xa204 showMainRadialMenu
-    int mode = G32(GS(g_panelListMode));                 // ML+0xa209
+    int mode = G32(GS(g_panelMode));                 // ML+0xa209
     if (mode == 0) {                            // ML+0xa211 / ML+0xa213
         cc("showInfoCursorPanel", FD(0xb8), FD(0xb0));   // ML+0xa225 showInfoCursorPanel
         G32(GS(g_zoomScale)) = G32((GS(g_ui_5a34e4) + 4));      // ML+0xa22a / ML+0xa232
@@ -6655,7 +6655,7 @@ void P6_Panels(u32 F) {
     }
     goto L4198c7;                               // ML+0xa2ca / ML+0xa2dc (eax still the mode read at ML+0xa209)
 L4198c2:
-    mode = G32(GS(g_panelListMode));                     // ML+0xa302
+    mode = G32(GS(g_panelMode));                     // ML+0xa302
 L4198c7:
     if (mode == 0 && G32((GS(f_w_4c2848) + 12)) == 5 && G32((GS(g_ui_56d1a8) + 8)) <= 0)   // ML+0xa307 / ML+0xa309, ML+0xa30b / ML+0xa312, ML+0xa314 / ML+0xa31a jg
         G32((GS(f_w_4c2848) + 12)) = -1;                   // ML+0xa31c
@@ -6680,21 +6680,21 @@ L4198c7:
 
 // ------------------------------------------------------------------------------------------------------------------
 // ML+0xa37e..ML+0xa3f4  kBuf = <text> + f_strpool_4c615c+0x48 when bit 2 of byte [g_flags] and [f_w_4c2e00+0xc] == -1, + f_strpool_4c615c+0x40
-// when [unk_0059b04c] != 0.
+// when [g_dbgNoFrameWait59b04c] != 0.
 void P6_PauseLabel(u32 F) {
     (void)F;
     u8 fl = GU8(GS(g_flags));                    // ML+0xa37e
     GU8(kBuf) = 0;                              // ML+0xa383
     if ((fl & 4) && G32((GS(f_w_4c2e00) + 12)) == -1)      // ML+0xa38a / ML+0xa38c / ML+0xa38e / ML+0xa394
         StrCat(kBuf, (GS(f_strpool_4c615c) + 72));               // ML+0xa396..ML+0xa3bf
-    if (G32(GS(unk_0059b04c)) != 0)                   // ML+0xa3c1 / ML+0xa3c7
+    if (G32(GS(g_dbgNoFrameWait59b04c)) != 0)                   // ML+0xa3c1 / ML+0xa3c7
         StrCat(kBuf, (GS(f_strpool_4c615c) + 64));               // ML+0xa3c9..ML+0xa3f2
 }
 
 // ------------------------------------------------------------------------------------------------------------------
 // ML+0xa3f4..ML+0xa657  setDrawTarget g_font519948, kBuf centred at (0x190, 0xa); doAllTasks; View_toLocal into
-// F+0x68 / F+0x58; [unk_005a9cc0] = [unk_005a9cbc]; screenToTile(F+0x68, F+0x58) into g_cursorTileX / g_cursorTileY. When
-// F+0x58 < 0x1f4, ([f_w_4c2848] == -1 and [f_w_4c2848+0xc] == -1, or mode [g_panelListMode] 2 or 5) and [g_rootInput+0x34] != -1:
+// F+0x68 / F+0x58; [g_zoom2xFrame] = [g_zoom2x]; screenToTile(F+0x68, F+0x58) into g_cursorTileX / g_cursorTileY. When
+// F+0x58 < 0x1f4, ([f_w_4c2848] == -1 and [f_w_4c2848+0xc] == -1, or mode [g_panelMode] 2 or 5) and [g_rootInput+0x34] != -1:
 // q = distance(F+0x68 - [g_rootInput+0x34], (F+0x58 - [g_rootInput+0x38]) * 32 / 20) * 25 / (11 * [g_zoomScale]); when q > 25 four
 // drawMinimapSegment lines between the cursor and ([g_rootInput+0x34], [g_rootInput+0x38]) and q + f_strpool_4c615c+0x38 centred between
 // them. Returns [f_w_4c2848+0xc] (read at ML+0xa479 on the paths that leave for ML+0xa657, else at ML+0xa652).
@@ -6706,8 +6706,8 @@ int P6_Cursor(u32 F) {
     {
         int vy = FD(0x58);                      // ML+0xa439
         int vx = FD(0x68);                      // ML+0xa43d
-        int z = G32(GS(unk_005a9cbc));                // ML+0xa441
-        G32(GS(unk_005a9cc0)) = z;                    // ML+0xa454
+        int z = G32(GS(g_zoom2x));                // ML+0xa441
+        G32(GS(g_zoom2xFrame)) = z;                    // ML+0xa454
         cc("screenToTile", vx, vy, GS(g_cursorTileX), GS(g_cursorTileY), 0);   // ML+0xa45a screenToTile
         // development (SG_P39A2_PRICELOG): the tile under the cursor, when it changes, with the cursor point (reads only)
         static int p39a2_last = -1;
@@ -6723,7 +6723,7 @@ int P6_Cursor(u32 F) {
     int eax = G32((GS(f_w_4c2848) + 12));                  // ML+0xa479
     bool go = (a == -1 && eax == -1);           // ML+0xa477 / ML+0xa47e / ML+0xa480 / ML+0xa482
     if (!go) {
-        int md = G32(GS(g_panelListMode));               // ML+0xa484
+        int md = G32(GS(g_panelMode));               // ML+0xa484
         go = (md == 2 || md == 5);              // ML+0xa48a / ML+0xa48d / ML+0xa48f / ML+0xa492
     }
     if (!go) return eax;                        // ML+0xa492 -> ML+0xa657
@@ -6826,7 +6826,7 @@ void P7_endless(u32 F) {
         int edx = (-2 - a) & 3;                                   // ML+0x11804..ML+0x11813
         // ML+0x1181a cellAt(esi + 0x208, 0, edx)
         int spr = cc("cellAt", esi + 0x208, 0, edx);              // ML+0x1181a
-        G32(GS(unk_005a9cc8)) = spr;                                      // ML+0x1182c
+        G32(GS(g_curCell)) = spr;                                      // ML+0x1182c
         int ecx = (esi + 0x8c) | 0x200;                           // ML+0x1181f lea; ML+0x11829 or ch,2
         // ML+0x11840 addSprite([F+0x68], [F+0x58], [F+0x58], 0x28, 0x28, spr, 4, ecx)
         // c3fyc fix: the first argument is edx = [F+0x68] (ML+0x11825 mov edx, [F+0x68]; ML+0x1183f push edx), not [F+0x58]
@@ -6850,8 +6850,8 @@ void Ph_00419d06(u32 F, int eax_in) {
     int eax = eax_in, ebx = -1, ecx = 0, edx = 0, esi = 0, edi = 0x1e0, ebp = 0;
     int spr = 0, idx = 0;
 
-    // ML+0xa746  which drag/placement mode is active ([g_panelListMode]: 1 = placement, 0 = idle preview).
-    ecx = G32(GS(g_panelListMode));                        // ML+0xa746
+    // ML+0xa746  which drag/placement mode is active ([g_panelMode]: 1 = placement, 0 = idle preview).
+    ecx = G32(GS(g_panelMode));                        // ML+0xa746
     if (ecx != 1) goto L419d1e;                 // ML+0xa74f
     if (G32(GS(g_buildPanelPick)) == ebp) goto L419d34;     // ML+0xa751/ML+0xa757 (ebp=0)
     return;                                     // ML+0xa759 jmp ML+0xcb05
@@ -6869,7 +6869,7 @@ L419d34:
     if ((GU16(esi * 2 + GV(g_tileFlags)) & 0x4000) != 0) goto L41a97e;  // ML+0xa793..ML+0xa7a4
     if (eax == -1) goto L41a97e;                // ML+0xa7aa/ML+0xa7ad
     if (eax == 4) {                             // ML+0xa7b3
-        if (G32(GS(unk_0056a514)) == -1) goto L41a97e;  // ML+0xa7b8/ML+0xa7bf
+        if (G32(GS(g_landmarkPick)) == -1) goto L41a97e;  // ML+0xa7b8/ML+0xa7bf
     }
 L419d85:
     ebx = G32(eax * 4 + GS(g_objectTypeLevel));              // ML+0xa7c5
@@ -6921,27 +6921,27 @@ L419dc1:
     if (edx != 4) goto L41a0e3;                 // ML+0xaa35/ML+0xaa3a
 
     // [f_w_4c2848+0xc]==4: Place-Landmark preview (icon + capitalised landmark name + range circle).
-    ecx = G32(GS(unk_0056a514));                        // ML+0xaa40
+    ecx = G32(GS(g_landmarkPick));                        // ML+0xaa40
     GU8(GS(g_textBuffer)) = 0;                          // ML+0xaa49
-    cc("landmarkName", ecx, 0);                       // ML+0xaa50 landmarkName([unk_0056a514], 0) -> kBuf
+    cc("landmarkName", ecx, 0);                       // ML+0xaa50 landmarkName([g_landmarkPick], 0) -> kBuf
     if ((s8)GU8(GS(g_textBuffer)) >= 0x61) {            // ML+0xaa55/ML+0xaa5d (signed char)
         GU8(GS(g_textBuffer)) = (u8)(GU8(GS(g_textBuffer)) + 0xe0);  // ML+0xaa61/ML+0xaa63 uppercase first letter
     }
-    ecx = G32(GS(unk_0056a514));                        // ML+0xaa68
+    ecx = G32(GS(g_landmarkPick));                        // ML+0xaa68
     if (ecx == 3) {                             // ML+0xaa6e/ML+0xaa71
         idx = (G32(GS(g_cameraRot)) + G32((GS(g_ui_5a34e4) + 12))) & 3;             // ML+0xaa94..ML+0xaaa1
         eax = cc("cellAt", 0x16b, 0, idx);                     // ML+0xaaac cellAt(0x16b, 0, idx)
     } else {
         idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;       // ML+0xaa73..ML+0xaa85
-        eax = cc("cellAt", ecx + 0x168, 0, idx);               // ML+0xaaac cellAt([unk_0056a514]+0x168, 0, idx)
+        eax = cc("cellAt", ecx + 0x168, 0, idx);               // ML+0xaaac cellAt([g_landmarkPick]+0x168, 0, idx)
     }
     spr = eax;                                  // cellAt result
-    G32(GS(unk_005a9cc8)) = spr;                        // ML+0xaac3
-    ecx = (G32(GS(unk_0056a514)) + 0x64) | ebp;         // ML+0xaab1/ML+0xaaba/ML+0xaac1 (ebp second colour)
+    G32(GS(g_curCell)) = spr;                        // ML+0xaac3
+    ecx = (G32(GS(g_landmarkPick)) + 0x64) | ebp;         // ML+0xaab1/ML+0xaaba/ML+0xaac1 (ebp second colour)
     // ML+0xaadd addSprite(F[0x60], F[0x64], F[0x64], 0x8c, 0x8c, spr, 4, ecx)
     cc("addSprite", FD(0x60), FD(0x64), FD(0x64), 0x8c, 0x8c, spr, 4, ecx);               // ML+0xaadd
     {
-        int r = (25 * G32(GS(unk_0056a514)) + 0xc8) / 4;   // ML+0xaae2..ML+0xab08 (lea 5x,5x; /4 signed)
+        int r = (25 * G32(GS(g_landmarkPick)) + 0xc8) / 4;   // ML+0xaae2..ML+0xab08 (lea 5x,5x; /4 signed)
         // ML+0xab1b drawCircle(([g_cursorTileX]<<10)+0x200, ([g_cursorTileY]<<10)+0x200, r, 80007fff)
         cc("drawCircle", (G32(GS(g_cursorTileX)) << 10) + 0x200, (G32(GS(g_cursorTileY)) << 10) + 0x200, r, 0x80007fff);  // ML+0xab1b
     }
@@ -6974,18 +6974,18 @@ L41a0e3:
 L41a100:    // tool 16: generic marker, colour from [F+0xc]
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xab40..ML+0xab52
     {
-        int v = G32(GS(unk_0056a514));
+        int v = G32(GS(g_landmarkPick));
         eax = cc("cellAt", v + 0x12f, G32(v * 4 + (GS(g_sheetCols) + 1212)) - 1, idx);  // ML+0xab6a cellAt
     }
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xab7f
-    ecx = (G32(GS(unk_0056a514)) + 0xb4) | ebp;                // ML+0xab6f/ML+0xab79/ML+0xab84
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xab7f
+    ecx = (G32(GS(g_landmarkPick)) + 0xb4) | ebp;                // ML+0xab6f/ML+0xab79/ML+0xab84
     cc("addSprite", FD(0x60), FD(0x64), FD(0x64), 0x64, 0x64, spr, 4, ecx);  // ML+0xab98
     goto L41a594;                                      // ML+0xaba0
 
 L41a165:    // tool 7
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xaba5..ML+0xabb7
     eax = cc("cellAt", 0x1ec, 0, idx);                 // ML+0xabc2
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xabd0
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xabd0
     ecx = FD(0xc);                                     // ML+0xabc7
     if (esi != 0) goto L41a341;                        // ML+0xabce/ML+0xabd5
     ecx = 0x10;                                        // ML+0xabdb
@@ -6994,7 +6994,7 @@ L41a165:    // tool 7
 L41a1a5:    // tool 8
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xabe5..ML+0xabfd
     eax = cc("cellAt", esi + 0x1e0, 0, idx);           // ML+0xac04
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xac12
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xac12
     ecx = FD(0xc);                                     // ML+0xac09
     if (esi != 0) goto L41a341;                        // ML+0xac10/ML+0xac17
     ecx = 0xe;                                         // ML+0xac1d
@@ -7003,7 +7003,7 @@ L41a1a5:    // tool 8
 L41a1e7:    // tool 9
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xac27..ML+0xac3f
     eax = cc("cellAt", esi + 0x1d4, 0, idx);           // ML+0xac46
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xac54
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xac54
     ecx = FD(0xc);                                     // ML+0xac4b
     if (esi != 0) goto L41a341;                        // ML+0xac52/ML+0xac59
     ecx = 0x1c;                                        // ML+0xac5f
@@ -7012,7 +7012,7 @@ L41a1e7:    // tool 9
 L41a229:    // tool 11
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xac69..ML+0xac81
     eax = cc("cellAt", esi + 0x1c2, 0, idx);           // ML+0xac88
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xac96
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xac96
     ecx = FD(0xc);                                     // ML+0xac8d
     if (esi != 0) goto L41a341;                        // ML+0xac94/ML+0xac9b
     ecx = 0x17;                                        // ML+0xaca1
@@ -7021,7 +7021,7 @@ L41a229:    // tool 11
 L41a26b:    // tool 13
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xacab..ML+0xacc3
     eax = cc("cellAt", esi + 0x1e6, 0, idx);           // ML+0xacca
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xacd8
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xacd8
     ecx = FD(0xc);                                     // ML+0xaccf
     if (esi != 0) goto L41a2df;                        // ML+0xacd6/ML+0xacdd
     ecx = 0x11;                                        // ML+0xacdf
@@ -7030,7 +7030,7 @@ L41a26b:    // tool 13
 L41a2a6:    // tool 14
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xace6..ML+0xacfe
     eax = cc("cellAt", esi + 0x1da, 0, idx);           // ML+0xad05
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xad13
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xad13
     ecx = FD(0xc);                                     // ML+0xad0e
     if (esi != 0) goto L41a2df;                        // ML+0xad11/ML+0xad18
     ecx = 0x12;                                        // ML+0xad1a
@@ -7042,7 +7042,7 @@ L41a2df:
 L41a308:    // tool 12
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xad48..ML+0xad60
     eax = cc("cellAt", esi + 0x1ce, 0, idx);           // ML+0xad67
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xad75
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xad75
     ecx = FD(0xc);                                     // ML+0xad6c
     if (esi != 0) goto L41a341;                        // ML+0xad73/ML+0xad7a
     ecx = 0x1b;                                        // ML+0xad7c
@@ -7054,7 +7054,7 @@ L41a341:
 L41a36a:    // tool 6
     esi += 0x17c;                                      // ML+0xadb3
     eax = cc("cellAt", esi, (int)G8(GS(g_courseType)), 0);     // ML+0xadbb cellAt(colourBase+0x17c, (s8)[g_courseType], 0)
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xadce
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xadce
     ebp = ebp | 0xb1;                                  // ML+0xadc4
     cc("addSprite", FD(0x60), FD(0x64), 0, 0x8c, 0x8c, spr, 4, ebp);  // ML+0xade8
     goto L41a594;                                      // ML+0xadf0
@@ -7062,7 +7062,7 @@ L41a36a:    // tool 6
 L41a3b5:    // tool 10
     esi += 0x17e;                                      // ML+0xadfe
     eax = cc("cellAt", esi, (int)G8(GS(g_courseType)), 0);     // ML+0xae06
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xae19
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xae19
     ebp = ebp | 0xb1;                                  // ML+0xae0f
     cc("addSprite", FD(0x60), FD(0x64), 0, 0x8c, 0x8c, spr, 4, ebp);  // ML+0xae33
     goto L41a594;                                      // ML+0xae3b
@@ -7070,13 +7070,13 @@ L41a3b5:    // tool 10
 L41a400:    // tool 15
     idx = ((G32(GS(g_cameraRot)) / 2) + G32((GS(g_ui_5a34e4) + 12))) & 3;   // ML+0xae40..ML+0xae52
     eax = cc("cellAt", 0x1f6, 0, idx);                 // ML+0xae5d
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xae72
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xae72
     ebp = ebp | 0x19;                                  // ML+0xae66
     cc("addSprite", FD(0x60), FD(0x64), 0, 0x8c, 0x8c, spr, 4, ebp);  // ML+0xae87
     goto L41a594;                                      // ML+0xae8f
 
 L41a454:    // tool 1 (hole tee->green direction arrows): walk the 4 compass steps that canStep allows
-    edi = G32(GS(unk_0056a514)) % 5;                           // ML+0xae94..ML+0xae9f (idiv 5, remainder)
+    edi = G32(GS(g_landmarkPick)) % 5;                           // ML+0xae94..ML+0xae9f (idiv 5, remainder)
     esi = -1;                                          // ML+0xaea1
     ebp = 0;                                           // ML+0xaea4
     FD(0x18) = 0;                                      // ML+0xaea6
@@ -7092,7 +7092,7 @@ L41a46c:
         int dcell = (-2 - (esi / 2)) & 3;              // ML+0xaed5/ML+0xaee0..ML+0xaeef
         eax = cc("cellAt", edi + 0x208, 0, dcell);     // ML+0xaef6 cellAt
     }
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xaf0a
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xaf0a
     ebp = G32(GS(g_zoomScale));                               // ML+0xaefb tile pixel pitch
     ecx = (edi + 0xaa) | 0x200;                        // ML+0xaf01/ML+0xaf07
     {
@@ -7109,15 +7109,15 @@ L41a517:
     goto L41a58f;                                      // ML+0xaf6c
 
 L41a52e:    // tool 19
-    if (crossing_pair_style(ctx, G32(GS(unk_0056a514))) >= 0) {   // P39A1 / P39A4: a two-tile bridge's preview, in the picked style
-        if (P39A1_Preview(F, crossing_pair_style(ctx, G32(GS(unk_0056a514))))) goto L41a594;
+    if (crossing_pair_style(ctx, G32(GS(g_landmarkPick))) >= 0) {   // P39A1 / P39A4: a two-tile bridge's preview, in the picked style
+        if (P39A1_Preview(F, crossing_pair_style(ctx, G32(GS(g_landmarkPick))))) goto L41a594;
         goto L41a58f;
     }
     {
-        int e = G32(GS(unk_0056a514)) % 8;                     // ML+0xaf6e..ML+0xaf7e (signed mod 8)
+        int e = G32(GS(g_landmarkPick)) % 8;                     // ML+0xaf6e..ML+0xaf7e (signed mod 8)
         eax = cc("cellAt", e + 0x226, 0, 0);           // ML+0xaf89 cellAt
     }
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                    // ML+0xaf99
+    spr = eax; G32(GS(g_curCell)) = spr;                    // ML+0xaf99
     cc("addSprite", FD(0x60), FD(0x64), FD(0x64), 0x28, 0x28, spr, 4, 0x2a9);  // ML+0xafad
     if (GU8(G32(GS(g_cursorTileY)) + WN * G32(GS(g_cursorTileX)) + GV(g_tileType)) == 0x11) goto L41a594;  // ML+0xafc5/ML+0xafcd
 L41a58f:
@@ -7219,7 +7219,7 @@ L41a8ee:    // tool != 5 : <text> if positive
     // fall to L41a97e
 
 L41a97e:
-    if (G32(GS(g_panelListMode)) != 0) goto L41b20f;              // ML+0xb3be/ML+0xb3c5
+    if (G32(GS(g_panelMode)) != 0) goto L41b20f;              // ML+0xb3be/ML+0xb3c5
     edi = 0x1e0;                                       // ML+0xb3cb
 L41a990:    // hovered-cell tooltip (idle preview)
     if (FD(0x58) >= edi) return;                        // ML+0xb3d0/ML+0xb3d4 jge ML+0xcb05
@@ -7243,7 +7243,7 @@ L41aa8f:    // object/amenity placement preview sprites
     if (eax == 7) goto L41ab87;                         // ML+0xb4cf/ML+0xb4d2
     edi = FD(0x40);                                     // ML+0xb4d8
     for (esi = 0; esi < 0x10; esi++) {                  // ML+0xb4dc..ML+0xb549
-        edx = (int)G8(esi + GS(f_tab_bytes_4c2d28));                  // ML+0xb4de
+        edx = (int)G8(esi + GS(g_terrainPaletteTypes));                  // ML+0xb4de
         bool draw = (edx == eax);                       // ML+0xb4e5/ML+0xb4e7
         if (!draw && GU8((eax + eax * 2) * 0x10 + (GS(g_tileTypeAttrs) + 38)) == 0xd && esi == 7) draw = true;  // ML+0xb4e9..ML+0xb4fb
         if (draw) {
@@ -7264,7 +7264,7 @@ L41aa8f:    // object/amenity placement preview sprites
         int rem = G32(GS(g_date)) % G32(b * 4 + (GS(g_sheetCols) + 1572));  // ML+0xb57f..ML+0xb587
         eax = cc("cellAt", b + 0x189, rem, 1);          // ML+0xb596 cellAt
     }
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                     // ML+0xb5a6
+    spr = eax; G32(GS(g_curCell)) = spr;                     // ML+0xb5a6
     cc("addSprite", FD(0x68) - 4, FD(0x58), FD(0x58), 0x28, 0x28, spr, 4, 0x263);  // ML+0xb5ba
     goto L41ac73;                                       // ML+0xb5c2
 
@@ -7349,7 +7349,7 @@ L41ae16:
         int ix = ((G32(GS(g_cameraRot)) / 2) - 2 * G32(GS(g_cursorTileY)) + G32(GS(g_cursorTileX))) & 3;  // ML+0xb889..ML+0xb8a7
         eax = cc("cellAt", edi, G32(edi * 4 + GS(g_sheetCols)) - 1, ix);  // ML+0xb8ae cellAt
     }
-    spr = eax; G32(GS(unk_005a9cc8)) = spr;                     // ML+0xb8b9
+    spr = eax; G32(GS(g_curCell)) = spr;                     // ML+0xb8b9
     esi = esi | 0x200;                                  // ML+0xb8b3
     cc("addSprite", FD(0x68), FD(0x58), FD(0x58), 0x8c, 0x8c, spr, 4, esi);  // ML+0xb8da
     ebx = G32(GS(f_w_4c2848));                                // ML+0xb8df
@@ -7417,8 +7417,8 @@ L41b204:
     if (eax == 0x280) P7_endless(F);                    // ML+0xbc44/ML+0xbc49 (never returns)
     // fall to L41b20f
 
-L41b20f:    // ==== drag preview (course-edit / hole / path drag, [g_panelListMode]==3) ====
-    if (G32(GS(g_panelListMode)) != 3) return;                     // ML+0xbc4f/ML+0xbc56
+L41b20f:    // ==== drag preview (course-edit / hole / path drag, [g_panelMode]==3) ====
+    if (G32(GS(g_panelMode)) != 3) return;                     // ML+0xbc4f/ML+0xbc56
     if (FD(0x58) >= 0x1e0) return;                      // ML+0xbc5c/ML+0xbc64 (signed)
     G32(GS(f_w_4c2848)) = -1;                                 // ML+0xbc71
     G32((GS(f_w_4c2848) + 12)) = -1;                                 // ML+0xbc76
@@ -7550,7 +7550,7 @@ L41b44a:
         int pitch = G32(GS(g_zoomScale));                      // ML+0xc010
         ebx = 2;                                        // ML+0xc016
         FD(0x40) = pitch * seg;                         // ML+0xc01d/ML+0xc025
-        if (G32(GS(unk_005a9cbc)) != 0) ebx = 3;                // ML+0xc020..ML+0xc02d
+        if (G32(GS(g_zoom2x)) != 0) ebx = 3;                // ML+0xc020..ML+0xc02d
         if (pitch < 4) ebx = 1;                         // ML+0xc032/ML+0xc035/ML+0xc037
     }
     {
@@ -7803,7 +7803,7 @@ int Ph_0041c0c5(u32 F, int* h2in) {
 
     // ---- ML+0xcb05  per-frame input fetch ----
     edi = 0;                                  // ML+0xcb05 xor edi,edi
-    G32(GS(unk_005a9cc0)) = 0;                      // ML+0xcb07
+    G32(GS(g_zoom2xFrame)) = 0;                      // ML+0xcb07
     pump_at("pumpMessages", kPumpSiteH1);                           // ML+0xcb0d pumpMessages
     esi = cc("setDirtyFlagB");                     // ML+0xcb12 setDirtyFlagB -> esi (the key)
     FD(0x10) = esi;                           // ML+0xcb19
@@ -7993,7 +7993,7 @@ a41c53a:
     G32(GS(g_forcedEventBits)) = eax;                    // ML+0xcf81
 
 a41c546:
-    edx = G32(GS(g_panelListMode));                    // ML+0xcf86 mov edx,[g_panelListMode]
+    edx = G32(GS(g_panelMode));                    // ML+0xcf86 mov edx,[g_panelMode]
     ebp = 0;                                  // ML+0xcf8c xor ebp,ebp
 a41c54e:
     ebx = 1;                                  // ML+0xcf8e mov ebx,1
@@ -8024,7 +8024,7 @@ a41c580:
 a41c587:
     if (!(G32(GS(g_flags)) & 0x2000000)) goto a41c59e;  // ML+0xcfc7 test; je
     cc("stepCourseEditQueue");                           // ML+0xcfd3 stepCourseEditQueue
-    edx = G32(GS(g_panelListMode));                    // ML+0xcfd8
+    edx = G32(GS(g_panelMode));                    // ML+0xcfd8
 a41c59e:
     eax = esi - 9;                            // ML+0xcfde lea eax,[esi-9]
     if ((u32)eax > 0x71) goto a41de11;        // ML+0xcfe1 cmp eax,0x71; ja
@@ -8061,7 +8061,7 @@ a41c5b9:  // key 0x66
     goto a41de11;                             // ML+0xd008
 a41c5cd:
     G32(GS(g_buildPanelSlot)) = ebp;                    // ML+0xd010
-    G32(GS(g_panelListMode)) = ebp;                    // ML+0xd016
+    G32(GS(g_panelMode)) = ebp;                    // ML+0xd016
     cc("panelListSelect", 2, ebx);                   // ML+0xd01c  (push ebx; push 2)
     goto a41de11;                             // ML+0xd024
 a41c5e9:  // key 0x72
@@ -8070,7 +8070,7 @@ a41c5e9:  // key 0x72
         dl = (u8)(dl - 1);                    // ML+0xd030 dec dl
         G32(GS(g_buildPanelSlot)) = ebp;                // ML+0xd032
         edx = (dl != 0) ? 4 : 5;              // ML+0xd038 neg dl; sbb edx,edx; add edx,5
-        G32(GS(g_panelListMode)) = ebp;                // ML+0xd03c
+        G32(GS(g_panelMode)) = ebp;                // ML+0xd03c
         cc("panelListSelect", edx, ebx);             // ML+0xd046 (push ebx; push edx)
     }
     goto a41de11;                             // ML+0xd04e
@@ -8078,7 +8078,7 @@ a41c613:  // key 0x67
     edx = G32(GS(f_w_4c2848));                    // ML+0xd053
     eax = (edx != ebx) ? 1 : 0;               // ML+0xd05b cmp edx,ebx; setne al
     G32(GS(g_buildPanelSlot)) = ebp;                    // ML+0xd062
-    G32(GS(g_panelListMode)) = ebp;                    // ML+0xd068
+    G32(GS(g_panelMode)) = ebp;                    // ML+0xd068
     cc("panelListSelect", eax, ebx);                 // ML+0xd06e (push ebx; push eax)
     G32((GS(g_ui_5a34e4) + 12)) = ebp;                    // ML+0xd076
     goto a41de11;                             // ML+0xd07c
@@ -8088,7 +8088,7 @@ a41c641:  // key 0x73
     goto a41de11;                             // ML+0xd08c
 a41c651:
     G32(GS(g_buildPanelSlot)) = ebp;                    // ML+0xd094
-    G32(GS(g_panelListMode)) = ebp;                    // ML+0xd09a
+    G32(GS(g_panelMode)) = ebp;                    // ML+0xd09a
     cc("panelListSelect", 7, ebx);                   // ML+0xd0a0 (push ebx; push 7)
     goto a41de11;                             // ML+0xd0a8
 a41c66d:  // key 0x6c
@@ -8097,17 +8097,17 @@ a41c66d:  // key 0x6c
     goto a41de11;                             // ML+0xd0c0
 a41c685:  // key 0x74
     G32(GS(g_buildPanelSlot)) = ebp;                    // ML+0xd0c8
-    G32(GS(g_panelListMode)) = ebp;                    // ML+0xd0ce
+    G32(GS(g_panelMode)) = ebp;                    // ML+0xd0ce
     cc("panelListSelect", 0xD, ebx);                 // ML+0xd0d4 (push ebx; push 0xd)
     goto a41de11;                             // ML+0xd0dc
 a41c6a1:  // key 0x77
     G32(GS(g_buildPanelSlot)) = ebp;                    // ML+0xd0e4
-    G32(GS(g_panelListMode)) = ebp;                    // ML+0xd0ea
+    G32(GS(g_panelMode)) = ebp;                    // ML+0xd0ea
     cc("panelListSelect", 0x11, ebx);                // ML+0xd0f0 (push ebx; push 0x11)
     goto a41de11;                             // ML+0xd0f8
 a41c6bd:  // key 0x76
     G32(GS(g_buildPanelSlot)) = ebp;                    // ML+0xd100
-    G32(GS(g_panelListMode)) = ebp;                    // ML+0xd106
+    G32(GS(g_panelMode)) = ebp;                    // ML+0xd106
     cc("panelListSelect", 0xA, ebx);                 // ML+0xd10c (push ebx; push 0xa)
     goto a41de11;                             // ML+0xd114
 a41c6d9:  // key 0x68
@@ -8149,8 +8149,8 @@ a41c78e:  // per-golfer loop
     }
     StrCpy(kBuf, (GS(f_strpool_4c5ec8) + 172));                 // ML+0xd1ff..ML+0xd234 (src f_strpool_4c5ec8+0xac)
     cc("startMessage", 0x80000000, ebp, -1);      // ML+0xd236 startMessage; pushes -1,ebp(eax=0 slot),80000000
-    eax = G32(GS(g_panelListMode));                    // ML+0xd23b
-    if (eax == 3) G32(GS(g_panelListMode)) = 1;        // ML+0xd243 cmp eax,3; jne skip; ML+0xd248
+    eax = G32(GS(g_panelMode));                    // ML+0xd23b
+    if (eax == 3) G32(GS(g_panelMode)) = 1;        // ML+0xd243 cmp eax,3; jne skip; ML+0xd248
     cc("patronEvent", ebx);                      // ML+0xd253 patronEvent(ebx)
     cc("resetGolfer", ebx);                      // ML+0xd259 resetGolfer(ebx)
     G32(GS(g_playerGolfer)) = -1;                     // ML+0xd261
@@ -8174,8 +8174,8 @@ a41c84a:
     G32(GS(g_playerGolfer)) = -1;                     // ML+0xd318
     goto a41de11;                             // ML+0xd322
 a41c8e7:  // key 0x78
-    if (G32(GS(unk_005a9cbc)) == ebp) goto a41c900; // ML+0xd327 cmp [unk_005a9cbc],ebp; je
-    G32(GS(unk_005a9cbc)) = ebp;                     // ML+0xd32f
+    if (G32(GS(g_zoom2x)) == ebp) goto a41c900; // ML+0xd327 cmp [g_zoom2x],ebp; je
+    G32(GS(g_zoom2x)) = ebp;                     // ML+0xd32f
     G32(GS(g_ui_567b00)) = ebx;                     // ML+0xd335
     goto a41de11;                             // ML+0xd33b
 a41c900:
@@ -8215,16 +8215,16 @@ a41c975:
     G32(GS(g_cameraRot)) = ebp;                     // ML+0xd3b5
     goto a41de11;                             // ML+0xd3bb
 a41c980:  // key 0x70
-    G32(GS(g_panelListMode)) = ebp;                     // ML+0xd3c0
+    G32(GS(g_panelMode)) = ebp;                     // ML+0xd3c0
     G32(GS(g_buildPanelSlot)) = ebx;                     // ML+0xd3c6
     G32((GS(f_w_4c2848) + 12)) = ebp;                     // ML+0xd3cc
     goto a41de11;                             // ML+0xd3d2
 a41c997:  // key 0x62
     eax = Rnd(5);                              // ML+0xd3d7..ML+0xd3f0 (push 5 before stores)
-    G32(GS(g_panelListMode)) = ebp;                     // ML+0xd3de
+    G32(GS(g_panelMode)) = ebp;                     // ML+0xd3de
     G32(GS(g_buildPanelSlot)) = ebx;                     // ML+0xd3e4
     G32((GS(f_w_4c2848) + 12)) = ebx;                     // ML+0xd3ea
-    G32(GS(unk_0056a514)) = (eax & 0xFFFF);          // ML+0xd3f5 and eax,0xffff; mov [unk_0056a514],eax
+    G32(GS(g_landmarkPick)) = (eax & 0xFFFF);          // ML+0xd3f5 and eax,0xffff; mov [g_landmarkPick],eax
     goto a41de11;                             // ML+0xd3ff
 a41c9c4:  // key 0x1b (Esc): clears [F+0x10], falls into ML+0xd408
     FD(0x10) = ebp;                            // ML+0xd404
@@ -8396,11 +8396,11 @@ a41cf97:
 a41cfb2:  // key 0x65
     if (edx != ebx) goto a41cfcf;                       // ML+0xd9f2 cmp edx,ebx; jne
     if (G32(GS(g_buildPanelPick)) != ebx) goto a41cfcf;           // ML+0xd9f6 cmp [g_buildPanelPick],ebx; jne
-    G32(GS(g_panelListMode)) = ebx;                              // ML+0xd9fe
+    G32(GS(g_panelMode)) = ebx;                              // ML+0xd9fe
     G32(GS(g_buildPanelPick)) = ebp;                              // ML+0xda04
     goto a41de11;                                       // ML+0xda0a
 a41cfcf:
-    G32(GS(g_panelListMode)) = ebx;                              // ML+0xda0f
+    G32(GS(g_panelMode)) = ebx;                              // ML+0xda0f
     G32(GS(g_buildPanelPick)) = ebx;                              // ML+0xda15
     goto a41de11;                                       // ML+0xda1b
 a41cfe0:  // key 0x20 (space)
@@ -8411,7 +8411,7 @@ a41cfe0:  // key 0x20 (space)
     G32((GS(f_w_4c2e00) + 16)) = eax;                              // ML+0xda33
     eax = G32(GS(g_flags));                              // ML+0xda38
     eax &= 0xF7FFFFFD;                                  // ML+0xda3d
-    G32(GS(g_panelListMode)) = 5;                                // ML+0xda42
+    G32(GS(g_panelMode)) = 5;                                // ML+0xda42
     G32(GS(g_flags)) = eax;                              // ML+0xda4c
     goto a41de11;                                       // ML+0xda51
 a41d016:  // key 0x52
@@ -8539,7 +8539,7 @@ a41d270:
     cc("addGolferPair", 0x99);                               // ML+0xddec addGolferPair (push 0x99)
     {
         u16 ax = GU16((GS(g_golfers) + 39340));                      // ML+0xddf1 mov ax,word[g_golfers+0x99ac]
-        G32(GS(unk_005a9cc4)) = 0;                            // ML+0xddfc (edx=0)
+        G32(GS(g_shotSimMode)) = 0;                            // ML+0xddfc (edx=0)
         if (ax == 1) edx = 1;                           // ML+0xddfc cmp ax,1; jne; mov edx,1
         else if (ax == 0xFFFF) edx = -1;                // ML+0xde0f cmp ax,0xffff; jne; or edx,-1
         else edx = 0;                                   // (edx stays 0)
@@ -8595,7 +8595,7 @@ a41d547:
     tc("Widget_fillRect", (GS(g_rootWindow) + 628), FD(0xA8), FD(0x98), FD(0xA8) + 1, FD(0x98), 0x80007FFF);  // ML+0xdfa1 Widget_fillRect
 a41d56b:
     edi = 0;                                            // ML+0xdfab xor edi,edi
-    G32(GS(unk_005a9cc4)) = 0;                                // ML+0xdfb4
+    G32(GS(g_shotSimMode)) = 0;                                // ML+0xdfb4
     if ((short)GU16(ebp + (GS(g_storyPairs) + 4)) <= 0) goto a41d608;  // ML+0xdfad cmp word[ebp+g_storyPairs+0x4],di; jle
 a41d580:
     {
@@ -9151,7 +9151,7 @@ a41e381:
 a41e39f:
     if (eax == ebp) goto a41e631;                      // ML+0xeddf cmp eax,ebp; je
 a41e3a7:
-    eax = G32(GS(unk_005a9cbc));                             // ML+0xede7
+    eax = G32(GS(g_zoom2x));                             // ML+0xede7
     esi = -1;                                          // ML+0xedec or esi,ffffffff
     G32(GS(g_cachedCameraTileX)) = esi;                             // ML+0xedf1
     if (eax == ebp) goto a41e3c7;                      // ML+0xedef cmp eax,ebp; je
@@ -9160,7 +9160,7 @@ a41e3c7:
     ecx = G32((GS(g_rootInput) + 12));                             // ML+0xee07
     edx = G32((GS(g_rootInput) + 8));                             // ML+0xee17
     cc("screenToTile", edx, ecx, FA(0x1C), FA(0x24), ebp); // ML+0xee20 screenToTile (push ebp,FA(0x24),FA(0x1c),ecx,edx)
-    eax = G32(GS(unk_005a9cbc));                             // ML+0xee25
+    eax = G32(GS(g_zoom2x));                             // ML+0xee25
     if (eax == ebp) goto a41e400;                      // ML+0xee2d cmp eax,ebp; je
     G32(GS(g_zoomScale)) = G32(GS(g_zoomScale)) / 2;             // ML+0xee31 cdq;sub;sar1 (signed /2)
 a41e400:
@@ -9177,7 +9177,7 @@ a41e400:
     ebp = 0;                                           // ML+0xee74 xor ebp,ebp
     G32((GS(g_rootInput) + 16)) = ebp;                             // ML+0xee78
     if (eax >= ebp) goto a41c546;                      // ML+0xee76 cmp eax,ebp; jge (signed)
-    edx = G32(GS(g_panelListMode));                             // ML+0xee84
+    edx = G32(GS(g_panelMode));                             // ML+0xee84
     FD(0x10) = ebp;                                    // ML+0xee8a
     FD(0x28) = -eax;                                   // ML+0xee8e neg eax; mov [F+0x28],eax
     goto a41c54e;                                      // ML+0xee94
@@ -9186,7 +9186,7 @@ a41e459:
     // hit test claims goes to the panel, as a lower one does
     if (ecx <= 0x1E0 &&                               // ML+0xee99 cmp ecx,0x1e0; jle (signed)
         (SG_DEFECT(g_defect_panel_top_rows) || ecx < 0x1DA || !panel_claims_press(ctx, eax, ecx))) goto a41e4b8;
-    edx = G32(GS(g_panelListMode));                             // ML+0xeea1
+    edx = G32(GS(g_panelMode));                             // ML+0xeea1
     if (edx == ebp) goto a41eab0;                      // ML+0xeea7 cmp edx,ebp; je
     if (edx == ebx) goto a41ec8b;                      // ML+0xeeaf cmp edx,ebx; je
     if (edx == 2) goto a41eca7;                        // ML+0xeeb7 cmp edx,2; je
@@ -9197,12 +9197,12 @@ a41e48a:
     FD(0x10) = eax;                                    // ML+0xeed6
     G32((GS(g_rootInput) + 16)) = ebp;                             // ML+0xeeda
     if (eax <= ebp) return kFrame;                     // ML+0xeee0 cmp eax,ebp; jle ML+0x669
-    edx = G32(GS(g_panelListMode));                             // ML+0xeee6
+    edx = G32(GS(g_panelMode));                             // ML+0xeee6
     ebx = 1;                                           // ML+0xeeec
     ebp = 0;                                           // ML+0xeef1
     goto a41c553;                                      // ML+0xeef3
 a41e4b8:
-    edx = G32(GS(g_panelListMode));                             // ML+0xeef8
+    edx = G32(GS(g_panelMode));                             // ML+0xeef8
 a41e4be:
     eax = G32(GS(g_flags));                             // ML+0xeefe
     if (!(eax & 2)) {                                  // ML+0xef03 test al,2; je ML+0xf6fb (kNext)
@@ -9210,7 +9210,7 @@ a41e4be:
         h2in[1] = ebp;                                 // ebp = 0
         h2in[2] = ebx;                                 // ebx = 1
         h2in[3] = ecx;                                 // ecx = [g_rootInput+0xc] (ML+0xee40)
-        h2in[4] = edx;                                 // edx = [g_panelListMode]
+        h2in[4] = edx;                                 // edx = [g_panelMode]
         h2in[5] = esi;                                 // esi = -1 (ML+0xedec)
         return kNext;
     }
@@ -9282,7 +9282,7 @@ a41e62a:
     eax = 0;                                           // ML+0xf06a xor eax,eax
     G32((GS(g_rootInput) + 16)) = eax;                             // ML+0xf06c
 a41e631:
-    if (G32(GS(unk_0059b04c)) != ebp) goto a41e6b8;          // ML+0xf071 cmp [unk_0059b04c],ebp; jne
+    if (G32(GS(g_dbgNoFrameWait59b04c)) != ebp) goto a41e6b8;          // ML+0xf071 cmp [g_dbgNoFrameWait59b04c],ebp; jne
     {
         eax = (int)clock_site(kSiteFrameMs);           // ML+0xf07f call edi (timeGetTime)
         esi = FD(0x1EC);                               // ML+0xf081
@@ -9303,7 +9303,7 @@ a41e6b8:
     edx = ecx & 0x4200000;                             // ML+0xf0fe
     if (edx == 0x4000000) return kMenu;                // ML+0xf106 cmp edx,4000000; je ML+0x11875
     if (eax != ebp) goto a420ac6;                     // ML+0xf112 cmp eax,ebp; jne ML+0x11506
-    if (G32(GS(unk_0059b734)) != ebp) goto a420ac6;         // ML+0xf11a cmp [unk_0059b734],ebp; jne ML+0x11506
+    if (G32(GS(g_exitRequested)) != ebp) goto a420ac6;         // ML+0xf11a cmp [g_exitRequested],ebp; jne ML+0x11506
     // c3fyc fix: eax = [g_debtYears] here (ML+0xf126 mov eax), and ML+0x1150b..ML+0x1151d (cmp eax, 3) and ML+0x11585
     // (cmp eax, 3) read it; the old code compared the global without assigning eax, so a420acb saw the eax of
     // ML+0xf0f3 ([g_rootInput+0x10], equal to ebp here) and took the quit-text arm ML+0x1158e instead of the ML+0x11522 prompt
@@ -9323,7 +9323,7 @@ a41e6f9:
     }
 a41e70b:  // idx4
     G32((GS(g_rootInput) + 16)) = ebp;                             // ML+0xf150
-    G32(GS(g_infoPanelToggle)) ^= ebx;                            // ML+0xf14b..ML+0xf158
+    G32(GS(g_infoPanelStoryPage)) ^= ebx;                            // ML+0xf14b..ML+0xf158
     return kFrame;                                     // ML+0xf15d
 a41e722:  // idx3
     eax = edi;                                         // ML+0xf162
@@ -9482,7 +9482,7 @@ a41eaa5:
     return kFrame;                                     // ML+0xf4eb
 a41eab0:  // click at normal speed: slot panel
     eax = cc("clickSlotPanel", eax, ecx);                    // ML+0xf4f2 clickSlotPanel (push ecx; push eax)
-    G32(GS(unk_0056a514)) = eax;                             // ML+0xf4ff
+    G32(GS(g_landmarkPick)) = eax;                             // ML+0xf4ff
     eax = Rnd(3) & 0xFFFF;                             // ML+0xf504 Random::range(3)
     G32((GS(g_ui_5a34e4) + 12)) = eax;                             // ML+0xf510
     eax = G32(GS(f_w_4c2848));                             // ML+0xf515
@@ -9511,19 +9511,19 @@ a41eab0:  // click at normal speed: slot panel
     return kFrame;                                     // ML+0xf6c6
 a41ec8b:  // edx==1: pick building tool
     eax = cc("pickBuilding", eax, ecx);                    // ML+0xf6cd pickBuilding (push ecx; push eax)
-    G32(GS(unk_0056a514)) = eax;                             // ML+0xf6d5
+    G32(GS(g_landmarkPick)) = eax;                             // ML+0xf6d5
     cc("waitTicks", 0xA, ebp);                          // ML+0xf6da waitTicks (push ebp; push 0xa)
     return kFrame;                                     // ML+0xf6e2
 a41eca7:  // edx==2: click employee view
     eax = cc("clickEmployeeView", eax, ecx);                    // ML+0xf6e9 clickEmployeeView (push ecx; push eax)
-    G32(GS(unk_0056a514)) = eax;                             // ML+0xf6f1
+    G32(GS(g_landmarkPick)) = eax;                             // ML+0xf6f1
     return kFrame;                                     // ML+0xf6f6
 
     // ======= quit / save-on-exit dialog (ML+0x11506) =======
 a420ac6:
     eax = G32(GS(g_debtYears));                             // ML+0x11506
 a420acb:
-    G32(GS(unk_0059b734)) = 0;                               // ML+0x11511
+    G32(GS(g_exitRequested)) = 0;                               // ML+0x11511
     if (ecx & 0x1000000) goto a420b45;                 // ML+0x1150b test ecx,1000000; jne
     if (eax < 3) goto a420b4e;                          // ML+0x1151d cmp eax,3; jl (signed)
     StrCpy(kBuf, (GS(f_strpool_4c59e8) + 232));                           // ML+0x11522..ML+0x11555 (push 0,1,1,0x96,0xfa)
@@ -9608,7 +9608,7 @@ int H2_Snd18() { return cc("playSound", 0x18, 0x64, 0, 0, 0); }   // playSound(0
 // frame dispatcher's ML+0x664 does. The frame block, the tool words and the button word are put back afterwards, so the rest of
 // this frame runs as it would have. Fix 3: an edit made with an object tool ([f_w_4c2848+0xc] != -1: the placed objects and the
 // tile tools H2_Build handles, whose setGrids codes are 0x80 + tool) is redone through H2_Build then H2_Remove, as the world
-// dispatch runs a click with that tool (ML+0xfd9e..ML+0x10902), with the variant [unk_0056a514] it was made with; a redone object
+// dispatch runs a click with that tool (ML+0xfd9e..ML+0x10902), with the variant [g_landmarkPick] it was made with; a redone object
 // gets the orientation it had (stampCourseTiles takes [g_ui_5a34e4+0xc] & 3).
 void P11_Redo(u32 F) {
     std::vector<CourseRedoItem> items;
@@ -9619,7 +9619,7 @@ void P11_Redo(u32 F) {
     std::memcpy(saved.data(), ctx.mem.at(F, kSlots), kSlots);
     const int tool0 = G32(GS(f_w_4c2848)), tool3 = G32((GS(f_w_4c2848) + 12)), button = G32((GS(g_rootInput) + 16));
     course_redo_begin(ctx, press);
-    const int variant = G32(GS(unk_0056a514));
+    const int variant = G32(GS(g_landmarkPick));
     t_gap_auto_yes = true;   // P39A3: a gap bridge of the step is built again without the question
     t_crossings_in_redo = true;   // P39A4: a one-tile bridge step stays one tile whatever the length button shows
     for (size_t k = 0; k < items.size(); ++k) {
@@ -9642,7 +9642,7 @@ void P11_Redo(u32 F) {
         FD(0x24) = it.y;
         G32(GS(f_w_4c2848)) = it.tool;
         G32((GS(f_w_4c2848) + 12)) = it.tool3;
-        G32(GS(unk_0056a514)) = it.variant;
+        G32(GS(g_landmarkPick)) = it.variant;
         G32((GS(g_rootInput) + 16)) = 1;
         course_redo_orientation(ctx, it.orientation);
         if (it.tool3 == -1) {
@@ -9660,7 +9660,7 @@ void P11_Redo(u32 F) {
     course_redo_end(ctx);
     G32(GS(f_w_4c2848)) = tool0;
     G32((GS(f_w_4c2848) + 12)) = tool3;
-    G32(GS(unk_0056a514)) = variant;
+    G32(GS(g_landmarkPick)) = variant;
     G32((GS(g_rootInput) + 16)) = button;
     std::memcpy(ctx.mem.at(F, kSlots), saved.data(), kSlots);
 }
@@ -9685,7 +9685,7 @@ int H2_Rebuild(u32 F) {
 // or the rename-course box (mode 2).
 // P31C (mainLoop.staffListCourseClickIgnored = 0): H2_Select's two "nothing here" ends (a tile without the object bit 0x400, or
 // an object other than objectAt's 0) for a left press: with the Staff list's detail panel open in panel mode 2 (g_ui_561254,
-// g_panelListMode 2) and an employee picked there (g_employeePanelMode != -1 and g_ui_59ca54 set: handleEmployeeAction's own
+// g_panelMode 2) and an employee picked there (g_employeePanelMode != -1 and g_ui_59ca54 set: handleEmployeeAction's own
 // guards for its Move button, control 4), the picked walker g_employeeDetailList[g_employeePanelMode] gets the landing of the
 // Move button's armed press (mainLoop's H2 press entry from ML+0xef4c): tileBlocked at the cursor tile plays the refusal sound
 // 0x18 and moves nobody; else the cursor tile goes into the walker record's post bytes +0x10 / +0x11 and word +0x1a is
@@ -9694,7 +9694,7 @@ int H2_Rebuild(u32 F) {
 int P31C_StaffMove() {
     if (SG_DEFECT(g_defect_staff_list_click)) return kFrame;
     if (G32((GS(g_rootInput) + 16)) != 1) return kFrame;
-    if (G32(GS(g_panelListMode)) != 2 || G32(GS(g_ui_561254)) == 0 || G32(GS(g_ui_59ca54)) == 0) return kFrame;
+    if (G32(GS(g_panelMode)) != 2 || G32(GS(g_ui_561254)) == 0 || G32(GS(g_ui_59ca54)) == 0) return kFrame;
     const int sel = G32(GS(g_employeePanelMode));
     if (sel == -1) return kFrame;
     const int g = G32(GS(g_employeeDetailList) + 4u * (u32)sel);
@@ -9755,7 +9755,7 @@ int H2_Select(u32 F, int ebp) {
         }
     }
     // ML+0xf93e
-    if (G32(GS(g_panelListMode)) == 5) {
+    if (G32(GS(g_panelMode)) == 5) {
         int mx = G32((GS(g_rootInput) + 8));                     // ML+0xf947
         if (mx >= 0xcc && G32((GS(g_rootInput) + 12)) > 0x23f) {  // ML+0xf951 / ML+0xf95d
             int g = G32(GS(g_golferStripSlot) + 4u * (u32)((mx - 0xcc) / 16));   // ML+0xf95f..ML+0xf96d
@@ -9842,7 +9842,7 @@ int H2_neg(int v) { return (int)(0u - (u32)v); }
 // ---------------------------------------------------------------------------------------------------------------------
 // ML+0xfd9e..ML+0x106b9: place the selected object tool t = [f_w_4c2848+0xc] (t != -1) on tile (x, y) = ([F+0x1c], [F+0x24])
 // in mode [g_rootInput+0x10] == 1. Cost = evalPlacementArea (halved for t == 0) + word f_tab_buildItems_4c26b0+0x12[t * 20] * (count g_objectTypeLevel[t] + 2)
-// / 2; t == 4 costs (5 c + 25) * 200 / 100 with c = [unk_0056a514], free when bit c of [g_freeUnlockMask] is set. canAfford gates
+// / 2; t == 4 costs (5 c + 25) * 200 / 100 with c = [g_landmarkPick], free when bit c of [g_freeUnlockMask] is set. canAfford gates
 // all but t == 15; t == 5 needs rateLot >= 50. Per-tool switch ML+0x124e4 (index bytes ML+0x12500). Then the shared
 // build sound, the cash / ledger updates and the points popup. Ends at ML+0x106bc (no register live there).
 // development (P39A2's drives): SG_P39A2_PRICELOG=<file> appends `what x y a b axes_if_laid cash`; nothing when unset, writes no state
@@ -9860,7 +9860,7 @@ void H2_Build(u32 F, int eax) {
     // P11D fix 3 (mainLoop.courseUndo = 0): what the journal keeps of a placed object (read only by course_undo_object)
     int p11_rec = -1, p11_ledger = 0;
     bool p11_free = false, p11_replaced = false;
-    if (eax == 4 && G32(GS(unk_0056a514)) == ebp) {         // ML+0xfd9e / ML+0xfda3
+    if (eax == 4 && G32(GS(g_landmarkPick)) == ebp) {         // ML+0xfd9e / ML+0xfda3
         G32((GS(f_w_4c2848) + 12)) = ebp;                        // ML+0xfdab
         return;                                       // ML+0xfdb1 -> ML+0x106bc
     }
@@ -9873,7 +9873,7 @@ void H2_Build(u32 F, int eax) {
         int c = G32(GS(g_objectTypeLevel) + 4u * (u32)edi) + 2;                 // ML+0xfe02 / ML+0xfe0c
         int w = G16((GS(f_tab_buildItems_4c26b0) + 18) + 20u * (u32)edi);                    // ML+0xfe0f
         int prod = (int)((u32)w * (u32)c);                            // ML+0xfe17
-        ecx = G32(GS(unk_0056a514));                                        // ML+0xfe1d
+        ecx = G32(GS(g_landmarkPick));                                        // ML+0xfe1d
         ebx = prod / 2 + esi;                                         // ML+0xfe1a..ML+0xfe27
     }
     if (edi == 4) {                                   // ML+0xfe29
@@ -9894,7 +9894,7 @@ void H2_Build(u32 F, int eax) {
     if (edi != 0xf) {                                 // ML+0xfe68
         if (cc("canAfford", ebx) == 0) goto L_fc6a;    // ML+0xfe6e canAfford / ML+0xfe78
         edi = G32((GS(f_w_4c2848) + 12));                        // ML+0xfe7e
-        ecx = G32(GS(unk_0056a514));                        // ML+0xfe84
+        ecx = G32(GS(g_landmarkPick));                        // ML+0xfe84
     }
     if (edi == 5) {                                   // ML+0xfe8a
         if (cc("rateLot", FD(0x1c), FD(0x24)) < 0x32) {   // ML+0xfe9d rateLot / ML+0xfea5
@@ -9905,7 +9905,7 @@ void H2_Build(u32 F, int eax) {
             return;                                   // ML+0xff0b -> ML+0x106bc
         }
         edi = G32((GS(f_w_4c2848) + 12));                        // ML+0xff10
-        ecx = G32(GS(unk_0056a514));                        // ML+0xff16
+        ecx = G32(GS(g_landmarkPick));                        // ML+0xff16
     }
     // ML+0xff1c: switch through the index bytes ML+0x12500 into the table ML+0x124e4 (case mapping in the notes)
     switch ((u32)edi > 0x13u ? 6 : sw_h2_tool(edi)) {   // ML+0xff1f / ML+0xff27 / ML+0xff2d
@@ -9958,9 +9958,9 @@ void H2_Build(u32 F, int eax) {
         // P39A1 / P39A4 (play switch scenicBridge.twoTile = 0, crossings.h): with the length button at two tiles, every style of the
         // row builds a two-tile bridge in that style over water or stream tiles with land at both ends, at twice the one-tile price
         // (each tile keeps the one-tile price as its refund)
-        if (crossing_pair_style(ctx, G32(GS(unk_0056a514))) >= 0) {
+        if (crossing_pair_style(ctx, G32(GS(g_landmarkPick))) >= 0) {
             const int each = G16((GS(f_tab_buildItems_4c26b0) + 18) + 20u * (u32)edi);
-            const int charge = crossing_click(ctx, x, esi, crossing_pair_style(ctx, G32(GS(unk_0056a514))), each);
+            const int charge = crossing_click(ctx, x, esi, crossing_pair_style(ctx, G32(GS(g_landmarkPick))), each);
             if (charge == kClickNoFit) {
                 H2_Snd18();
                 ebx = 0;
@@ -9997,7 +9997,7 @@ void H2_Build(u32 F, int eax) {
             esi = FD(0x1c);
             int yy = FD(0x24);
             i = H2_cell(esi, yy);
-            int c = G32(GS(unk_0056a514));                  // ML+0x10193
+            int c = G32(GS(g_landmarkPick));                  // ML+0x10193
             H2_TW(i) = (u16)((H2_TW(i) & 0xefffu) | 0x220u);   // ML+0x10198..ML+0x101a9
             GU8(GV(g_tileVariant) + i) = (u8)(c % 5);       // ML+0x101b1 / ML+0x101b4
             cc("setGrids", esi, yy, 0x81, ebx);       // ML+0x101ba setGrids
@@ -10023,7 +10023,7 @@ void H2_Build(u32 F, int eax) {
         cc("playSound", 0x94, 0x64, 0, 0, 0);          // ML+0x1027c playSound
         esi = FD(0x1c);
         int yy = FD(0x24);
-        u8 c = GU8(GS(unk_0056a514));                       // ML+0x10289
+        u8 c = GU8(GS(g_landmarkPick));                       // ML+0x10289
         i = H2_cell(esi, yy);
         H2_TWH(i) = (u8)(H2_TWH(i) & 0xf4);           // ML+0x102a0
         GU8(GV(g_tileVariant) + i) = c;                     // ML+0x102a8
@@ -10071,11 +10071,11 @@ void H2_Build(u32 F, int eax) {
             H2_TWH(i) = (u8)(H2_TWH(i) | 0x40);       // ML+0x103f2
             G8(GV(tile_anim_frame) + i) = 0;                  // ML+0x103fa
             cc("playSound", 0x94, 0x64, 0, 0, 0);      // ML+0x10401 playSound
-            ecx = G32(GS(unk_0056a514));                    // ML+0x10406
+            ecx = G32(GS(g_landmarkPick));                    // ML+0x10406
             edi = G32((GS(f_w_4c2848) + 12));                    // ML+0x1040c
             G32((GS(g_placed_objects) + 8) + ((u32)rec << 4)) = ecx + 0x40;   // ML+0x1041a / ML+0x1041d
         } else {
-            ecx = G32(GS(unk_0056a514));                    // ML+0x10425
+            ecx = G32(GS(g_landmarkPick));                    // ML+0x10425
         }
         if (edi == 4) {                               // ML+0x1042b
             esi = FD(0x1c);                           // ML+0x10430
@@ -10284,7 +10284,7 @@ L_a2f: {
 int H2_Terrain(u32 F) {
     int eax, ebx, ecx, esi, ebp, edi, eb;
     u32 i;
-    if (G32(GS(g_panelListMode)) == 2) return kFrame;          // ML+0x10907 / ML+0x1090e
+    if (G32(GS(g_panelMode)) == 2) return kFrame;          // ML+0x10907 / ML+0x1090e
     eax = G32(GS(f_w_4c2848));                            // ML+0x10914
     if (eax == -1) return kRetile;                    // ML+0x10919 / ML+0x1091c
     if (eax >= 0x80) return H2_TerrainSpecial(F, eax);   // ML+0x10922 / ML+0x10927
@@ -10608,7 +10608,7 @@ L_814:
 
 // ---------------------------------------------------------------------------------------------------------------------
 // ENTRY ML+0xf6fb. in[0..5] = eax, ebp, ebx, ecx, edx, esi at ML+0xf6fb (verified with c3fy_reach.py ML+0x669
-// ML+0xf6fb): eax = [g_flags] (ML+0xeefe), ebp = 0, ebx = 1, ecx = [g_rootInput+0xc] (ML+0xee40), edx = [g_panelListMode]
+// ML+0xf6fb): eax = [g_flags] (ML+0xeefe), ebp = 0, ebx = 1, ecx = [g_rootInput+0xc] (ML+0xee40), edx = [g_panelMode]
 // (ML+0xeea1 / ML+0xeef8), esi = -1 (ML+0xedec). edi is not live. Returns kFrame (ML+0x669) or kRetile
 // (ML+0x664); this subtree has no edge to ML+0x11875.
 // ML+0xf6fb..ML+0xfd8e: with flag 8000000 in mode 1 the demolish tool acts on ([g_cursorTileX], [g_cursorTileY]); with no
@@ -10683,7 +10683,7 @@ int Ph_0041ecbb(u32 F, const int* in) {
             cc("buildToolLabel", FD(0x1c), FD(0x24));       // ML+0xfc88 buildToolLabel
             cc("queueMessage", H2_W(FD(0x1c)), H2_W(FD(0x24)), (int)0x800023E8);   // ML+0xfcae queueMessage
             int nx = FD(0x1c), ny = FD(0x24);         // ML+0xfcb3 / ML+0xfcb7
-            edx = G32(GS(g_panelListMode));                    // ML+0xfcbb
+            edx = G32(GS(g_panelMode));                    // ML+0xfcbb
             G32(GS(g_demolishConfirmX)) = nx;                     // ML+0xfcc4
             eax = G32((GS(g_rootInput) + 16));                    // ML+0xfcc9
             G32(GS(g_demolishPendingY)) = ny;                     // ML+0xfcce
@@ -10694,7 +10694,7 @@ int Ph_0041ecbb(u32 F, const int* in) {
     // ML+0xfcdd
     if (eax == ebx && edx != ebp && edx == 3 && G32(GS(g_ui_5a34e4)) <= ebp && ecx < 0x1e0) {   // ML+0xfcdd..ML+0xfcf8
         int g = G32(GS(g_playerGolfer));                      // ML+0xfcfa
-        G32(GS(g_panelListMode)) = 4;                          // ML+0xfcff
+        G32(GS(g_panelMode)) = 4;                          // ML+0xfcff
         u32 r = (u32)g << 8;                          // ML+0xfd09
         G32(GS(f_w_4c2848)) = esi;                        // ML+0xfd0c
         G32((GS(f_w_4c2848) + 12)) = esi;                        // ML+0xfd12
@@ -10714,7 +10714,7 @@ int Ph_0041ecbb(u32 F, const int* in) {
         // slide counter unk_005a9ccc is below 3; with a golfer or picture (f_w_4c2e00 + 8 != -1) the window moves by (0x1c, 0x2c)
         const int px = G32((GS(g_rootInput) + 8)), py = G32((GS(g_rootInput) + 12));
         const bool pic = G32((GS(f_w_4c2e00) + 8)) != -1;
-        const int H = G32(GS(g_value587ea0)), step = G32(GS(unk_005a9ccc));
+        const int H = G32(GS(g_messageWindowHeight)), step = G32(GS(unk_005a9ccc));
         const int fx0 = 0xf0 - 8 + (pic ? 0x1c : 0), fy0 = -8 - 8 + (pic ? 0x2c : 0);
         const int fh = !pic && step < 3 ? (H * step) / 4 : H + 0x10;
         if (px >= fx0 && px < fx0 + 0x1a0 && py >= fy0 && py < fy0 + fh) {
@@ -10722,7 +10722,7 @@ int Ph_0041ecbb(u32 F, const int* in) {
             return kFrame;
         }
     } else if (GU8(GS(g_ui_569498)) != 0) {                // ML+0xfd4f / ML+0xfd56
-        if (G32((GS(g_rootInput) + 12)) < G32(GS(g_value587ea0)) + 8) {  // ML+0xfd58..ML+0xfd68
+        if (G32((GS(g_rootInput) + 12)) < G32(GS(g_messageWindowHeight)) + 8) {  // ML+0xfd58..ML+0xfd68
             int d = G32((GS(g_rootInput) + 8)) - 0x190;          // ML+0xfd6a / ML+0xfd70
             u32 s = (u32)(d >> 31);                   // ML+0xfd76 cdq
             int ad = (int)(((u32)d ^ s) - s);         // ML+0xfd77 / ML+0xfd79
@@ -10760,7 +10760,7 @@ int H2_QuitSave(int ecx) {
 // 0 and -1 the frame head, any other the quit save. ML+0x117c3..ML+0x1184a is P7's.
 int H2_Tail_00420acb(int eax, int ecx) {
     int fl = ecx & 0x1000000;                         // ML+0x1150b
-    G32(GS(unk_0059b734)) = 0;                              // ML+0x11511
+    G32(GS(g_exitRequested)) = 0;                              // ML+0x11511
     if (fl != 0) {                                    // ML+0x1151b
         if (eax >= 3) return H2_QuitSave(ecx);        // ML+0x11585 / ML+0x11588 -> ML+0x11855 (ecx not re-read)
     } else if (eax >= 3) {                            // ML+0x1151d / ML+0x11520

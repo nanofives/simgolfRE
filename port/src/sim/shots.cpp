@@ -154,14 +154,14 @@ const Foreign f_drawWindowGfx("commands.drawWindowGfx", "S2.11");   // (x, y, mo
 // ------------------------------------------------------------------------------------------------ record and tables
 // golfer record byte offsets (re/analysis/data/golfer_record.md)
 enum : uint32_t {
-  kX = 0x00, kY = 0x04, kFlags = 0x10, kSkillMask = 0x16, kKind = 0x18, kPrefs = 0x19, kShotValue = 0x1b, kClub = 0x1c,
-  kHole = 0x21, kStrokes = 0x22, kMoodByte = 0x36, k7a = 0x7a, k84 = 0x84, kClubsUsed = 0xa0, kPartner = 0xa2,
+  kX = 0x00, kY = 0x04, kFlags = 0x10, kSkillMask = 0x16, kKind = 0x18, kPrefs = 0x19, kShotDanger = 0x1b, kClub = 0x1c,
+  kHole = 0x21, kStrokes = 0x22, kForm = 0x36, k7a = 0x7a, k84 = 0x84, kClubsUsed = 0xa0, kPartner = 0xa2,
   kShotKind = 0xac, kType = 0xb6, kTargetX = 0xcc, kTargetY = 0xd0, kBallX = 0xd4, kBallY = 0xd8, kBallZ = 0xdc,
   kDir = 0xe0, kSpeed = 0xe4, kVz = 0xe8, kSpin = 0xec, kSkill = 0xf0,
 };
 constexpr int32_t kTrialCopy = 155;  // the golfer record trialShot keeps the original in (golfer_record.md)
 // flag bits written as shifts (test_static.py reads 6-digit hex literals in the exe's range as addresses)
-constexpr uint32_t kGolferMishit = 1u << 22;  // golfer flags +0x10: set by the mishit roll and by the lie roll
+constexpr uint32_t kGolferPerfectShot = 1u << 22;  // golfer flags +0x10 SGB_GOLFER_F_PERFECT_SHOT: set by the kDrawMishit roll (perfect contact) and by the lie roll
 constexpr uint32_t kFlagAiSearch = 1u << 23;  // g_flags: chooseShotTarget is running (no mishit rolls meanwhile)
 
 struct Rec {
@@ -368,7 +368,7 @@ int32_t trial_shot(Ctx &ctx, int32_t g, int32_t x, int32_t y, int32_t aim) {
       r.i(kSpeed, sub32(r.i(kSpeed), sar32(r.i(kSpeed), drag)));
       r.i(kDir, add32(r.i(kDir), r.i(kSpin)));
       const int32_t in = in_range(ctx, type, r.i(kBallZ), tx, ty);
-      if (s.unk_005a9cc4 != 2 && in != 0) {
+      if (s.g_shotSimMode != 2 && in != 0) {
         int32_t d = distance(sub32(sub32(r.i(kBallX), shl32(tx, 10)), 0x200),
                              sub32(sub32(r.i(kBallY), shl32(ty, 10)), 0x200));
         if (r.b(kKind) != 0 && (r.w(kSkillMask) & 0x200) != 0) d = add32(d, mul32(r.b(0xf9), d) / 4);
@@ -412,7 +412,7 @@ int32_t trial_shot(Ctx &ctx, int32_t g, int32_t x, int32_t y, int32_t aim) {
       const int32_t inner = (fx >= 5 && fx < 11 && fy >= 5) ? 1 : 0;
       const int32_t cell = w.cell(tx, ty);
       int32_t b = w.ts(type, 0);
-      if (s.unk_005a9cc4 == 0) {
+      if (s.g_shotSimMode == 0) {
         if (b < 2 && edge) b = 2;
         if (inner && (w.tflags(cell) & 0x20)) b = 4;
       }
@@ -448,7 +448,7 @@ int32_t trial_shot(Ctx &ctx, int32_t g, int32_t x, int32_t y, int32_t aim) {
         r.i(kVz, add32(mul32(c2, vz) / 2, vz));
       }
       if (type == 0x11) {
-        if (!edge && (s.unk_005a9cc4 != 0 || !inner || !(w.tflags(cell) & 0x20))) {
+        if (!edge && (s.g_shotSimMode != 0 || !inner || !(w.tflags(cell) & 0x20))) {
           r.i(kVz, 0);
           r.i(kSpeed, 0);
         }
@@ -540,7 +540,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
       distance(sub32(px, w.hole_x(r.hole())), sub32(py, w.hole_y(r.hole())));  // result unused
       aim = choose_shot_target(ctx, g);
       int32_t qx0, qy0;
-      if (s.unk_005a9ce8 == 0) {
+      if (s.g_shotAimCorner == 0) {
         qx0 = add32(sub32(shl32(r.i(kTargetX), 10), r.i(kBallX)), 0x200);
         qy0 = add32(sub32(shl32(r.i(kTargetY), 10), r.i(kBallY)), 0x200);
         r.u(kFlags, r.u(kFlags) & 0xefffffffu);
@@ -555,7 +555,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
       // (debug redraw when g_shotRedrawGolfer == g: Window::refreshFull + pumpAndRedraw(0), UI only: dropped, U-0881)
     } else {
       const int32_t tX = r.i(kTargetX), tY = r.i(kTargetY);
-      s.g_shotFlags5a7140 = 0;
+      s.g_shotDilemma = 0;
       s.g_shotTargetX = add32(shl32(tX, 10), 0x200);
       s.g_shotTargetY = add32(shl32(tY, 10), 0x200);
       if (lie != 1 && dist > 0x19) {  // green slope
@@ -577,7 +577,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
   int32_t acc = 4 - (g & 3);
   int32_t steps = dist / 25;  // F+0x2c
   int32_t rough = 0;          // F+0x20
-  int32_t flag100 = 0;        // F+0x48
+  int32_t scenicType = 0;     // F+0x48: type of the last scenic tile seen
   int32_t water = 0;          // F+0x28
   int32_t f38 = 0, f1c = 0;
   int32_t f3c = 0, f4c = 0;  // the walk's last tile y / step count (never written when the walk does not run: U-0880)
@@ -599,7 +599,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
       dirs(t) = oct ^ 4;
       if (w.tile_u(idx) == 0x11 && water == 0) water = i;
       if (along != 0x200 && w.tu(t, 6) == 0xd) ++rough;
-      if (w.tflags(idx) & 0x100) flag100 = t;
+      if (w.tflags(idx) & 0x100) scenicType = t;
       int32_t hA, hB;
       if (i > steps / 2) {
         hA = add32(f_heightBlend(ctx, {r.i(kTargetX), r.i(kTargetY), 0}), 1);
@@ -644,7 +644,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
     if (rough >= 2) dif += 4;
     if (w.tile_u(w.cell(sar32(r.i(kBallX), 10), sar32(r.i(kBallY), 10))) == 1) dif = 0;
     if (dist <= 0x28 && dif > 10) dif = 10;
-    r.b(kShotValue, dif);
+    r.b(kShotDanger, dif);
   }
   // distance, lie, power, height
   int32_t d = dist;
@@ -685,18 +685,18 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
     const int32_t h = r.hole();
     if (w.tvariant(w.cell(w.hole_x(h), w.hole_y(h))) & 0x80) acu -= 10;
   }
-  if (r.sb(kMoodByte) < 2) acu /= 2;
+  if (r.sb(kForm) < 2) acu /= 2;
   const int32_t halfAcu = acu / 2;
   const int32_t err = add32(add32(w.rnd(halfAcu), halfAcu), 4);
   const int32_t maxPower =
       shot_power(ctx, SG_NEGCTL(g_negctl_prepare_shot) == 2 ? mul32(reach, 3) / 4 : mul32(reach, 4) / 5, r.i(kVz), 0);
   int32_t f2c = maxPower;
   r.i(kSpin, 0);
-  if (s.unk_005a9cc4 < 2) r.i(kSpin, shl32(mul32(wobble(ctx), 5), 16));
-  if (s.unk_005a9cc4 == 1) r.i(kSpin, r.i(kSpin) / 3);
-  if (r.sb(kMoodByte) < 0) {
+  if (s.g_shotSimMode < 2) r.i(kSpin, shl32(mul32(wobble(ctx), 5), 16));
+  if (s.g_shotSimMode == 1) r.i(kSpin, r.i(kSpin) / 3);
+  if (r.sb(kForm) < 0) {
     const int32_t sp = r.i(kSpin);
-    const int32_t c = clamp(neg32(r.sb(kMoodByte)), 0, 3);
+    const int32_t c = clamp(neg32(r.sb(kForm)), 0, 3);
     r.i(kSpin, add32(mul32(c, sp) / (lie != 1 ? 3 : 8), sp));
   }
   const int32_t lvl = s.g_difficulty;
@@ -729,7 +729,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
       } else if ((r.b(kKind) & 0xe0) == 0x20) {
         r.i(kSpin, add32(mul32(sub32(3, lvl), r.i(kSpin)) / 3, r.i(kSpin)));
       } else {
-        bias = r.sb(kMoodByte) - 3;
+        bias = r.sb(kForm) - 3;
       }
       if (r.sb(kClub) > 3) {
         r.i(kSpin, mul32(r.i(kSpin), 6) / (r.b(0xf3) + 4));
@@ -753,7 +753,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
       const int32_t roll = w.rnd_at(kDrawMishit, r.i(kSpeed));
       const int32_t a = abs32(r.i(kSpin));
       if (roll > add32(sar32(a, 9), 0x200)) {
-        r.u(kFlags, r.u(kFlags) | kGolferMishit);
+        r.u(kFlags, r.u(kFlags) | kGolferPerfectShot);
         bias += 4;
         if (g != s.g_playerGolfer)
           r.i(kSpin, r.i(kSpin) / 2);
@@ -772,7 +772,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
     const int32_t c = clamp(r.i(kSpin), i32(0xfc71c71du), 0x38e38e3);
     r.i(kDir, add32(r.i(kDir), mul32(c, 3)));
     r.i(kSpin, sub32(r.i(kSpin), c / 2));
-    if (s.unk_005a9cc4 == 0 && (r.b(kKind) & 0xe0) == 0x20) {
+    if (s.g_shotSimMode == 0 && (r.b(kKind) & 0xe0) == 0x20) {
       const int32_t sp = r.i(kSpin);
       r.i(kSpin, add32(mul32(sub32(dist, 100), sp) / 256, sp));
       const int32_t roll = w.rnd_at(kDrawSpinPro, 0x71c6);
@@ -846,7 +846,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
               if ((w.tflags(idx) & 0x100) || w.tile_u(idx) == 0x13) {
                 const int32_t h1 = add32(f_heightBlend(ctx, {btx, bty, 0}), 1);
                 const int32_t h2 = f_heightBlend(ctx, {px, py, 0});
-                if (h2 <= h1 && w.tu(w.tile(back), 6) != 0xd) flag100 = hazardCell(px, py);
+                if (h2 <= h1 && w.tu(w.tile(back), 6) != 0xd) scenicType = hazardCell(px, py);
               }
               if (w.tu(w.tile(idx), 7) == 0x10 && w.tu(w.tile(back), 6) != 0xd) {
                 const int32_t o = object_at(ctx, px, py);
@@ -858,7 +858,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
                     f38 = hazardCell(px, py);
                 } else if (obj.as<int16_t>().get() == 4) {
                   if (obj.byte(8).as<int32_t>().get() < 0x10)
-                    flag100 = hazardCell(px, py);
+                    scenicType = hazardCell(px, py);
                   else
                     f38 = hazardCell(px, py);
                 }
@@ -873,9 +873,9 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
     {
       const int32_t h1 = f_heightBlend(ctx, {r.i(kTargetX), r.i(kTargetY), 0});
       const int32_t h2 = f_heightBlend(ctx, {btx, bty, 0});
-      r.b(kShotValue, r.b(kShotValue) + abs32(sub32(h2, h1)));
+      r.b(kShotDanger, r.b(kShotDanger) + abs32(sub32(h2, h1)));
     }
-    if (s.unk_005a9ce4 != 0 && w.ts(w.tile(w.cell(r.i(kTargetX), r.i(kTargetY))), 2) > 0 && w.ts(lie, 2) <= 0 &&
+    if (s.g_shotNoSafeLanding != 0 && w.ts(w.tile(w.cell(r.i(kTargetX), r.i(kTargetY))), 2) > 0 && w.ts(lie, 2) <= 0 &&
         mode == 0 && !(r.b(kFlags) & 1)) {
       think({g, 8, 0x14});
     } else if (f38 != 0) {
@@ -888,8 +888,8 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
     } else if ((w.tflags(bcell) & 0x800) && f_thoughtFlag(ctx, {g}) != 0 && !(w.tflags(bcell) & 0x4000)) {
       think({g, 0x18, 0x14});
     } else {
-      if (dist < 100 || mode != 0) s.g_shotFlags5a7140 &= ~3u;
-      const int32_t v = i32(s.g_shotFlags5a7140);
+      if (dist < 100 || mode != 0) s.g_shotDilemma &= ~3u;
+      const int32_t v = i32(s.g_shotDilemma);
       if (v != 0 && r.w(kShotKind) != 4) {
         if (v & 3)
           think({g, (~v & 1) | 0x20, 0x14});
@@ -914,18 +914,18 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
           }
           if (!done && s.g_difficulty != 0) {
             const int32_t roll = w.rnd(4);
-            if (r.sb(kShotValue) <= add32(roll, mul32(s.g_difficulty, 2)) && dist > 100 && w.ts(lie, 2) <= 0 &&
-                flag100 == 0) {
+            if (r.sb(kShotDanger) <= add32(roll, mul32(s.g_difficulty, 2)) && dist > 100 && w.ts(lie, 2) <= 0 &&
+                scenicType == 0) {
               think({g, 4, 0x14});
-              r.b(kShotValue, 0);
+              r.b(kShotDanger, 0);
               done = true;
             }
           }
         }
         if (!done) {
           const int32_t roll = w.rnd(5);
-          const int32_t dif = r.sb(kShotValue);
-          if (dif > add32(add32(roll, s.g_difficulty), 6) && dist > 0x28 && flag100 == 0) {
+          const int32_t dif = r.sb(kShotDanger);
+          if (dif > add32(add32(roll, s.g_difficulty), 6) && dist > 0x28 && scenicType == 0) {
             int32_t kind;
             if (dif >= 0x18) {
               kind = 0x1f;
@@ -934,17 +934,17 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
               kind = (dd < 2 || dd > 6) ? 0x26 : ((dd == 2 || dd == 6) ? 5 : 0x25);
             }
             think({g, kind, bestType});
-            r.b(kShotValue, r.sb(kShotValue) < 0x18 ? 10 : 20);
+            r.b(kShotDanger, r.sb(kShotDanger) < 0x18 ? 10 : 20);
           } else {
-            r.b(kShotValue, 6);
+            r.b(kShotDanger, 6);
           }
         }
       }
     }
     r.u(kFlags, r.u(kFlags) & 0xffffff9fu);
     if (r.b(k7a) == e7 && r.b(k84) == 0) {
-      if (flag100 != 0 && w.ts(lie, 2) < 1) {
-        think({g, 0x1c, flag100});
+      if (scenicType != 0 && w.ts(lie, 2) < 1) {
+        think({g, 0x1c, scenicType});
       } else {
         if (aim == 1)
           think({g, 0x37, 0x14});
@@ -1044,10 +1044,10 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
     const int32_t roll = w.rnd_at(kDrawLie, mul32(w.ts(lie, 2), 10));
     if (r.b(0xf8) >= roll) {
       lie = 2;
-      r.u(kFlags, r.u(kFlags) | kGolferMishit);
+      r.u(kFlags, r.u(kFlags) | kGolferPerfectShot);
     }
   }
-  if (s.unk_005a9cc4 == 0 && lie != 1) {
+  if (s.g_shotSimMode == 0 && lie != 1) {
     const int32_t roll = w.rnd_at(kDrawDir, 0x5555);
     const int32_t b2 = w.ts(lie, 2);
     const int32_t sg = sign(r.i(kSpin));
@@ -1125,7 +1125,7 @@ int32_t prepare_shot(Ctx &ctx, int32_t g, int32_t mode, int32_t x, int32_t y, in
   {  // pull toward the base power
     if (((r.b(kPrefs) & 2) && w.ts(lie, 2) <= 0) || (r.b(kFlags) & 1))
       r.i(kSpeed, add32(base, r.i(kSpeed)) / 2);
-    const int32_t lv = s.unk_005a9cc4;
+    const int32_t lv = s.g_shotSimMode;
     if (lv == 0) r.i(kSpeed, add32(mul32(w.ts(lie, 2), sub32(r.i(kSpeed), base)) / 8, r.i(kSpeed)));
     if (r.i(kSpeed) < base / 3) r.i(kSpeed, base / 3);
     if (lv >= 2) r.i(kSpeed, base);
@@ -1153,9 +1153,9 @@ int32_t choose_shot_target(Ctx &ctx, int32_t g) {
   s.g_flags |= kFlagAiSearch;
   const Rec r = w.rec(g);
   s.g_shotGolferPrefs = u32(r.b(kPrefs));
-  s.unk_0059b738 = 1;
-  s.unk_005a9ce4 = 1;
-  s.unk_005a9ce8 = 0;
+  s.g_shotSearchDoneThisFrame = 1;
+  s.g_shotNoSafeLanding = 1;
+  s.g_shotAimCorner = 0;
   int32_t bestX = -1;  // F+0x78
   int32_t bestAim = 0;  // F+0x6c
   int32_t bestY = 0, bestHalf = 0;  // F+0xa4, F+0xac
@@ -1164,7 +1164,7 @@ int32_t choose_shot_target(Ctx &ctx, int32_t g) {
   const int32_t bx = sar32(r.i(kBallX), 10), by = sar32(r.i(kBallY), 10);
   const int32_t ballCell = w.cell(bx, by);
   const int32_t ballType = w.tile(ballCell);
-  if (s.unk_005a9cc4 == 0 && !(r.b(kFlags) & 1) && (w.ts(ballType, 2) <= 0 || r.b(kKind) == 0)) s.unk_005a9cc4 = 1;
+  if (s.g_shotSimMode == 0 && !(r.b(kFlags) & 1) && (w.ts(ballType, 2) <= 0 || r.b(kKind) == 0)) s.g_shotSimMode = 1;
   int32_t aimMask = w.ts(ballType, 2) > 0 ? 0 : ((r.b(kPrefs) & 4) ? 3 : 0);  // F+0x3c
   if (r.b(kKind) != 0) {
     const int32_t m = r.w(kSkillMask);
@@ -1319,7 +1319,7 @@ int32_t choose_shot_target(Ctx &ctx, int32_t g) {
                   const int32_t t3 = tile_distance(s.g_shot56a78c, s.g_shot56a790, w.hole_x(hole), w.hole_y(hole));
                   trial = add32(add32(div32(t3, div), trial), mul32(lv, SG_NEGCTL(g_negctl_choose_shot_target) == 4 ? 4 : 8));
                 }
-                if (trials == 4 && s.unk_005a9cc4 != 2 && (r.b(kPrefs) & 4) && outOfReach == 0) {
+                if (trials == 4 && s.g_shotSimMode != 2 && (r.b(kPrefs) & 4) && outOfReach == 0) {
                   const int32_t hx = w.hole_x(r.hole()), hy = w.hole_y(r.hole());
                   if (lv > 0) {
                     const int32_t sc = f_scanTileLine(ctx, {s.g_shot56a78c, s.g_shot56a790, hx, hy, reach, 0, 0});
@@ -1352,12 +1352,12 @@ int32_t choose_shot_target(Ctx &ctx, int32_t g) {
             // accumulate, record the best
             const int32_t a = add32(A[idx], trial);
             A[idx] = a;
-            if (landings >= div32(mul32(add32(s.g_difficulty, 4), trials), 8)) s.unk_005a9ce4 = 0;
+            if (landings >= div32(mul32(add32(s.g_difficulty, 4), trials), 8)) s.g_shotNoSafeLanding = 0;
             if (a < best) {
               bestY = cy;
               s.g_shotTargetY = s.g_shot56a790;
               bestX = cx;
-              s.unk_005a9ce8 = v;
+              s.g_shotAimCorner = v;
               s.g_shotTargetX = s.g_shot56a78c;
               bestAim = aim;
               best = a;
@@ -1375,7 +1375,7 @@ int32_t choose_shot_target(Ctx &ctx, int32_t g) {
       }
     }
     // prune the cells, then decide whether to run another pass with twice the trials
-    if (trials >= 8 || s.unk_005a9cc4 == 2) break;
+    if (trials >= 8 || s.g_shotSimMode == 2) break;
     int32_t tol = SG_NEGCTL(g_negctl_choose_shot_target) == 5 ? 0x40 : 0x80;  // F+0x40
     for (;;) {
       minB = 0xffff;
@@ -1432,11 +1432,11 @@ int32_t choose_shot_target(Ctx &ctx, int32_t g) {
       break;
     }
     if (trials == 4) {
-      s.g_shotFlags5a7140 = 0;
+      s.g_shotDilemma = 0;
       if (sub32(maxB, minB) > 0x4b)
-        s.g_shotFlags5a7140 = 1;
+        s.g_shotDilemma = 1;
       else if (sub32(maxAng, minAng) > 0x15555555)
-        s.g_shotFlags5a7140 = 2;
+        s.g_shotDilemma = 2;
     }
     trials *= 2;
     if (alive <= 1) break;
@@ -1446,16 +1446,16 @@ int32_t choose_shot_target(Ctx &ctx, int32_t g) {
   if (bestX != -1) {
     r.i(kTargetX, bestX);
     r.i(kTargetY, bestY);
-    if (bestHalf != 0) s.g_shotFlags5a7140 |= 4u;
+    if (bestHalf != 0) s.g_shotDilemma |= 4u;
     ret = bestAim;
   } else {
-    s.unk_005a9ce8 = 0;
+    s.g_shotAimCorner = 0;
     r.i(kTargetX, w.hole_x(hole));
     r.i(kTargetY, w.hole_y(hole));
     ret = 0;
   }
   s.g_flags &= ~kFlagAiSearch;
-  if (s.unk_005a9cc4 != 2) s.unk_005a9cc4 = 0;
+  if (s.g_shotSimMode != 2) s.g_shotSimMode = 0;
   s.g_shotGolferPrefs = 7;
   return ret;
 }
@@ -1512,7 +1512,7 @@ void scan_shot_area(Ctx &ctx, int32_t slot) {
     narrate_shot(ctx, slot, R, D, 1);
     return;
   }
-  const int32_t b = r.sb(kShotValue);
+  const int32_t b = r.sb(kShotDanger);
   int32_t v = 0x14;
   if (b < 5) v = 0x19;
   if (b < 10) v += 5;
@@ -1523,7 +1523,7 @@ void scan_shot_area(Ctx &ctx, int32_t slot) {
     const int32_t W2 = type_at_pos(ctx, r.i(kBallX), r.i(kBallY));
     if (!(w.ts(W2, 2) > 0)) {
       k = 0x19;
-      v = div32(200, r.sb(kShotValue));
+      v = div32(200, r.sb(kShotDanger));
     }
   }
   if (z == s.g_playerGolfer) {
@@ -1668,7 +1668,7 @@ int32_t narrate_shot(Ctx &ctx, int32_t shot, int32_t dist, int32_t yards, int32_
       cat(poolA + 0xe8);
     else
       cat(poolA + (club != 0xd ? 0xdcu : 0xd0u));
-    const int32_t lie = W.sb(kShotValue);
+    const int32_t lie = W.sb(kShotDanger);
     if (lie > 0xa) cat(poolA + 0xc8);
     if (lie == 0xa) cat(poolA + 0xc0);
     if (club == 0) {
@@ -2034,8 +2034,8 @@ int32_t narrate_shot(Ctx &ctx, int32_t shot, int32_t dist, int32_t yards, int32_
     R.b(0x1a, (R.b(0x1a) - 2) & 7);
     return r;
   }
-  const int32_t b = R.sb(kMoodByte);
-  if (!(b < 0)) R.b(kMoodByte, 0xff);
+  const int32_t b = R.sb(kForm);
+  if (!(b < 0)) R.b(kForm, 0xff);
   return i32((u32(flag) & 0xffffff00u) | zx8(u32(b)));
 }
 

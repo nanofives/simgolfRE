@@ -138,8 +138,8 @@ bool crossing_choose(Ctx &ctx, int32_t x, int32_t y, int32_t prefer_axis, Crossi
 void crossing_build(Ctx &ctx, const Crossing &c, int32_t price_each) {
   // P39A4: the journal notes both tiles (setGrids) with the variant word kTwoTileItem + style (crossings.h), put back after
   GameState &gs = ctx.gs();
-  const int32_t variant = gs.unk_0056a514;
-  gs.unk_0056a514 = kTwoTileItem + (c.style & 7);
+  const int32_t variant = gs.g_landmarkPick;
+  gs.g_landmarkPick = kTwoTileItem + (c.style & 7);
   for (int32_t p = 0; p < 2; ++p) {
     const int32_t x = tile_x(c, p), y = tile_y(c, p);
     uint16_t &w = flags_at(ctx, x, y);
@@ -147,7 +147,7 @@ void crossing_build(Ctx &ctx, const Crossing &c, int32_t price_each) {
     else w = static_cast<uint16_t>(static_cast<uint32_t>(c.style & 7) | (w & 0xE7F8u) | (1u << 8) | (1u << 5));  // H2_Build case 5's bits
     peer(ctx, "setGrids", {static_cast<uint32_t>(x), static_cast<uint32_t>(y), kBridgeCode, static_cast<uint32_t>(price_each)});
   }
-  gs.unk_0056a514 = variant;
+  gs.g_landmarkPick = variant;
   crossing_add(ctx, c);
 }
 

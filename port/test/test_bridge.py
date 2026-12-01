@@ -243,7 +243,7 @@ def test_rings_negctl(portlib, fn, mode, idx):
 
 # ------------------------------------------------------------------------------------------- playSoundAt (c3dy)
 # c3dy.js AT rows: sound, wx, wy, field34, the worldToScreen stand-in's answer (r, sx, sy; write False leaves the caller's
-# slots), globals (unk_005a9cbc, unk_005a9cd8, unk_005a9cdc, g_zoomScale, g_rng seed)
+# slots), globals (g_zoom2x, unk_005a9cd8, unk_005a9cdc, g_zoomScale, g_rng seed)
 AT = [
     (5, 1000, 2000, 5, (0, 100, 100), (0, 0, 0, 2, 0x1111)), (6, 1001, 2001, 7, (0, 100, 100), (3, 1, 9, 5, 0x2222)),
     (7, 1100, 2100, -1, (0, -50, 700), (0, 0, 0, 2, 0x3333)), (8, 1200, 2200, -1, (0, 900, -9), (0, 1, 0, 4, 0x4444)),
@@ -273,7 +273,7 @@ def _run_at(lib, mode=0):
         snd, wx, wy, f34, (wr, wsx, wsy), (dbl, flag, ctr, zoom, seed) = AT[i]
         with lib.state() as st:
             st.set_data_base(DATA)
-            st.fill_from_exe(whole_image=True)       # the variation table g_soundVariationCycle is initialised data
+            st.fill_from_exe(whole_image=True)       # the variation table g_soundPitchCycle is initialised data
             g = G(st)
             g.w(0x005A9CBC, "i", dbl)
             g.w(0x005A9CD8, "ii", flag, ctr)

@@ -41,7 +41,7 @@ inline bool crossings_any_on() { return crossings_on() || gap_bridges_on(); }
 
 constexpr int32_t kScenicBridgeTool = 0x13;   // f_w_4c2848[3]: the Scenic Bridge palette tool
 // P39A4: the undo journal's variant word of a two-tile bridge's tiles is kTwoTileItem + style (8..15), so a redo rebuilds the pair
-// in its style whatever the length button shows then; [unk_0056a514] itself stays the row's style 0..7 (the original's range: it
+// in its style whatever the length button shows then; [g_landmarkPick] itself stays the row's style 0..7 (the original's range: it
 // is one of the globals a save holds)
 constexpr int32_t kTwoTileItem = 8;
 constexpr int32_t kBridgeStyles = 8;          // the one-tile styles 0..7 (sheets 0x226 + style)
@@ -94,7 +94,7 @@ bool crossings_two_mode(Ctx &ctx);
 void crossings_set_two_mode(Ctx &ctx, bool two);
 // P39A4: true when (x, y) is on the bridge length button (the switch at 0 and the bridge row open, f_w_4c2848[3] == 0x13)
 bool crossings_length_button_hit(Ctx &ctx, int32_t x, int32_t y);
-// P39A4: the style of the two-tile bridge a bridge-tool click with [unk_0056a514] == variant builds, -1 for the original's one-tile
+// P39A4: the style of the two-tile bridge a bridge-tool click with [g_landmarkPick] == variant builds, -1 for the original's one-tile
 // bridge: a journalled pair (kTwoTileItem + style) always; a row style 0..7 when the length is two tiles, except during a redo
 // (t_crossings_in_redo: a one-tile step stays one tile)
 int32_t crossing_pair_style(Ctx &ctx, int32_t variant);

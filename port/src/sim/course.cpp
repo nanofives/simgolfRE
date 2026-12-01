@@ -346,8 +346,8 @@ int32_t nearest_hole(Ctx &ctx, int32_t x, int32_t y) {
     better(distance(sub32(r.field(&HoleRecord::tee_x).get(), x), sub32(r.field(&HoleRecord::tee_y).get(), y)), h);
     better(distance(sub32(r.field(&HoleRecord::cup_x).get(), x), sub32(r.field(&HoleRecord::cup_y).get(), y)), h);
     const Ptr<HolePoints> p = state_arr(ctx, &GameState::g_holePoints) + h;
-    const int32_t bx = p.field(&HolePoints::b_x).get();
-    if (bx != -1 && mode != 2) better(distance(sub32(x, bx >> 10), sub32(y, p.field(&HolePoints::b_y).get() >> 10)), h);
+    const int32_t bx = p.field(&HolePoints::fairway2_x).get();
+    if (bx != -1 && mode != 2) better(distance(sub32(x, bx >> 10), sub32(y, p.field(&HolePoints::fairway2_y).get() >> 10)), h);
   }
   return result;
 }
@@ -412,13 +412,13 @@ void seed_course_table(Ctx &ctx) {
     const int32_t delta = counter >= 4 ? 20 : 10;
     r.field(&CourseRecord::location_id).set(static_cast<int8_t>(id));
     uint8_t acres = base;
-    const uint8_t setting = t.field(&F_Location::b3f).get();
+    const uint8_t setting = t.field(&F_Location::setting).get();
     if (setting == 0) acres = static_cast<uint8_t>(base + delta);
     if (setting == 2) acres = static_cast<uint8_t>(acres - (mode == 2 ? 10 : delta));
     if (gs.g_flags & 0x1000000u) acres = 0xFA;
     r.field(&CourseRecord::acres).set(acres);
     r.field(&CourseRecord::setting).set(static_cast<int8_t>(setting));
-    r.field(&CourseRecord::relief).set(static_cast<int8_t>(t.field(&F_Location::b40).get()));
+    r.field(&CourseRecord::relief).set(static_cast<int8_t>(t.field(&F_Location::relief).get()));
     r.field(&CourseRecord::course_type).set(static_cast<int8_t>(t.field(&F_Location::b3e).get()));
     r.field(&CourseRecord::map_x).set(t.field(&F_Location::v3a).get());
     r.field(&CourseRecord::map_y).set(t.field(&F_Location::v3c).get());
@@ -708,12 +708,12 @@ int32_t load_theme_file(Ctx &ctx, uint32_t name, int32_t index, int32_t slot) {
   pos += 8;  // eight more bytes read over the record and dropped
   // Image::loadPcx(g_image5a7148, 0, file) decodes the portrait from the rest of the file: render backend, not ported here
   const uint8_t demo = type.field(&GolferType::demographics).get();
-  const int8_t body = type.field(&GolferType::body).get();
+  const int8_t body = type.field(&GolferType::face).get();
   const int32_t k = ((~int32_t(demo)) >> 7) & 1;
   if (body >= (mode == 1 ? 0x13 : 0x14)) {
     int32_t &used = ctx.gs().g_loopCounter59b76c[k];
     if (used < 0x48) {
-      type.field(&GolferType::body).set(static_cast<int8_t>(used));
+      type.field(&GolferType::face).set(static_cast<int8_t>(used));
       used = add32(used, 1);
       // three Surface_blit calls copy the portrait's 0x8c-square tiles into g_sprites5628e8: render backend
     }

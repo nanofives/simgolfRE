@@ -137,7 +137,7 @@ int32_t stamp_course_tiles(Ctx &ctx, int32_t x, int32_t y, int32_t kind, int32_t
   r.field(&PlacedObject::x).set(static_cast<int16_t>(x));
   r.field(&PlacedObject::y).set(static_cast<int16_t>(y));
   r.field(&PlacedObject::flags).set(0);
-  r.field(&PlacedObject::value2).set(0);
+  r.field(&PlacedObject::lot_rating).set(0);
   r.field(&PlacedObject::value).set(0);
   r.field(&PlacedObject::orientation).set(
       static_cast<uint8_t>(ctx.mem.load<uint8_t>(state_va(ctx, &GameState::g_ui_5a34e4) + 0xC) & 3));

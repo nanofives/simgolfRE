@@ -45,7 +45,7 @@ DROPPED = sorted((set(WIDGET_DROPPED) | {
     0x00474AE0, 0x00474DD0, 0x00475C60, 0x00474C40,   # the frame Image: ctor, create, blit thunk, dtor
     0x0045BF80,   # waitTicks (with a zero second argument it dispatches nothing)
     # drawWindow runs for real (phase 4: its wrapMessageBuffer writes newlines into g_textBuffer and its window height into
-    # g_value587ea0, which mainLoop reads); its drawing callees are stubbed: drawWindowFrame, playSound, drawMessageBuffer,
+    # g_messageWindowHeight, which mainLoop reads); its drawing callees are stubbed: drawWindowFrame, playSound, drawMessageBuffer,
     # Surface_blitThunk, Surface_drawScaled (drawThoughtBubble runs: its composeGolferSprite is scripted on both sides)
     0x0040CDD0, 0x004481B0, 0x0045B0D0, 0x00473F60, 0x00473CB0,
     0x004740F0,   # Surface_blit2
@@ -329,7 +329,7 @@ def _panel_case(lib, rng):
         struct.pack_into("<h", img, R + 0xB6, rng.randrange(nt))
         struct.pack_into("<H", img, R + 0xB8, rng.getrandbits(16))
         img[R + 0xBA] = rng.choice([0, 1, 2, 3])
-    put32(lib, img, "g_infoPanelToggle", rng.choice([0, 1, 1]))
+    put32(lib, img, "g_infoPanelStoryPage", rng.choice([0, 1, 1]))
     put32(lib, img, "g_infoPanelTab", rng.choice([-1, -1, 0, 1, 2, 3, 4, 5]))
     put32(lib, img, "g_infoPanelHoverFrames", rng.choice([0, 3, 5, 5, 6, 6, 7, 20]))
     put32(lib, img, "g_thoughtOnPartner", rng.choice([0, 1]))

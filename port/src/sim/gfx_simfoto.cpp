@@ -14,7 +14,7 @@
 //       core's and the dialogs family's; loading a file twice gives the same image.
 //   drawWindow's golfer arm (S2.11's drawWindow.golfer; since roadmap S3.13 the text family's drawWindow.frame)
 //       drawWindow's arm for f_w_4c2e00[2] = sel >= 0 (DrawWindow_re): the window origin moves to ex = x + 0x1c, ey = y + 0x2c
-//       and the mode becomes -2; H = g_value587ea0 (the simulation part's window height, at least 0x60 with a golfer), h = the
+//       and the mode becomes -2; H = g_messageWindowHeight (the simulation part's window height, at least 0x60 with a golfer), h = the
 //       unclamped height 15 * r + 0x20 (r = wrapMessageBuffer's count; the fifth slot, tick's drawWindow passes it).
 //       drawFrameR3(ex - 8, ey - 8, 0x1a0, H + 0x10, 1) (gfxb::draw_frame_r3); the ball Surface_stretchBlit(g_sprites5a53c8
 //       cell 29, its mask g_sprites58b680 cell 29, root, ex - 0x32, ey - 0x28, 0); drawThoughtBubble(sel, ex - 0x32,

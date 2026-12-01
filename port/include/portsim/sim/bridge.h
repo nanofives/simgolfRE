@@ -6,7 +6,7 @@
 //
 // Why they matter to the simulation: playSoundAt draws g_rng (Random::range(0x258)) only when worldToScreen puts the point
 // on screen, so the RNG sequence depends on the camera (gCameraTileX / Y, g_zoomScale, g_cameraRot, g_screenWidth / Height,
-// the doubling word unk_005a9cc0 and the tile heights); it also keeps the sound-variation words unk_005a9cd8 / unk_005a9cdc.
+// the doubling word g_zoom2xFrame and the tile heights); it also keeps the sound-variation words unk_005a9cd8 / unk_005a9cdc.
 // pointsPopup subtracts its amount from a hole's money; queueMessage writes g_floatLabelY (class sim) and the label ring.
 #ifndef PORTSIM_SIM_BRIDGE_H
 #define PORTSIM_SIM_BRIDGE_H
@@ -178,7 +178,7 @@ struct CourseRedoItem {
   int32_t x, y;
   int32_t tool;         // the terrain tool [f_w_4c2848] the edit was made with
   int32_t tool3;        // the object tool [f_w_4c2848 + 0xc] (-1: a terrain edit, H2_Terrain; else H2_Build)
-  int32_t variant;      // [unk_0056a514] then
+  int32_t variant;      // [g_landmarkPick] then
   int32_t orientation;  // a placed object's orientation (-1: a tile edit)
 };
 // the newest undone step's tiles that still hold what the undo left there, in the order they were built; the step leaves the
@@ -211,7 +211,7 @@ bool view_click_double(Ctx &ctx);
 // end is known only after its next redraw: showRoutingMapScreen's walker list)
 int32_t view_take_wheel_one(Ctx &ctx);
 // P32C FIX 3: the frame body's share of the word (written by a live host at a frame head, a recorded head write): H1 takes it every
-// frame after its key fetch; with the golfer panels in list mode (g_panelListMode 2) each notch is one press of the shown list's own
+// frame after its key fetch; with the golfer panels in list mode (g_panelMode 2) each notch is one press of the shown list's own
 // arrows (the golfer list's page arrows clickEmployeeView -5 / -6, the staff list's arrows handleEmployeeAction 2 / 3, each only
 // where that arrow is drawn and would move the list); otherwise the notches are dropped
 void view_panel_wheel(Ctx &ctx);

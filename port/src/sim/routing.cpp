@@ -162,9 +162,9 @@ struct MapDraw {
   }
 
   // the two tile passes: pass 1 a diamond in 0x80001284 under every tile whose type byte of
-  // unk_0058dd34 is 0xff; pass 2 one diamond per tile in the mode's colour (no tile = type 0x14, skipped by both)
+  // g_terrainPaletteSlot is 0xff; pass 2 one diamond per tile in the mode's colour (no tile = type 0x14, skipped by both)
   void tiles(int32_t mode) const {
-    const uint32_t grid = grid_va(ctx, &GameState::g_tileType), tbyte = state_va(ctx, &GameState::unk_0058dd34);
+    const uint32_t grid = grid_va(ctx, &GameState::g_tileType), tbyte = state_va(ctx, &GameState::g_terrainPaletteSlot);
     const uint32_t attrs = state_va(ctx, &GameState::g_tileTypeAttrs);
     for (int32_t x = 0; x < world_n(ctx); ++x)
       for (int32_t y = 0; y < world_n(ctx); ++y) {

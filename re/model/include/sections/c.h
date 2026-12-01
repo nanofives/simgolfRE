@@ -36,37 +36,37 @@ enum TileType {
     TILE_TEE = 0,
     TILE_GREEN = 1,
     TILE_FAIRWAY = 2,
-    TILE_TYPE_3 = 3,
+    TILE_FIRM_FAIRWAY = 3,     /* firm fairway [U-0190] */
     TILE_ROUGH = 4,            /* the default fill */
     TILE_DEEP_ROUGH = 5,
-    TILE_TYPE_6 = 6,
+    TILE_MOUND = 6,            /* mound [U-0190] */
     TILE_SAND = 7,
-    TILE_TYPE_8 = 8,
+    TILE_WASTE_BUNKER = 8,     /* waste bunker [U-0190] */
     TILE_POT_BUNKER = 9,
-    TILE_STREAM = 10,          /* the themes rename record 10 */
+    TILE_RAVINE = 10,          /* ravine in the file data; the themes rename it stream (park, tropical), burn (links), brush (desert) [U-0190] */
     TILE_BRUSH = 11,
-    TILE_FEATURE_12 = 12,      /* 12..18: mainLoop's per-tile switch indexed by type - 12 */
-    TILE_TREE_13 = 13,
-    TILE_TREE_14 = 14,
-    TILE_TREE_15 = 15,
-    TILE_TREE_16 = 16,
-    TILE_WATER = 17,
-    TILE_WETLAND = 18,
-    TILE_TYPE_19 = 19,
+    TILE_ROCKS = 12,           /* rocks; 12..18: mainLoop's per-tile switch indexed by type - 12 [U-0190] */
+    TILE_TREE = 13,            /* tree (joshua tree / tropical bush / maple tree per theme) [U-0190] */
+    TILE_PINE_TREE = 14,       /* pine tree (cactus / tropical tree / pine per theme) [U-0190] */
+    TILE_PALM_TREE = 15,       /* palm tree (scots pine on links) [U-0190] */
+    TILE_ELM_TREE = 16,        /* elm tree; the host type of scenic trees (with TF_SCENIC) [U-0190] */
+    TILE_WATER = 17,           /* landing there starts the splash animation [U-0190] */
+    TILE_WETLAND = 18,         /* wetlands (canyon on desert) [U-0190] */
+    TILE_MARSH = 19,           /* marsh; admired by prepareShot's sight probe like a scenic tile [U-0190] */
     TILE_OUT_OF_BOUNDS = 20,   /* typeAtPos returns it off the grid; land not yet bought */
-    TILE_BUILDING_A = 21,      /* stampCourseTiles writes (kind != 5) + 21 */
-    TILE_BUILDING_B = 22,
+    TILE_HOME_SITE_LOT = 21,   /* footprint of a kind-5 Home Site lot: stampCourseTiles writes (kind != 5) + 21 [U-0190] */
+    TILE_BUILDING = 22,        /* footprint of every other placed-object kind [U-0190] */
     TILE_TYPE_COUNT = 23
 };
 
 typedef struct TileTypeAttr {         /* 0x30 bytes, 23 records, copied from the exe's file data at start */
     char     name[16];                /* +0x00 singular display name (renamed per course theme) */
     char     plural[16];              /* +0x10 */
-    int8_t   u20;                     /* +0x20 [U-0204] */
-    int8_t   u21;                     /* +0x21 [U-0204] */
+    int8_t   bounce;                  /* +0x20 landing restitution: vz = clamp(-0x40 - bounce * vz / 12) [U-0204] */
+    int8_t   roll;                    /* +0x21 rolling friction shift: speed -= (speed >> roll) / 2 below 5 [U-0204] */
     int8_t   walk;                    /* +0x22 <= 0 blocks a walker's step (canStep); g_typeAttr */
     int8_t   cost;                    /* +0x23 clearing cost factor (clearCost; shown * 100) */
-    int8_t   u24;                     /* +0x24 summed over placement areas [U-0204] */
+    int8_t   removal_cost;            /* +0x24 cost (x $100) of removing this terrain when painting over it or placing an object; summed over placement areas [U-0204] */
     int8_t   path_cost;               /* +0x25 initial value of the path-cost grid */
     int8_t   collar;                  /* +0x26 collar group passed to Terrain::passCollarInfo */
     int8_t   u27;                     /* +0x27 [U-0204] */
@@ -94,18 +94,19 @@ SGC_STATIC_ASSERT(sizeof(SgcTileFlagGrid) == 5000, tile_flag_grid_size);
 SGC_STATIC_ASSERT(sizeof(SgcCornerLevelGrid) == 0xa29, corner_level_grid_size);
 SGC_STATIC_ASSERT(sizeof(SgcCornerCache) == 0x4e20, corner_cache_size);
 
-/* Tile flag word (model_c.md section 3). The low five bits are a field with three uses: the hole number on a
- * tee / cup tile, the placed-object kind + 1 on an object's origin tile, and a 0..7 phase on water tiles. */
+/* Tile flag word (model_c.md section 3, semantics_tiles_course.md 1.4). The low five bits are a field with three uses:
+ * the hole number on a tee / cup tile, the placed-object kind + 1 on an object's origin tile, and on a scenic-bridge water
+ * tile (water + TF_PATH + TF_SCENIC) the bridge art style 0..7. */
 #define TF_FIELD_MASK     0x001fu
 #define TF_PATH           0x0020u     /* also Terrain::layPath's on flag */
 #define TF_FLOOD_REACHED  0x0040u     /* floodMark / rebuildTileCoverage */
 #define TF_CUP            0x0080u     /* with the hole number in TF_FIELD_MASK */
-#define TF_BIT_0100       0x0100u     /* [U-0200] */
+#define TF_SCENIC         0x0100u     /* scenic feature (scenic tree, flowers, dolphin / spray on water, scenic bridge with TF_PATH on water); thoughts and mood only, no ball physics [U-0200] */
 #define TF_BENCH          0x0200u
 #define TF_COVERED        0x0400u     /* inside a placed object's footprint */
-#define TF_BIT_0800       0x0800u     /* set with TF_ANIMATING by golfer thoughts; walkers clear it [U-0200] */
+#define TF_WEEDS          0x0800u     /* weed patch: set with TF_ANIMATING by golfer thoughts and spreading, complained about; walkers clear it [U-0200] */
 #define TF_FLOWERS        0x1000u
-#define TF_BIT_2000       0x2000u     /* set only by generateRandomCourse [U-0200] */
+#define TF_PLACE_LABEL    0x2000u     /* generated place-name label (grove / hollow / lake / marsh) on the 48th tile of a generated feature; set only by generateRandomCourse [U-0200] */
 #define TF_ANIMATING      0x4000u     /* frame in the per-tile animation frame grid */
 #define TF_PERMANENT      0x8000u     /* demolishObject refuses */
 
@@ -138,7 +139,7 @@ SGC_STATIC_ASSERT(sizeof(TopScore) == 0x9c, top_score_size);
 typedef struct HoleRecord {           /* 0x208 bytes */
     int8_t   par;                     /* +0x000 0 = no hole */
     int8_t   direction;               /* +0x001 */
-    uint8_t  u002;                    /* +0x002 written once, never read [U-0201] */
+    uint8_t  green_octant;            /* +0x002 octant of the second-tee -> cup direction; written once, never read [U-0201] */
     uint8_t  pad003;                  /* +0x003 no access */
     int16_t  length;                  /* +0x004 25 per tile of tee-to-cup distance (the .srf yards unit) */
     uint8_t  pad006[2];               /* +0x006 no access */
@@ -149,22 +150,28 @@ typedef struct HoleRecord {           /* 0x208 bytes */
     int32_t  cup_x;                   /* +0x018 tile */
     int32_t  cup_y;                   /* +0x01c */
     int32_t  first_shots;             /* +0x020 decays x -= x / 8 */
-    int32_t  u024;                    /* +0x024 decays like +0x020 [U-0201] */
-    int16_t  histogram[88];           /* +0x028 8 rows of 11 (row stride 0x16), cleared 8 x 10 */
+    int32_t  full_shots;              /* +0x024 count of real non-putt shots planned on the hole; decays like +0x020 [U-0201] */
+    int16_t  histogram[88];           /* +0x028 8 rows of 11 (row stride 0x16), cleared 8 x 10: finishes per (golfer +0x19 & 0xf, strokes 0..9) [U-0201] */
     int16_t  comment_count[64];       /* +0x0d8 per comment index */
     int16_t  mood_sum;                /* +0x158 sum of thought mood changes on this hole (decays) */
     int16_t  u15a;                    /* +0x15a */
-    int16_t  stat[8];                 /* +0x15c [6] (+0x166) is a running maximum, not decayed */
+    int16_t  stat[8];                 /* +0x15c [3] (+0x162) putts on this hole [U-0119]; [6] (+0x166) is a running maximum, not decayed */
     uint16_t comment_last[64];        /* +0x16c last argument per comment index (& 0x3fff by the readers) */
-    int32_t  u1ec;                    /* +0x1ec [U-0201] */
+    int32_t  play_time;               /* +0x1ec sum of (g_date - golfer date stamp) / 2: time golfers spent on the hole [U-0201] */
     int32_t  money;                   /* +0x1f0 pointsPopup subtracts its amount */
-    int32_t  u1f4;                    /* +0x1f4 compared with 200 and 400 */
+    int32_t  fee_income;              /* +0x1f4 greens fees (x $100) credited to the hole with the cash; compared with 200 and 400 [U-0201] */
     int32_t  ticks;                   /* +0x1f8 counted while par != 0 */
     int32_t  magazine_score;          /* +0x1fc rateCourseHoles */
-    uint32_t flags;                   /* +0x200 */
+    uint32_t flags;                   /* +0x200 HOLE_* */
     uint8_t  pad204[4];               /* +0x204 no access */
 } HoleRecord;
 SGC_STATIC_ASSERT(sizeof(HoleRecord) == 0x208, hole_record_size);
+
+/* HoleRecord flags (+0x200): only the bits with an established meaning [U-0201] */
+#define HOLE_DOGLEG_A     0x00000020u /* hole axis bent beyond +10 degrees */
+#define HOLE_DOGLEG_B     0x00000040u /* hole axis bent beyond -10 degrees */
+#define HOLE_UPHILL       0x00001000u /* cup more than one level above the tee */
+#define HOLE_DOWNHILL     0x00002000u /* cup more than one level below the tee */
 
 /* -------------------------------------------------------------------------------------------- placed objects */
 
@@ -172,15 +179,17 @@ SGC_STATIC_ASSERT(sizeof(HoleRecord) == 0x208, hole_record_size);
 #define SGC_OBJECT_FREE (-1)
 
 typedef struct PlacedObject {         /* 0x10 bytes */
-    int16_t  type;                    /* +0x00 -1 = free slot */
+    int16_t  type;                    /* +0x00 object kind: index into the kind table (0 Pathway .. 19 Scenic Bridge), -1 = free slot [U-0205] */
     int16_t  x;                       /* +0x02 tile */
     int16_t  y;                       /* +0x04 tile */
     uint8_t  orientation;             /* +0x06 0..3 */
-    uint8_t  flags;                   /* +0x07 bit 0x40 recomputed by rebuildTileCoverage */
-    int32_t  value;                   /* +0x08 meaning per type */
-    int32_t  value2;                  /* +0x0c type 5: running rating */
+    uint8_t  flags;                   /* +0x07 OBJ_CONNECTED, recomputed by rebuildTileCoverage */
+    int32_t  value;                   /* +0x08 per kind: 4 landmark index 0..18 (< 16 admired); 5 celebrity resident + 1, 0 = vacant lot; 6..19 building level [U-0205] */
+    int32_t  lot_rating;              /* +0x0c kind 5 only: running lot rating (2500 on reset); 0 for all other kinds [U-0205] */
 } PlacedObject;
 SGC_STATIC_ASSERT(sizeof(PlacedObject) == 0x10, placed_object_size);
+
+#define OBJ_CONNECTED     0x40u       /* PlacedObject flags: a footprint tile is reached by the clubhouse flood; the only bit ever written [U-0205] */
 
 /* ---------------------------------------------------------------------------------------------------- animals */
 

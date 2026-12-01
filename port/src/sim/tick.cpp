@@ -222,7 +222,7 @@ inline std::vector<Poly> fall_occluders(Ctx &ctx, int tx, int ty, int srcx, int 
   static const int kDx[4] = {0, 1, 1, 0}, kDy[4] = {0, 0, 1, 1};
   const int fall_top = tile_top(ctx, srcx, srcy);   // the fall's top: nearer ground must rise above it to cover the fall
   const double per = static_cast<double>(gs.f_w_4c2e00[0]) * gs.g_zoomScale / 4.0;   // pixels per level (worldToScreen)
-  const bool twice = gs.unk_005a9cc0 != 0;
+  const bool twice = gs.g_zoom2xFrame != 0;
   const int d0 = depth(rot, tx, ty);
   for (int nx = tx - kReach; nx <= tx + kReach; ++nx)
     for (int ny = ty - kReach; ny <= ty + kReach; ++ny) {
@@ -294,7 +294,7 @@ thread_local bool g_terrain_press_key = false;
 thread_local bool g_terrain_press_now = false;
 // mainLoop.vacatedPanelClick (P9E fix 3, the widescreen HUD of G32 / P9B: "a click where a moved panel used to be still reaches
 // that panel"): the frame's click dispatch sends a press below y 0x1b8 to the System menu (x < 0xc8: showSystemMenu's
-// nearestMenuSpot) or, below y 0x1e0, to the panel handlers of g_panelListMode (ML+0xee40..ML+0xeec5); every other press takes
+// nearestMenuSpot) or, below y 0x1e0, to the panel handlers of g_panelMode (ML+0xee40..ML+0xeec5); every other press takes
 // the world path (ML+0xeef8, screenToTile's tile of ML+0xee20). With the HUD moved to the window's edges the course shows in
 // the panels' 800-space places, but those tests still see the panels there. Fixed (0): a press the host marked as made in a
 // vacated place (bridge.h view_click_vacated, view block word +4) takes the world path; with the word 0 (the original's window,
@@ -307,7 +307,7 @@ int g_defect_vacated_click = 1;
 // lights the button and acts on the course instead. Fixed (0): a press at y 0x1da..0x1e0, x >= 0xc8, that the open panel's own hit
 // test claims (commands.h panel_claims_press) goes to the panel handler as one below 0x1e0 does.
 int g_defect_panel_top_rows = 1;
-// mainLoop.messageDismissBand (P27A fix 6, class (c) item 7): a press dismisses the message window when y < g_value587ea0 + 8 and
+// mainLoop.messageDismissBand (P27A fix 6, class (c) item 7): a press dismisses the message window when y < g_messageWindowHeight + 8 and
 // |x - 0x190| < 0xc8 (ML+0xfd58..ML+0xfd80: x 0xc9..0x257), while tickMessage draws the window's frame at x 0xe8..0x287 (0x104..0x2a3
 // with a golfer or picture, which also moves it 0x2c down): a press on the frame's right part acts on the course and one left of
 // it, over the course, dismisses. Fixed (0): the press dismisses only on the drawn frame (fix 6's block in tick_frame.inc).
@@ -413,7 +413,7 @@ int g_defect_partner_waits_ball_rest = 1;
 // (a mean of 5 ticks per try on hole 1, 18 on hole 14). Fixed (0): Random::range(5), hole 1's draw, on every hole.
 int g_defect_pre_shot_gate_by_hole = 1;
 // mainLoop.aimHalfTileLattice (P39D, Mariano 2026-11-20: "selecting where to throw the ball should be free instead of tied to an
-// invisible grid, and it should snap near hole"): while the player aims (g_panelListMode 3) the aim block (ML+0xbc93..ML+0xbde0)
+// invisible grid, and it should snap near hole"): while the player aims (g_panelMode 3) the aim block (ML+0xbc93..ML+0xbde0)
 // takes the cursor tile's centre or the nearest of its corners (golfer +0x10 bit 28 for a corner), and the handed-over shot
 // (prepareShot mode 1, updateGolfers+0x35e8) flies to the target tile's centre ((tile << 10) + 0x200: the corner is dropped).
 // Fixed (0): the aim point is the world point under the cursor (tick_frame.inc P39D_FreeAim, the terrain height included), held
@@ -472,7 +472,7 @@ int g_defect_camera_step4 = 1;
 int g_defect_arrow_held_repeat = 1;
 // mainLoop.pKeyPausesGame (P21A, Mariano's play-test 8 item 1 "letter P should pause the game, change pathway to another hotkey"):
 // H1's key switch (ML+0xcfec, byte table ML+0x1235c) maps the capital P (0x50) to the pause toggle (case ML+0xda60: xor [g_flags], 4,
-// the bit mainLoop's pause label tests) and the lower-case p (0x70) to the Improvements palette (case ML+0xd3c0: g_panelListMode = 0,
+// the bit mainLoop's pause label tests) and the lower-case p (0x70) to the Improvements palette (case ML+0xd3c0: g_panelMode = 0,
 // g_buildPanelSlot = 1; Pathway is its first item). The game clears caps lock (capsLockOff), so a plain P press is the palette.
 // Fixed (0): both p and P take the pause case, and the Improvements palette moves to the free key a (0x61, and A 0x41), the first
 // free letter of "path"; no key code of the original's table (ML+0x1235c) is taken.
@@ -507,7 +507,7 @@ int g_defect_zoom8_font = 1;
 // tool and does nothing else; on any other tile, and with no tool held, the original's mark / undo runs.
 int g_defect_rclick_keeps_tool = 1;
 // mainLoop.hKeyShotStyleFirst (P13A, Mariano's play-test 6 item 9 "H to open hole is not working (at least on sandbox mode), or
-// maybe not working reliably"): H1's key 0x68 ('h', ML+0xd119) opens the hole (openHole) unless g_panelListMode is 3, the mode
+// maybe not working reliably"): H1's key 0x68 ('h', ML+0xd119) opens the hole (openHole) unless g_panelMode is 3, the mode
 // updateGolfers sets while the player's golfer waits for its shot (updateGolfers+0x35c2); there 'h' sets g_playerShotStyle = 3
 // and the hole stays shut. Fixed (0): in mode 3 'h' opens the hole when openHole would open it (tick_frame.inc P13A_HoleReady),
 // else it sets the shot style as before.
@@ -1088,7 +1088,7 @@ LV &LV::operator=(int v) {
 #include "tick_world.inc"
 #include "tick_leaves.inc"
 
-// The HUD panels P6 draws every frame by g_panelListMode (converted from their hook sources). They are in phase 3.7b's
+// The HUD panels P6 draws every frame by g_panelMode (converted from their hook sources). They are in phase 3.7b's
 // straddler list; the click handling is elsewhere (H1 / H2), so these bodies draw and hover only. Registered as
 // fallbacks (fallbacks()): 3.7b's registered function wins when it exists.
 struct Panels : TkBase {
@@ -1148,7 +1148,7 @@ int fb_show_main_radial_menu_state(TkBase &t, const uint32_t *a, bool &tip) {
   const uint32_t xy[2] = {a[0], a[1]};
   const int s = fb_nearest_menu_spot(t, xy, 2);
   int hover = s;
-  if (!(s == -1) && !(s == t.G32(GS(g_panelListMode)))) hover = t.G8(GS(f_tab_bytes_4c7994) + static_cast<uint32_t>(s));
+  if (!(s == -1) && !(s == t.G32(GS(g_panelMode)))) hover = t.G8(GS(f_tab_bytes_4c7994) + static_cast<uint32_t>(s));
   if ((t.GU8(GS(g_flags)) & 4) != 0) t.GU32(GS(g_panelState) + 0xc) = t.GU32(GS(g_panelState) + 0xc) + 1;
   if (hover != t.G32(GS(g_ui_5aa6b8))) {
     t.G32(GS(g_panelState) + 0x18) = 0;
@@ -1281,7 +1281,7 @@ struct GolferWaitTick {
     else if (w == kGwNone) {
       if (r.x != x || r.y != y) w = kGwWalk;
       else if (r.flags & (1u << 18)) w = kGwBall;   // the ball moves (set at the club's contact, cleared at its stop)
-      else if (r.counter20 >= 2) w = kGwSwing;
+      else if (r.swing_step >= 2) w = kGwSwing;
       else w = kGwStand;
     }
     if (r.wait < 0 && (wait0 >= 0 || r.wait < wait0) && !g_gw.fresh[g]) gw_set(g, why != kGwNone ? why : kGwOtherWait, other);
@@ -1336,7 +1336,7 @@ void golfer_wait_dump(Ctx &ctx) {
   L.calls++;
   if (L.date0 < 0) {
     L.date0 = L.last_dump = s.g_date;
-    for (int h = 1; h <= 18; h++) { L.u1ec0[h] = s.g_holes[h].u1ec; L.shots0[h] = s.g_holes[h].first_shots; }
+    for (int h = 1; h <= 18; h++) { L.u1ec0[h] = s.g_holes[h].play_time; L.shots0[h] = s.g_holes[h].first_shots; }
     return;
   }
   if (s.g_date - L.last_dump < 0x100 && s.g_date >= L.last_dump) return;
@@ -1350,9 +1350,9 @@ void golfer_wait_dump(Ctx &ctx) {
   for (int h = 1; h <= 19; h++) {
     const int hr = h <= 18 ? h : 0;
     std::fprintf(f, "%d\t%lld\t%lld\t%d\t%d\t%d\t%d\t%lld\t%lld\t%lld", h, L.done[h], L.quit[h], h <= 18 ? L.u1ec0[h] : 0,
-                 h <= 18 ? s.g_holes[hr].u1ec : 0, h <= 18 ? L.shots0[h] : 0, h <= 18 ? s.g_holes[hr].first_shots : 0, L.dur[h], L.durn[h],
+                 h <= 18 ? s.g_holes[hr].play_time : 0, h <= 18 ? L.shots0[h] : 0, h <= 18 ? s.g_holes[hr].first_shots : 0, L.dur[h], L.durn[h],
                  L.gdt[h]);
-    std::fprintf(f, "\t%d\t%d", h <= 18 ? s.g_holes[hr].mood_sum : 0, h <= 18 ? s.g_holes[hr].u024 : 0);
+    std::fprintf(f, "\t%d\t%d", h <= 18 ? s.g_holes[hr].mood_sum : 0, h <= 18 ? s.g_holes[hr].full_shots : 0);
     std::fprintf(f, "\t%lld", L.score[h]);
     for (int w = 1; w < kGwCount; w++) std::fprintf(f, "\t%lld", L.ticks[h][w]);
     std::fprintf(f, "\n");
@@ -1362,7 +1362,7 @@ void golfer_wait_dump(Ctx &ctx) {
     const Golfer &r = s.g_golfers[g];
     if (r.hole == 0) continue;
     std::fprintf(f, "G\t%d\t%d\t%d\t%.2f\t%.2f\t%d\t%08x\t%d\t%d\t%d\t%d\t%s\t%s\t%d\n", g, r.hole, r.strokes, r.x / 1024.0, r.y / 1024.0,
-                 r.wait, r.flags, r.state, r.counter20, r.partner, r.order, gw_id(g_gw.tick[g]), gw_id(g_gw.held[g]), g_gw.other[g]);
+                 r.wait, r.flags, r.state, r.swing_step, r.partner, r.order, gw_id(g_gw.tick[g]), gw_id(g_gw.held[g]), g_gw.other[g]);
   }
   std::fclose(f);
 }

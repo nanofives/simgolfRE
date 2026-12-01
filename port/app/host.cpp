@@ -711,7 +711,7 @@ void LiveSession::title_menu(portsim::Ctx &ctx) {
 
 bool LiveSession::close_check(portsim::Ctx &ctx, bool at_head, bool body) {
   if (!opt_.close_prompt) return false;
-  const uint32_t quit_va = portsim::state_va(ctx, &portsim::GameState::unk_0059b734);
+  const uint32_t quit_va = portsim::state_va(ctx, &portsim::GameState::g_exitRequested);
   const int st = close_req_.load();
   if (at_head) {
     if (st == 1) {  // the system menu's Exit row: showSystemMenu stores 1 here and returns 0x1b (0x00432af1)
@@ -832,9 +832,9 @@ bool take_text_frame(portsim::Ctx &ctx, const std::vector<uint16_t> &px, portsim
 static void take_proj(portsim::Ctx &ctx, CursorProj &p, bool pic) {
   p.ok = false;
   const portsim::GameState &g = ctx.gs();
-  // P6_Cursor copies unk_005a9cbc into unk_005a9cc0 before its screenToTile (ML+0xa454): with it set, screenToTile halves the point
+  // P6_Cursor copies g_zoom2x into g_zoom2xFrame before its screenToTile (ML+0xa454): with it set, screenToTile halves the point
   // and worldToScreen doubles its result, and the cache holds those points; not replicated (the preview keeps the frame's place)
-  if (g.unk_005a9cbc != 0 || g.unk_005a9cc0 != 0) return;
+  if (g.g_zoom2x != 0 || g.g_zoom2xFrame != 0) return;
   if (g.g_cameraRot != 0 && g.g_cameraRot != 2 && g.g_cameraRot != 4 && g.g_cameraRot != 6) return;
   if (g.g_tileStep4c2840 == 0) return;
   const int32_t N = portsim::world_n(ctx);  // P38A: the grid side (50)
@@ -1176,7 +1176,7 @@ static CameraSnap take_cam(portsim::Ctx &ctx, bool use) {
   c.zoom = g.g_terrainLastZoom;
   c.rot = g.g_terrain820f30[2];
   c.ok = use && (c.rot == 0 || c.rot == 2 || c.rot == 4 || c.rot == 6) && c.rot == g.g_cameraRot && g.g_screenWidth == kLogicalW &&
-         g.unk_005a9cbc == 0 && g.unk_005a9cc0 == 0 && c.zoom > 0;
+         g.g_zoom2x == 0 && g.g_zoom2xFrame == 0 && c.zoom > 0;
   c.next_x = g.gCameraTileX;
   c.next_y = g.gCameraTileY;
   c.next_zoom = g.g_zoomScale;

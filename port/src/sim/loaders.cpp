@@ -335,10 +335,10 @@ int32_t load_golfer_roster(Ctx &ctx) {
     vstrcpy(ctx.mem, rec.field(&GolfPro::name).va(), t76.field(&GolferType::name).va());
     const int8_t b = static_cast<int8_t>(t76.field(&GolferType::look_23).get());
     rec.field(&GolfPro::look_hi).set(static_cast<int8_t>(mode == 6 ? b / 16 : b >> 4));
-    rec.field(&GolfPro::look_27).set(static_cast<int8_t>(t76.field(&GolferType::look_27).get()));
+    rec.field(&GolfPro::look_27).set(static_cast<int8_t>(t76.field(&GolferType::skin_tone).get()));
     rec.field(&GolfPro::look_lo).set(static_cast<int8_t>(b & 0xF));
-    rec.field(&GolfPro::look_24).set(static_cast<int8_t>(t76.field(&GolferType::look_24).get()));
-    rec.field(&GolfPro::look_25).set(static_cast<int8_t>(t76.field(&GolferType::look_25).get()));
+    rec.field(&GolfPro::look_24).set(static_cast<int8_t>(t76.field(&GolferType::shirt_color).get()));
+    rec.field(&GolfPro::look_25).set(static_cast<int8_t>(t76.field(&GolferType::pants_color).get()));
     // the original advances its record pointer BEFORE these stores, so the ten skill bytes and their sum land in the NEXT
     // record (the last one writes past the table)
     const Ptr<GolfPro> dst = (mode == 4 || !SG_DEFECT(g_defect_roster_skills_next)) ? rec : rec + 1;

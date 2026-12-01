@@ -6,7 +6,7 @@
 //     arrays g_sprite*), kept whole because drawQueuedSprite reads it;
 //   drawQueuedSprite: its simulation part is composeGolferSprite(g) for a golfer sprite (look indices written back into
 //     the golfer type record, phase 3.3) and the name text it builds in g_textBuffer;
-//   cellAt: a sprite-sheet cell's address (mainLoop stores it into unk_005a9cc8, a sim-class word);
+//   cellAt: a sprite-sheet cell's address (mainLoop stores it into g_curCell, a sim-class word);
 //   tileToScreen / screenToTile: the per-tile screen cache g_tileScreenX / g_tileScreenY (sim class);
 //   setDirtyFlagA / setDirtyFlagB: H1's take-and-clear readers of the key code / key words.
 
@@ -138,7 +138,7 @@ struct Rend : TkBase {
       const uint32_t fl = GU32(GS(g_golfers) + 0x10 + rec);
       if (fl & 0x4000) StrCat(kBuf, GS(f_strpool_4c4e60));
       if (GU8(GS(g_flags)) & 0x20) StrCat(kBuf, static_cast<uint32_t>(Itoa(g, GS(g_golferIdText), 10)));
-      if (gs().g_panelListMode == 3 && !(fl & 0x200)) GU8(kBuf) = 0;
+      if (gs().g_panelMode == 3 && !(fl & 0x200)) GU8(kBuf) = 0;
     }
     return 0;
   }
@@ -214,7 +214,7 @@ struct Rend : TkBase {
   // screenToTile(px, py, &tx, &ty, useWorld) (c3p.cpp): the camera-rotation inverse, then a descent over the 8
   // neighbours by screen distance until no neighbour is nearer
   void screenToTile(int px, int py, uint32_t txp, uint32_t typ, int useWorld) {
-    if (G32(GS(unk_005a9cc0)) != 0) {
+    if (G32(GS(g_zoom2xFrame)) != 0) {
       px = (px - 400) / 2 + 400;
       py = (py - 300) / 2 + 300;
     }

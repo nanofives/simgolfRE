@@ -30,8 +30,8 @@ extern int g_defect_undo_button_help;  // tick.cpp mainLoop.undoButtonHelpOnly (
 extern int g_defect_arrow_held_repeat;  // tick.cpp mainLoop.arrowKeyHeldRepeat (P19A item 1)
 extern int g_defect_shot_lie_mixed_tile;  // tick.cpp mainLoop.shotButtonsReadBallTile (P22B: the tile the shot buttons' grey reads)
 // hitGolferPanel.shotButtonsAsDrawn (P27A fix 5, the UI audit's class (c) item 6, log/roadmap/P27/P27A_notes.md section 10):
-// hitGolferPanel435f00 answers the five shot buttons (4..8) only in panel mode 3 (hitGolferPanel435f00+0x80 cmp [g_panelListMode], 3), while
-// drawGolferActionPanel draws them in modes 3 and 4 alike (its only g_panelListMode test, drawGolferActionPanel+0xe, hands the detail panel over)
+// hitGolferPanel435f00 answers the five shot buttons (4..8) only in panel mode 3 (hitGolferPanel435f00+0x80 cmp [g_panelMode], 3), while
+// drawGolferActionPanel draws them in modes 3 and 4 alike (its only g_panelMode test, drawGolferActionPanel+0xe, hands the detail panel over)
 // whenever a player golfer is set and not in a match, and greys buttons 5..7 (Fade, Draw, High backspin) when the lie class of the
 // ball's tile is above 0 (P22B's tile): a greyed button still set its style on a press and lit on hover, and a live-looking button
 // in mode 4 took no press. Also clickGolferPanel hands every press to the staff detail panel while g_ui_561254 is set, though the
@@ -582,11 +582,11 @@ int32_t window_height(Ctx &ctx) {
 int32_t draw_window_effect(Ctx &ctx, int32_t mode, int32_t x, int32_t y) {
   const int32_t sel = ctx.gs().f_w_4c2e00[2];
   // phase 4: the window height H = 15 * wrapMessageBuffer(sel != -1 ? 0x25 : 0x2c) + 0x20 (at least 0x60 with a golfer) into
-  // g_value587ea0, which mainLoop reads, and the line breaks in g_textBuffer; with no TextMetrics both stay dropped (U-0942)
+  // g_messageWindowHeight, which mainLoop reads, and the line breaks in g_textBuffer; with no TextMetrics both stay dropped (U-0942)
   if (text_metrics(ctx)) {
     const int32_t r = wrap_message_buffer(ctx, sel != -1 ? 0x25 : 0x2c, state_va(ctx, &GameState::g_font51b360));
     const int32_t h = add32(mul32(r, 15), 0x20);
-    ctx.gs().g_value587ea0 = sel != -1 && h < 0x60 ? 0x60 : h;
+    ctx.gs().g_messageWindowHeight = sel != -1 && h < 0x60 ? 0x60 : h;
     // roadmap S3.7: an attached graphics backend draws the window (gfx_text.cpp drawWindow.frame; a[4] = h)
     if (g_gfx_attached.load(std::memory_order_relaxed) != 0) {
       const uint32_t d[5] = {u32(x), u32(y), 0, u32(mode), u32(h)};
@@ -608,15 +608,15 @@ void draw_window_gfx(Ctx &ctx, int32_t x, int32_t y, int32_t mode) {
 }
 
 // roadmap S2.11: drawWindow(x, y, p3, mode)'s drawing for callers whose simulation part leaves drawWindow out (narrateShot):
-// the window-height pass (wrapMessageBuffer's line breaks in g_textBuffer, H into g_value587ea0) runs as the original's
-// drawWindow runs it, then the drawing; the text buffers (gfxr::ScreenDraw::text) and g_value587ea0 are put back after, so
+// the window-height pass (wrapMessageBuffer's line breaks in g_textBuffer, H into g_messageWindowHeight) runs as the original's
+// drawWindow runs it, then the drawing; the text buffers (gfxr::ScreenDraw::text) and g_messageWindowHeight are put back after, so
 // the GameState equals a run without a backend. Without a backend or a TextMetrics provider nothing happens.
 void draw_window_gfx_saved(Ctx &ctx, int32_t x, int32_t y, int32_t mode) {
   gfxr::ScreenDraw d(ctx);
   if (!d.on || !text_metrics(ctx)) return;
-  const int32_t saved_h = ctx.gs().g_value587ea0;
-  d.text([&] { ctx.gs().g_value587ea0 = window_height(ctx); }, [&](uint32_t) { draw_window_gfx(ctx, x, y, mode); });
-  ctx.gs().g_value587ea0 = saved_h;
+  const int32_t saved_h = ctx.gs().g_messageWindowHeight;
+  d.text([&] { ctx.gs().g_messageWindowHeight = window_height(ctx); }, [&](uint32_t) { draw_window_gfx(ctx, x, y, mode); });
+  ctx.gs().g_messageWindowHeight = saved_h;
 }
 
 }  // namespace cm
@@ -898,7 +898,7 @@ const DefectDef kDefects[] = {
 bool panel_claims_press(Ctx &ctx, int32_t x, int32_t y) {
   const GameState &gs = ctx.gs();
   int32_t r = -1;
-  switch (gs.g_panelListMode) {
+  switch (gs.g_panelMode) {
     case 0: r = gs.g_buildPanelSlot != 0 ? pick_amenity(ctx, x, y) : hit_test_slot(ctx, x, y); break;
     case 1: r = gs.g_buildPanelPick != 0 ? hit_build_tool(ctx, x, y) : hit_building_tool(ctx, x, y); break;
     case 2: r = gs.g_ui_561254 != 0 ? hit_employee(ctx, x, y) : hit_employee_slot(ctx, x, y); break;

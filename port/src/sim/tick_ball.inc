@@ -168,7 +168,7 @@ void drawWalkers() {
                 if (!BR(0, (G<unsigned char>(GS(g_flags)) & 0x20) == 0))
                     AppendText(static_cast<u32>(kItoa(FI(0x14), GS(g_flyBall4e9a88), 10)));  // drawWalkers+0x41b..drawWalkers+0x44b
                 if (!BR(0, (G<unsigned char>(GS(g_flags)) & 0x80) != 0) &&
-                    !BR(0, G<int>(GS(g_zoomScale)) < 4) && !BR(0, G<int>(GS(g_panelListMode)) == 3)) {
+                    !BR(0, G<int>(GS(g_zoomScale)) < 4) && !BR(0, G<int>(GS(g_panelMode)) == 3)) {
                     // `and al, 0x10; neg al; sbb eax, eax; and eax, -759; add eax, 80007fff` (drawWalkers+0x46c..drawWalkers+0x482)
                     const int color = (R[0x12] & 0x10) ? static_cast<int>(0x80007d08u) : static_cast<int>(0x80007fffu);
                     // P26D item 9 (render-only): the label's walker and font named to the backend around the draw, which keeps it

@@ -2418,3 +2418,18 @@ node; gfx_uvgame applies the patches once per area (resolve_area); control uvgam
   After the install `states.py derive` reads 524 states, 0 not exact (was 168 of 518); game includes 6,528,768 -> 6,212,271 bytes (-4.85%). Tool `re/tools/uivec/install78.py`; approved unified elements in `re/tools/uivec/unified/`.
   Evidence: x64 0 errors, test_static 7, test_p41_bthumb 3, test_p40_ui_pilot 157, test_p41_uivec 30 / 30 (control uvgame 8 RED on 173 / 173 patched states). Not shot in the app: the golfer info panel (photo tab).
 - Published 2026-11-27: rounds 7-9 and P41S in 9c734075 (fast check: x64 0 errors, static 7, SMOKE OK), LAN + GitHub release.
+
+## RE semantics pass and the names applied (2026-12-01; notes re/analysis/data/semantics_*.md)
+Question: would finishing the 1,661 open C2 rows speed up game work? No: 1,077 are library code and the other 584 already hold a
+100% match. What slowed feature work was meaning inside C4 functions, so three static passes named it: golfer flag bits and activity
+states, tile flags and types, placed-object kinds, shot styles and simulation modes, tournament prep, all g_flags bits
+(semantics_golfers.md, semantics_tiles_course.md, semantics_shots_state.md). UNCERTAINTIES.md: 64 rows updated, 55 resolved, 9 partial.
+- Found on the way: the golfer panel's waiting reason named kinds 7 / 3 / 6 / 8 / 10 clubhouse / practice green / snack bar / drinks
+  stand / restrooms; the game's kind table says Snack Bar, Ball Washer, Putting Green, Pro Shop, Driving Range. Fixed in 008f0c30
+  (text, enum, Spanish pack lines).
+- Published 2026-12-01: 008f0c30 (fast check: x64 0 errors, static 7, SMOKE OK), LAN + GitHub release.
+- Names applied (semantics_apply.md): 85 identifiers renamed (18 globals through re/names with alias rows in corpus_aliases.tsv, 20
+  struct fields, 42 header constants, 5 port names) and 93 new constants; transcribed functions keep their literals. Evidence (tree
+  port/build/SEMN): x64 0 errors, test_static 7, segments x64 205 / 205 identical to I25, root static 820 passed.
+- log/c3/c3ei_counts.json (lost 2026-11-18) rebuilt from the committed fixture with log/c3/c3ei_counts_only.py. Still missing on
+  LIVING-PC: log/c3/alt/refs/championship/det_b/summary.json (port/test/test_gfx_text.py: 12 errors, same on HEAD before the renames).

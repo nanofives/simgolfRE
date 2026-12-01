@@ -271,7 +271,7 @@ menu_click:
         eax |= 0x1000000;                    // ML+0x11e5b
         GU32(GS(g_buildingUnlockLevel)) = 0x11;               // ML+0x11e60
         GU32(GS(g_flags)) = eax;                // ML+0x11e6a
-        GU32(GS(g_amenityUnlockMask)) = 0x3FFF;             // ML+0x11e6f
+        GU32(GS(g_landmarkUnlockMask)) = 0x3FFF;             // ML+0x11e6f
         GU32(GS(g_difficulty)) = 1;                  // ML+0x11e79
     }
 
@@ -359,7 +359,7 @@ int Session(u32 F, int sel) {
     }
 
     int flags = G32(GS(g_flags));                    // ML+0x545
-    G32(GS(g_panelListMode)) = 5;                             // ML+0x54a
+    G32(GS(g_panelMode)) = 5;                             // ML+0x54a
     G32((GS(g_rootInput) + 52)) = -1;                            // ML+0x559
     // P38B: the challenge / championship and the load paths play the original's 50 x 50 world; only a new sandbox course takes
     // the app's --world-size (ctx.world_request, play profile)
@@ -404,7 +404,7 @@ int Session(u32 F, int sel) {
         if (f2 & 0x1000000) {                       // ML+0x631 test; ML+0x636 je ML+0x656
             G32(GS(g_cash_div100)) = 0x2710;               // ML+0x638
             G32(GS(g_buildingUnlockLevel)) = 0x11;                 // ML+0x642
-            G32(GS(g_amenityUnlockMask)) = 0x3FFF;               // ML+0x64c
+            G32(GS(g_landmarkUnlockMask)) = 0x3FFF;               // ML+0x64c
         }
         // P38FE2: at N != 50 the start cash (the career's 0x3e8 or the sandbox's 0x2710 above) scales with the world (world.h)
         if (WN != portsim::kWorldOriginal && !(sized_by_record && (f2 & 0x1000000) == 0))   // P38W: priced at its size already

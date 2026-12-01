@@ -211,7 +211,7 @@ int32_t clear_cost(Ctx &ctx, int32_t x, int32_t y) {
 
 // ------------------------------------------------------------------------------------------------ rateLot
 // Lot value: the clearCost sum over the 12-cell ring of the 2x2 footprint at (x, y), times the best hole value over
-// holes 1..18, / 40. A hole counts when par != 0 and first_shots != 0: mood_sum * 1000 / (first_shots + u024 / 2 + 4)
+// holes 1..18, / 40. A hole counts when par != 0 and first_shots != 0: mood_sum * 1000 / (first_shots + full_shots / 2 + 4)
 // + (3 - difficulty) * 100, +100 per flag bit 0 / 1, divided by (nearest of tee, cup and the hole's moving point
 // distance + 8); the maximum, raised by level word * best / 3 when that word is non-zero.
 int32_t rate_lot(Ctx &ctx, int32_t x, int32_t y) {
@@ -232,7 +232,7 @@ int32_t rate_lot(Ctx &ctx, int32_t x, int32_t y) {
     const Ptr<HoleRecord> r = holes + (i + 1);
     if (r.field(&HoleRecord::par).get() == 0 || r.field(&HoleRecord::first_shots).get() == 0) continue;
     const int32_t n = r.field(&HoleRecord::first_shots).get();
-    const int32_t m = r.field(&HoleRecord::u024).get();
+    const int32_t m = r.field(&HoleRecord::full_shots).get();
     const int32_t s158 = r.field(&HoleRecord::mood_sum).get();
     int32_t v = add32(div32(mul32(s158, 1000), add32(add32(n, m / 2), 4)), mul32(sub32(3, ctx.gs().g_difficulty), 100));
     const int32_t flags = i32(r.field(&HoleRecord::flags).get());
@@ -243,9 +243,9 @@ int32_t rate_lot(Ctx &ctx, int32_t x, int32_t y) {
     int32_t d2 = distance(sub32(x, r.field(&HoleRecord::cup_x).get()), sub32(y, r.field(&HoleRecord::cup_y).get()));
     if (d2 < d) d = d2;
     const Ptr<HolePoints> p = pts + (i + 1);
-    if (p.field(&HolePoints::b_x).get() != -1) {
-      d2 = distance(sub32(x, sar32(p.field(&HolePoints::b_x).get(), 10)),
-                    sub32(y, sar32(p.field(&HolePoints::b_y).get(), 10)));
+    if (p.field(&HolePoints::fairway2_x).get() != -1) {
+      d2 = distance(sub32(x, sar32(p.field(&HolePoints::fairway2_x).get(), 10)),
+                    sub32(y, sar32(p.field(&HolePoints::fairway2_y).get(), 10)));
       if (d2 < d) d = d2;
     }
     v = div32(v, add32(d, 8));

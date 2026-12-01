@@ -390,7 +390,7 @@ WINDOW_STUBS = {               # address: (name, nargs, thiscall, how the line i
 def _window_cases(lib, n, seed):
     rnd = random.Random(seed)
     base_cases = _cases(lib, n, seed ^ 0x55)
-    o = {k: _off(lib, k) for k in ("f_w_4c2e00", "g_value587ea0", "g_textBuffer", "g_lastAllocatedGolfer")}
+    o = {k: _off(lib, k) for k in ("f_w_4c2e00", "g_messageWindowHeight", "g_textBuffer", "g_lastAllocatedGolfer")}
     out = []
     for k, c in enumerate(base_cases):
         img = bytearray(c.img)
@@ -406,7 +406,7 @@ def _window_cases(lib, n, seed):
         h = 15 * r + 0x20
         H = 0x60 if sel != -1 and h < 0x60 else h
         struct.pack_into("<i", img, o["f_w_4c2e00"] + 8, sel)
-        struct.pack_into("<i", img, o["g_value587ea0"], H)
+        struct.pack_into("<i", img, o["g_messageWindowHeight"], H)
         tb = o["g_textBuffer"]
         img[tb:tb + 0x1000] = bytes(0x1000)
         img[tb:tb + len(text) + 1] = text + b"\0"
@@ -500,7 +500,7 @@ def _amenity_row_hit(p1, p2, p3, p7, p8, p10):
 def _tip_cases(lib, kind, n, seed):
     rnd = random.Random(seed)
     o = {k: _off(lib, k) for k in ("g_panelState", "g_ui_5aa554", "g_buildPanelSlot", "g_ui_561254", "f_w_4c2848",
-                                   "g_amenityUnlockMask", "g_ui_59ca54", "g_zoomScale")}
+                                   "g_landmarkUnlockMask", "g_ui_59ca54", "g_zoomScale")}
     base = _cases(lib, n * 2, seed)
     entry, hit_fn, op, _ = TIP_KINDS[kind]
     out = []
@@ -515,7 +515,7 @@ def _tip_cases(lib, kind, n, seed):
             p32(o["g_ui_59ca54"], 1)
             if kind == "row":
                 p32(o["f_w_4c2848"] + 0xC, 4)
-                p32(o["g_amenityUnlockMask"], rnd.randint(1, 0x3FFF))
+                p32(o["g_landmarkUnlockMask"], rnd.randint(1, 0x3FFF))
             elif kind == "amenities":
                 p32(o["f_w_4c2848"] + 0xC, rnd.choice([1, 2, 3, 0x10, 0x13, 0]))
             # the cursor: a random grid point of the panels' area whose hit is a tip's (the port's registered hit tests)
@@ -524,7 +524,7 @@ def _tip_cases(lib, kind, n, seed):
                     return False
                 return not (kind == "detail" and h in (2, 3))
             if kind == "row":
-                mask = struct.unpack_from("<I", img, o["g_amenityUnlockMask"])[0]
+                mask = struct.unpack_from("<I", img, o["g_landmarkUnlockMask"])[0]
                 pts = [(a_, b_) for a_ in range(0xC0, 0x330, 5) for b_ in range(0x1C0, 0x258, 5)
                        if _amenity_row_hit(0, 0x168, 0xE, a_, b_, mask) != -1]
                 if not pts:

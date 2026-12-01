@@ -218,7 +218,7 @@ int32_t pair_golfers_with_story(Ctx &ctx, int32_t p1, int32_t p2) {
         }
         if (k == 5 && (mask & 4) == 0 &&
             rating > (G<int>(ctx, GS(g_ratingMilestone)) + 1) * (G<int>(ctx, GS(g_ratingMilestone)) + 1) * 25 &&
-            G<int>(ctx, GS(g_amenityUnlockMask)) < 0xffff) {
+            G<int>(ctx, GS(g_landmarkUnlockMask)) < 0xffff) {
             G<unsigned char>(ctx, r2 + 0x18) = 0x80;
             Cat(buf, Txt((GS(f_strpool_4c6ecc) + 216)));
             kBuildGolferName(p2, 0);

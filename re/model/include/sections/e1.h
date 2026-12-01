@@ -51,6 +51,14 @@
 #define SGE1_WIDGET_CALLBACKS  38      /* default callback words copied into every WidgetBase (initWidgetTable) */
 #define SGE1_HOT_TIP_DELAY_MS  1000    /* HotList::ctor */
 
+/* g_panelMode: which bottom panel is open (click and draw dispatch, advisor lines) [U-0601] */
+#define SGE1_PANEL_COURSE      0       /* build-course (terrain tools) panel */
+#define SGE1_PANEL_BUILDINGS   1       /* buildings panel */
+#define SGE1_PANEL_EMPLOYEES   2       /* employees / people panel */
+#define SGE1_PANEL_PLAYER_SHOT 3       /* golfer action panel during the player's shot */
+#define SGE1_PANEL_GOLFER      4       /* golfer action panel */
+#define SGE1_PANEL_NONE        5       /* none */
+
 typedef struct SgHotListEntry {                     /* 0x20 bytes */
     uint32_t vtbl;                                  /* +0x000 (1 slot), stored by the entry ctor */
     uint8_t  unk_004[0x18];                         /* +0x004 no access by a resolved method [U-0400] */

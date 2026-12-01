@@ -50,7 +50,7 @@ NEGCTL_RED = [
     ("spreadShade", 1, "divisor + 1"),
     ("decorationName", 1, "category 0x12 takes 0x13's string"), ("decorationName", 2, "variant % 4"),
     ("buildToolLabel", 1, "0x8000 test skipped"), ("buildToolLabel", 2, "kind 0x10 takes kind 1's string"),
-    ("heightBlend", 1, "lower clamp 2"), ("golferShotReach", 1, "toward_zero36 clamped to 2"),
+    ("heightBlend", 1, "lower clamp 2"), ("golferShotReach", 1, "form clamped to 2"),
     ("markTileKind11", 1, "variant 1"), ("spreadAllShade", 1, "total cap 0x6d5"), ("genNoise", 1, "range 0xf"),
     ("cornerRange", 1, "max never widens"), ("cornerHeights", 1, "corner 3 = corner 5"),
     ("cornerHeightAt", 1, "cache skipped"), ("slopeY", 1, "half bound 0x1ff"), ("slopeX", 1, "left half reversed"),

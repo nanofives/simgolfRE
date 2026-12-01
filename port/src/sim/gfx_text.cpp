@@ -946,7 +946,7 @@ int32_t wrap_like_sim(Gfx &g, Ctx &ctx, std::string &t, int32_t cols) {
 }
 
 // drawWindow(x, y, p3, mode) (c3ei.cpp DrawWindow_re), the drawing after the window height (the port's layout already wrapped
-// g_textBuffer with wrapMessageBuffer and stored H in g_value587ea0): a[4] = h = 15 r + 0x20 of that wrap when the caller
+// g_textBuffer with wrapMessageBuffer and stored H in g_messageWindowHeight): a[4] = h = 15 r + 0x20 of that wrap when the caller
 // passes it (n == 5), else h = H. sel = f_w_4c2e00 + 8. With a golfer or picture (sel != -1) the window moves to (x + 0x1c,
 // y + 0x2c) and mode is -2. mode >= 0 (the slide): drawWindowFrame(x - 8, y - 8, 0x1a0, (H mode) / 4 rounded toward zero, 1)
 // only. mode -3 drawFrameS2, -2 drawFrameR3, else drawWindowFrame, each (x - 8, y - 8, 0x1a0, H + 0x10, 1/-1). sel == -1:
@@ -966,14 +966,14 @@ void b_draw_window(Gfx &g, Ctx &ctx, const uint32_t *a, int n) {
   g.ensure_root(ctx);
   GameState &gs = ctx.gs();
   int32_t x = static_cast<int32_t>(a[0]), y = static_cast<int32_t>(a[1]), mode = static_cast<int32_t>(a[3]);
-  int32_t H = gs.g_value587ea0;
+  int32_t H = gs.g_messageWindowHeight;
   int32_t h = n >= 5 ? static_cast<int32_t>(a[4]) : H;
   int32_t sel = gs.f_w_4c2e00[2];
   const uint32_t root = g.root_va(ctx);
   call(g, ctx, "setDrawTarget", {root, state_va(ctx, &GameState::g_font51b360), 0, 0, 0});
   // P24D: the text in the current language. The simulation wrapped the English text (wrapMessageBuffer: LF at the breaks, H from
   // its line count); a translation is wrapped again by the same rule in the same font and H / h follow its line count, for this
-  // drawing only (g_textBuffer and g_value587ea0 are not written)
+  // drawing only (g_textBuffer and g_messageWindowHeight are not written)
   std::string msg_tr;
   struct MsgScope {
     ~MsgScope() { t_msg_text = nullptr; }
@@ -1412,7 +1412,7 @@ void hover_help_amenity(Gfx &g, Ctx &ctx, int32_t L, int32_t a, int32_t b) {
 
 // the tile under the cursor (cx, cy) with no tool: after the game's own dwell (the frames the HUD tips wait, hover_tip_dwell)
 // on one tile, its line above the cursor (below it near the top edge). The no-tool rule is P6_Cursor's (its distance line: no
-// tool and no object tool, or g_panelListMode 2 / 5; here also 0, the Build palette open without a tool) and nothing shows
+// tool and no object tool, or g_panelMode 2 / 5; here also 0, the Build palette open without a tool) and nothing shows
 // while that line is drawn (a drag: g_rootInput word 13 != -1), with the cursor over the bottom HUD (y >= 0x1e0, the original's
 // cursor labels' rule) or over a pixel of a HUD panel layer of the last published frame (with the app's layers), a build panel
 // up, the original's own label shown (g_flags bit 27, P6_ToolLabel), or a building or placed object under it (their labels).
@@ -1430,7 +1430,7 @@ void hover_help_terrain(Gfx &g, Ctx &ctx, int32_t cx, int32_t cy) {
   };
   Dwell &d = g.state_of<Dwell>("text.hoverHelp");
   GameState &gs = ctx.gs();
-  const int32_t tx = gs.g_cursorTileX, ty = gs.g_cursorTileY, mode = gs.g_panelListMode;
+  const int32_t tx = gs.g_cursorTileX, ty = gs.g_cursorTileY, mode = gs.g_panelMode;
   const bool open = cy < 0x1e0 && cy >= 0 && gs.f_w_4c2848[0] == -1 && gs.f_w_4c2848[3] == -1 && gs.g_buildPanelSlot == 0 &&
                     (mode == 0 || mode == 2 || mode == 5) && gs.g_rootInput[13] == -1 && (gs.g_flags & (1u << 27)) == 0 &&
                     !over_hud_layer(g, cx, cy);

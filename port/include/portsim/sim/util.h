@@ -73,7 +73,7 @@ void init_sin_table(Ctx &ctx);
 // bucketValue: v <= 5 -> 0, <= 9 -> 1, <= 17 -> 2, == 18 -> 3, else -1 (signed).
 int32_t bucket_value(int32_t v);
 
-// decaySum: r += x / 8, x -= x >> s with s = g_tileTypeAttrs[1].u21 (signed byte, count mod 32), at least once and
+// decaySum: r += x / 8, x -= x >> s with s = g_tileTypeAttrs[1].roll (signed byte, count mod 32), at least once and
 // while x >= 0x40; returns r. When a step leaves x >= 0x40 unchanged the original never returns: throws NoReturn.
 int32_t decay_sum(Ctx &ctx, int32_t x);
 // decaySum2: r += x / 8, s += y / 16, y -= 0x80, x -= x >> 4, at least once and while s > 0; returns r. Throws

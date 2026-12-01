@@ -33,7 +33,7 @@ int32_t trial_shot(Ctx &ctx, int32_t g, int32_t x, int32_t y, int32_t aim);
 
 // chooseShotTarget(g) (the hook name; the analysis note calls it simulateBallFlight): the AI aim search over the 21 x 21
 // tiles around the reach point, two variants x three aims, 2 / 4 / 8 trial flights per cell and pass. Sets g's target
-// tile, g_shotTargetX / Y, unk_005a9ce8 (variant), g_shotFlags5a7140; returns the chosen aim (-1, 0, 1).
+// tile, g_shotTargetX / Y, g_shotAimCorner (variant), g_shotDilemma; returns the chosen aim (-1, 0, 1).
 int32_t choose_shot_target(Ctx &ctx, int32_t g);
 
 // prepareShot(g, mode, x, y, aim) (the note's simulateShot): sets up golfer g's shot (direction, speed, height, spin,

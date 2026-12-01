@@ -430,7 +430,7 @@ void tooltip(Ctx &ctx, int32_t id, const uint32_t *offs) {
 // type, status bits and age, the type's traits, the opinion, likes and kind, the fourteen flags); with a current hole
 // (byte +0x21 != -1) the hole line, the record's per-hole mood byte (+0x5d + hole = low byte of +0xa4 while hole < 0x13),
 // the scorecard; then the hovered button g_infoPanelTab (from one cursor read) and the hover frame counter
-// g_infoPanelHoverFrames, on one of two pages: the STORY page (story set at +0xb0 and g_infoPanelToggle set: the story
+// g_infoPanelHoverFrames, on one of two pages: the STORY page (story set at +0xb0 and g_infoPanelStoryPage set: the story
 // lines through loadStoryStrings / storyText / substituteStoryNames, repeated with a growing limit until they fit, five
 // buttons at y 0x11f, button 5 off when both partners are at story stage 4, the partner's bubble) or the THOUGHTS page
 // (five buttons at y 0x106, the newest thoughts through buildGolferComment, at most five shown, mode != 0 = all ten
@@ -447,7 +447,7 @@ void draw_golfer_info_panel(Ctx &ctx, int32_t g, int32_t mode) {
     call_peer(ctx, "buildGolferName", {u32(g), 0});
     skill_point_dialog(ctx, tb, m.load<int16_t>(R + 0x16), -1, g, -0x32);
   }
-  const bool story = !(m.load<int16_t>(R + 0xb0) == -1 || gs.g_infoPanelToggle == 0);
+  const bool story = !(m.load<int16_t>(R + 0xb0) == -1 || gs.g_infoPanelStoryPage == 0);
   // roadmap S3.16: the panel's drawing (c3fr.cpp GolferPanel_re), only with a graphics backend attached (nothing written
   // into the GameState): the background (not story: Surface_blit2 of the panel image with the half-bright table, then its
   // frame; story: Image_draw of the frame and the story band), the portrait frame and the golfer's bubble, then each text

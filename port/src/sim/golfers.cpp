@@ -46,7 +46,7 @@ namespace {
 //   addGolferToTable     1 = speed / 4, 2 = the forced event bit 0 is not cleared
 //   loadGolfPro          1 = sets flag 0x100000 instead of 0x200000, 2 = (divideAndRejectGuard off) gives up when 4 - difficulty is 1, 3 = (negativeWindowBound off) gives up when the bound is 0
 //   resetGolferState     1 = par 6 from length 0x271 (>= instead of >)
-//   composeGolferSprite  1 = look_24 / look_25 written swapped
+//   composeGolferSprite  1 = shirt_color / pants_color written swapped
 int g_negctl_append_pair_track_point = 0;
 int g_negctl_add_golfer_pair = 0;
 int g_negctl_reset_golfer = 0;

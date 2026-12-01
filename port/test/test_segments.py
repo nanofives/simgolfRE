@@ -98,7 +98,7 @@ def test_run_frames_contract(portlib):
     the frames run; whether they equal the original is port/test/test_tick.py's question)."""
     seg = S.load_segment(S.segment_dir(ACCEPTED[0]))
     with portlib.state() as st:
-        st.set_data_base(S.DATA_VA)   # some sim objects hold state addresses (unk_005a9cc8), valid at this base only
+        st.set_data_base(S.DATA_VA)   # some sim objects hold state addresses (g_curCell), valid at this base only
         st.load_image(seg.start)
         code, n, ts, hs = st.run_frames(seg.trace, seg.queued, len(seg.records) - 1)
     assert code in (L.SG_OK, L.SG_E_FAULT, L.SG_E_DIVIDE, L.SG_E_NO_RETURN, L.SG_E_NO_RESOURCE), code

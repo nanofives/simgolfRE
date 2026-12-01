@@ -231,7 +231,7 @@ class SegmentRunner:
         res = SegmentResult(seg.name, "LOAD_FAILED", frames_expected=len(seg.records) - 1)
         with self.lib.state() as st:
             # phase 3.7a: the GameState at the original data section's base, as in the vector runner: some sim-class
-            # objects hold addresses of state (unk_005a9cc8 = cellAt's cell pointer), which only match at that base
+            # objects hold addresses of state (g_curCell = cellAt's cell pointer), which only match at that base
             st.set_data_base(DATA_VA)
             # the user's own install as the game files (story files, rosters), as the vector runner attaches it
             if INSTALL.is_dir():

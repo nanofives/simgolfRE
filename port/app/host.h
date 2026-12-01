@@ -299,7 +299,7 @@ class LiveSession : public portsim::LiveHost {
   void on_input(const InputEvent &e);               // AppWindow's sink
   void request_stop();                              // the window is closing: end the session at the next frame head or pump
   // P5B item 3: the player pressed the window's close button. On the boot or the title menu the session stops (the window
-  // closes); in a game the system menu's Exit row is reproduced: unk_0059b734 = 1 (what showSystemMenu stores before it returns
+  // closes); in a game the system menu's Exit row is reproduced: g_exitRequested = 1 (what showSystemMenu stores before it returns
   // 0x1b, 0x00432af1) written at the next frame head as a recorded write, so H1 (ML+0xf11a) opens the game's quit prompt; when
   // the player then quits to the title menu, the window closes. A second press (before or during the prompt) closes at once.
   // P6B item 1: closing means leaving to Windows the way the game's own exit does. On the title menu the window hides at once
@@ -439,7 +439,7 @@ class LiveSession : public portsim::LiveHost {
   std::atomic<bool> body_mode_{false};
   std::atomic<bool> at_menu_{true};   // the boot or the title menu (frame 0, or g_difficulty == -1)
   std::atomic<int> close_req_{0};     // close-button presses the sim thread has not handled
-  bool quit_written_ = false;         // unk_0059b734 = 1 written for a close request, not consumed by H1 yet
+  bool quit_written_ = false;         // g_exitRequested = 1 written for a close request, not consumed by H1 yet
   bool quit_armed_ = false;           // the prompt consumed it: close at the title menu, unless a frame body runs first
   uint32_t close_written_ = 0, close_direct_ = 0, close_cancelled_ = 0;
   std::atomic<int> undo_req_{0};     // P11D: the undo / redo op the next frame head writes (0 none)

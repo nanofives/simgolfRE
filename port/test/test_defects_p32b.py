@@ -28,7 +28,7 @@ def _image(lib, match=True, seed=1):
     rng = random.Random(seed)
     img = bytearray(TC.base_image(lib))
     TC.rand_obj(lib, img, "g_golfers", rng)
-    TC.put32(lib, img, "g_panelListMode", 3)
+    TC.put32(lib, img, "g_panelMode", 3)
     TC.put32(lib, img, "g_ui_561254", 0)
     TC.put32(lib, img, "g_playerGolfer", P)
     TC.put32(lib, img, "g_flags", 0)

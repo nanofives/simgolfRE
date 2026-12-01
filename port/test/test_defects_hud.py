@@ -22,7 +22,7 @@ def _reset(portlib):
 def _cases(lib, mode, flag, n=40):
     for img, args, inputs in TC.panel_cases(lib, "clickGolferPanel", n, f"p27a5/{mode}/{flag}"):
         img = bytearray(img)
-        TC.put32(lib, img, "g_panelListMode", mode)
+        TC.put32(lib, img, "g_panelMode", mode)
         TC.put32(lib, img, "g_ui_561254", flag)
         yield bytes(img), args, inputs
 

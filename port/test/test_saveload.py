@@ -229,7 +229,7 @@ def case_image(lib, seed, course_type=None, flags=None, date=None) -> bytes:
     put(lib, img, "g_holesPlusOne", struct.pack("<i", rng.randrange(1, 20)))
     put(lib, img, "g_textBuffer", bytes(rng.randrange(1, 256) for _ in range(300)))
     put(lib, img, "g_saveFd", struct.pack("<i", rng.choice([-1, 0, 3, 4, 9])))
-    put(lib, img, "g_panelListMode", struct.pack("<i", rng.randrange(0, 5)))
+    put(lib, img, "g_panelMode", struct.pack("<i", rng.randrange(0, 5)))
     put(lib, img, "f_w_4c2848", struct.pack("<iiii", *[rng.randrange(0, 9) for _ in range(4)]))
     return bytes(img)
 

@@ -2,13 +2,13 @@
 // the list panels (seven sites) with (item, direct). It had no C3 reimplementation (C2); this is transcribed from its
 // instructions (the addresses are in log/p3/p37b_notes.txt and the names row re/names/model_h1.tsv).
 
-// panelListSelect (item, direct): g_flags bit 1 cleared, then by g_panelListMode:
+// panelListSelect (item, direct): g_flags bit 1 cleared, then by g_panelMode:
 //   3  the shot style: items 3..7 set g_playerShotStyle to 0, -1, 1, 3, 4 (other items nothing); eax = item - 3
 //   2  a golfer of the list: an item at or above g_panelListCount clears g_msgState53df54 (eax = the count); otherwise
 //      id = g_panelListIds[item]; with g_msgState53df54 <= 0 and the golfer record's word +8 == -1 the state is cleared,
 //      else it becomes id + 1; the camera tile pair moves to the record's position >> 10 (eax = the y tile)
 //   1  a hole: f_w_4c2848[3] = g_panelListIds[item], or -1 when that is not below g_buildingUnlockLevel or it is 4 with no
-//      amenity unlocked; g_panelSelectPending is saved into unk_0056a514 and set to -1; sound 0xfc (eax = playSound's)
+//      amenity unlocked; g_panelSelectPending is saved into g_landmarkPick and set to -1; sound 0xfc (eax = playSound's)
 //   else the build tool: f_w_4c2848[0] = item (direct != 0) or g_themeSlots59bfc4[item]; sound 0xfb; a tool whose
 //      g_tileTypeAttrs record has byte +0x26 == 0xd at g_difficulty above 3 is refused: the refusal text into
 //      g_textBuffer, startMessage(0x80004210, 1, -1), sound 0x18 and f_w_4c2848[0] restored (eax = playSound's); otherwise
@@ -18,7 +18,7 @@ int32_t panel_list_select(Ctx &ctx, int32_t item, int32_t direct) {
   const Memory &m = ctx.mem;
   const int mode = SG_NEGCTL(g_negctl_panel_list);
   gs.g_flags &= ~2u;
-  const int32_t list_mode = gs.g_panelListMode;
+  const int32_t list_mode = gs.g_panelMode;
   if (list_mode == 3) {
     const int32_t k = sub32(item, 3);
     static const int32_t kStyle[5] = {0, -1, 1, 3, 4};
@@ -43,8 +43,8 @@ int32_t panel_list_select(Ctx &ctx, int32_t item, int32_t direct) {
   if (list_mode == 1) {
     const int32_t id = m.load<int32_t>(ids + 4 * u32(item));
     gs.f_w_4c2848[3] = id;
-    if (id >= gs.g_buildingUnlockLevel || (id == 4 && gs.g_amenityUnlockMask == 0)) gs.f_w_4c2848[3] = -1;
-    gs.unk_0056a514 = gs.g_panelSelectPending;
+    if (id >= gs.g_buildingUnlockLevel || (id == 4 && gs.g_landmarkUnlockMask == 0)) gs.f_w_4c2848[3] = -1;
+    gs.g_landmarkPick = gs.g_panelSelectPending;
     gs.g_panelSelectPending = -1;
     return i32(call_optional(ctx, "playSound", {0xfc, 0x50, 0, 0, 0}).eax);
   }

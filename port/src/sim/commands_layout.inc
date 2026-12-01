@@ -26,7 +26,7 @@ int32_t amenity_row_hit(Ctx &, int32_t p1, int32_t p2, int32_t p3, int32_t p7, i
   return res;
 }
 
-// drawAmenitiesPanel (a, b): for the active amenity tool f_w_4c2848[3] in 1, 4 (with g_amenityUnlockMask set),
+// drawAmenitiesPanel (a, b): for the active amenity tool f_w_4c2848[3] in 1, 4 (with g_landmarkUnlockMask set),
 // 0x13, 2, 0x10 (checked in that order; none of the steps changes the tool) the row under (a, b) becomes g_panelState[0]
 // the row item under (a, b) for the active amenity tool (drawAmenitiesPanel's test, nothing written; P27A fix 7 shares it)
 int32_t amenity_row_at(Ctx &ctx, int32_t a, int32_t b) {
@@ -35,7 +35,7 @@ int32_t amenity_row_at(Ctx &ctx, int32_t a, int32_t b) {
   const int32_t m = gs.f_w_4c2848[3];
   int32_t r = -1;
   if (m == 1) r = amenity_row_hit(ctx, -0x54, 0x208, 5, a, b, 0);
-  else if (m == 4) r = gs.g_amenityUnlockMask != 0 ? amenity_row_hit(ctx, 0, 0x168, 0xe, a, b, u32(gs.g_amenityUnlockMask)) : -1;
+  else if (m == 4) r = gs.g_landmarkUnlockMask != 0 ? amenity_row_hit(ctx, 0, 0x168, 0xe, a, b, u32(gs.g_landmarkUnlockMask)) : -1;
   else if (m == 0x13) r = amenity_row_hit(ctx, -0x10, 0x226, 8, a, b, 0);
   else if (m == 2) r = amenity_row_hit(ctx, 0xd, 0x1a3, mode == 1 ? 6 : 5, a, b, 0);
   else if (m == 0x10) r = amenity_row_hit(ctx, 0x64, 0x12f, 7, a, b, 0);
@@ -194,7 +194,7 @@ int32_t draw_employee_view_panel(Ctx &ctx, int32_t x, int32_t y) {
 // drawGolferActionPanel (x, y): the detail panel while it is open and the panel mode is not 3; the rest is
 // drawing (drawMatchScoreboard and tileType included: they write nothing)
 int32_t draw_golfer_action_panel(Ctx &ctx, int32_t x, int32_t y) {
-  if (ctx.gs().g_ui_561254 != 0 && ctx.gs().g_panelListMode != 3) return draw_employee_detail_panel(ctx, x, y);
+  if (ctx.gs().g_ui_561254 != 0 && ctx.gs().g_panelMode != 3) return draw_employee_detail_panel(ctx, x, y);
   if (g_gfx_attached.load(std::memory_order_relaxed) != 0) {   // roadmap S3.6: the drawing (gfx_hud.cpp)
     const uint32_t d[2] = {u32(x), u32(y)};
     gfx_drop(ctx, "drawGolferActionPanel.draw", d, 2);

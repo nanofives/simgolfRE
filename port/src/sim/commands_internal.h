@@ -83,7 +83,7 @@ void drop_stale_esc(Ctx &ctx, int sw);
 // drawWindow (x, y, p3, mode) without its drawing: with no golfer selected (f_w_4c2e00[2] == -1) and mode 0 it
 // plays sound 0x10b (the audio backend's: a registered playSound, else nothing); with a golfer (f_w_4c2e00[2] >= 0) the
 // thought bubble composes that golfer's sprite (drawThoughtBubble with mode -1 calls composeGolferSprite once, whose
-// type-record write-back is a simulation write). The hidden-class writes it makes (g_value587ea0, which mainLoop reads, and
+// type-record write-back is a simulation write). The hidden-class writes it makes (g_messageWindowHeight, which mainLoop reads, and
 // the line breaks wrapMessageBuffer puts into g_textBuffer) depend on font metrics (Text_put): made when the context has a
 // TextMetrics provider (phase 4), dropped without one (U-0942).
 // Returns 0 (the dropped callees' eax).
