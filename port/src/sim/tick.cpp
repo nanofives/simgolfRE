@@ -1238,7 +1238,7 @@ const char *gw_id(int why) {
       "none", "walk", "swing", "ball", "address", "ahead_tee", "ahead_ball", "ahead_at_target", "ahead_line", "tee_queue",
       "partner_tee", "partner_farther", "partner_swing", "partner_watch", "partner_prev_hole", "partner_order", "partner_green",
       "bump", "crowded", "turn", "no_path", "react_good", "react_bad", "penalty", "green_read", "shot_throttle", "player_shot",
-      "clubhouse", "practice", "snack", "drinks", "restroom", "rest_spot", "thought", "story", "membership", "arrival", "holed",
+      "snack_bar", "ball_washer", "putting_green", "pro_shop", "driving_range", "rest_spot", "thought", "story", "membership", "arrival", "holed",
       "leaving", "stand", "idle", "other_wait"};
   return why >= 0 && why < kGwCount ? k[why] : "?";
 }

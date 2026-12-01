@@ -674,7 +674,7 @@ int updateGolfers() {
                 goto L_a2a3;                                                            // updateGolfers+0x19a2
             }
         }
-        // the clubhouse (placed object kind 7) when the golfer is hungry or thirsty (updateGolfers+0x184a..updateGolfers+0x1990)
+        // the snack bar (placed object kind 7) when the golfer is hungry or thirsty (updateGolfers+0x184a..updateGolfers+0x1990)
         L1c = kNearestPlaced(7, GD(i, GS(g_golfers)), GD(i, (GS(g_golfers) + 4)));                      // updateGolfers+0x184a..updateGolfers+0x187a
         u = FLAGS(i);                                                                   // updateGolfers+0x185f
         if (G<int>(GS(g_nearTileDist)) >= static_cast<int>((((u & 0x2000) | 0x8000) >> 12) << 10)) {   // updateGolfers+0x1867..updateGolfers+0x1886
@@ -705,7 +705,7 @@ int updateGolfers() {
                 L1c = -1;                                                               // updateGolfers+0x19ad / updateGolfers+0x19b5
             }
         }
-        // the practice green (kind 3) when the partner is behind or still on the hole (updateGolfers+0x19bf..updateGolfers+0x1a5f)
+        // a ball washer (kind 3) when the partner is behind or still on the hole (updateGolfers+0x19bf..updateGolfers+0x1a5f)
         p = GW(i, (GS(g_golfers) + 162));                                                            // updateGolfers+0x19bf
         L70 = p << 8;                                                                   // updateGolfers+0x19c9
         if ((G<int>(GS(g_nextArrivalOrder)) - GW(p, (GS(g_golfers) + 190)) > G<int>(GS(g_nextArrivalOrder)) - GW(i, (GS(g_golfers) + 190)) || GB(p, (GS(g_golfers) + 34)) != 0) &&
@@ -723,7 +723,7 @@ int updateGolfers() {
     L_a53a:
         if (GB(i, (GS(g_golfers) + 34)) != 0) goto L_a450;                                          // updateGolfers+0x1b5a..updateGolfers+0x1b62
         GB(i, (GS(g_golfers) + 28)) = 0;                                                            // updateGolfers+0x1b68
-        // the snack bar (kind 6)
+        // the putting green (kind 6)
         if ((GB(i, (GS(g_golfers) + 16)) & 0x10) == 0 && (GB(i, (GS(g_golfers) + 25)) & 4) && GB(i, (GS(g_golfers) + 24)) == 0 && G<int>((GS(g_activeObjectLevel) + 24)) != 0) {   // updateGolfers+0x1b6f..updateGolfers+0x1b9f
             L1c = kNearestPlaced(6, GD(i, GS(g_golfers)), GD(i, (GS(g_golfers) + 4)));                  // updateGolfers+0x1ba5..updateGolfers+0x1bd3
             u = FLAGS(i);                                                               // updateGolfers+0x1bbc
@@ -745,7 +745,7 @@ int updateGolfers() {
         if (L1c != -1) goto L_a616;                                                     // updateGolfers+0x1a78 / updateGolfers+0x1a81
     L_a467:
         if (GB(i, (GS(g_golfers) + 34)) != 0) goto L_a616;                                          // updateGolfers+0x1a87..updateGolfers+0x1a8f
-        // the drinks stand (kind 8)
+        // the pro shop (kind 8)
         if ((GB(i, (GS(g_golfers) + 16)) & 8) == 0 && (GB(i, (GS(g_golfers) + 25)) & 2) && GB(i, (GS(g_golfers) + 24)) == 0 && G<int>((GS(g_activeObjectLevel) + 32)) != 0) {   // updateGolfers+0x1a95..updateGolfers+0x1ac4
             L1c = kNearestPlaced(8, GD(i, GS(g_golfers)), GD(i, (GS(g_golfers) + 4)));                  // updateGolfers+0x1aca..updateGolfers+0x1afe
             u = FLAGS(i);                                                               // updateGolfers+0x1ae1
@@ -767,7 +767,7 @@ int updateGolfers() {
         if (L1c != -1) goto L_a6fe;                                                     // updateGolfers+0x1c3f / updateGolfers+0x1c48
     L_a62e:
         if (GB(i, (GS(g_golfers) + 34)) != 0) goto L_a6fe;                                          // updateGolfers+0x1c4e..updateGolfers+0x1c56
-        // the restrooms (kind 10)
+        // the driving range (kind 10)
         if ((GB(i, (GS(g_golfers) + 16)) & 4) == 0 && (GB(i, (GS(g_golfers) + 25)) & 1) && GB(i, (GS(g_golfers) + 24)) == 0 && G<int>((GS(g_activeObjectLevel) + 40)) != 0) {   // updateGolfers+0x1c5c..updateGolfers+0x1c8b
             L1c = kNearestPlaced(10, GD(i, GS(g_golfers)), GD(i, (GS(g_golfers) + 4)));                 // updateGolfers+0x1c91..updateGolfers+0x1cbf
             u = FLAGS(i);                                                               // updateGolfers+0x1ca6
@@ -856,14 +856,14 @@ int updateGolfers() {
                 continue;                                                               // updateGolfers+0x201e
             }
             if (L1c != -1) {                                                            // updateGolfers+0x2023..updateGolfers+0x2026
-                // a placed object: the clubhouse, practice green, snack bar, drinks stand, restrooms
+                // a placed object: snack bar (7), ball washer (3), putting green (6), pro shop (8), driving range (10)
                 const unsigned o = 16 * static_cast<unsigned>(L1c);                     // updateGolfers+0x202c
                 if (G<short>(GS(g_placed_objects) + o) == 7) {                                    // updateGolfers+0x202f..updateGolfers+0x2037
                     kEmitThought(i, 0x12, 0x14);                                        // updateGolfers+0x203d..updateGolfers+0x2046
                     GW(i, (GS(g_golfers) + 168)) = 0;                                                // updateGolfers+0x204d
                     GW(i, (GS(g_golfers) + 166)) = 0;                                                // updateGolfers+0x2054
                     GW(i, (GS(g_golfers) + 158)) = static_cast<short>(0xffd0);                       // updateGolfers+0x205b
-                    gwt.hold(kGwClubhouse);
+                    gwt.hold(kGwSnackBar);
                     GB(i, (GS(g_golfers) + 29)) = 0xb;                                              // updateGolfers+0x2064
                     kPlaySoundAt(0x29, GD(i, GS(g_golfers)), GD(i, (GS(g_golfers) + 4)), 0);            // updateGolfers+0x206b..updateGolfers+0x207c
                     G<int>(GS(g_cash_div100)) += 5;                                            // updateGolfers+0x2081..updateGolfers+0x2096
@@ -873,7 +873,7 @@ int updateGolfers() {
                 if (G<short>(GS(g_placed_objects) + o) == 3) {                                    // updateGolfers+0x20cd..updateGolfers+0x20d5
                     r = Rand(8);                                                        // updateGolfers+0x20d7..updateGolfers+0x20de
                     GW(i, (GS(g_golfers) + 158)) = static_cast<short>(-12 - r);                      // updateGolfers+0x20e3..updateGolfers+0x20ee
-                    gwt.hold(kGwPractice);
+                    gwt.hold(kGwBallWasher);
                     GB(i, (GS(g_golfers) + 29)) = 0x13;                                             // updateGolfers+0x20f5
                     FLAGS(i) |= 0x4000000;                                              // updateGolfers+0x20fc..updateGolfers+0x2109
                     kEmitThought(i, 0x29, 0x14);                                        // updateGolfers+0x20e8..updateGolfers+0x210f
@@ -886,7 +886,7 @@ int updateGolfers() {
                 if (G<short>(GS(g_placed_objects) + o) == 6) {                                    // updateGolfers+0x214c..updateGolfers+0x2154
                     r = Rand(9);                                                        // updateGolfers+0x215a..updateGolfers+0x2161
                     GW(i, (GS(g_golfers) + 158)) = static_cast<short>(-16 - r);                      // updateGolfers+0x2166..updateGolfers+0x2175
-                    gwt.hold(kGwSnack);
+                    gwt.hold(kGwPuttingGreen);
                     GB(i, (GS(g_golfers) + 28)) = 0xd;                                              // updateGolfers+0x217c
                     GB(i, (GS(g_golfers) + 29)) = 0;                                                // updateGolfers+0x2183
                     FLAGS(i) |= 0x10;                                                   // updateGolfers+0x218a..updateGolfers+0x219a
@@ -899,7 +899,7 @@ int updateGolfers() {
                 if (G<short>(GS(g_placed_objects) + o) == 8) {                                    // updateGolfers+0x220d..updateGolfers+0x2215
                     r = Rand(9);                                                        // updateGolfers+0x221b..updateGolfers+0x2222
                     GW(i, (GS(g_golfers) + 158)) = static_cast<short>(-16 - r);                      // updateGolfers+0x2227..updateGolfers+0x2232
-                    gwt.hold(kGwDrinks);
+                    gwt.hold(kGwProShop);
                     FLAGS(i) |= 8;                                                      // updateGolfers+0x2239..updateGolfers+0x2242
                     kEmitThought(i, 0x34, 0x14);                                        // updateGolfers+0x222c..updateGolfers+0x2248
                     v = ((G<int>((GS(g_objectTypeLevel) + 32)) <= 1 ? 6 : 10) * 100) / 100;               // updateGolfers+0x224d..updateGolfers+0x2282
@@ -910,7 +910,7 @@ int updateGolfers() {
                 if (G<short>(GS(g_placed_objects) + o) == 10) {                                   // updateGolfers+0x22bd..updateGolfers+0x22c5
                     r = Rand(9);                                                        // updateGolfers+0x22cb..updateGolfers+0x22d2
                     GW(i, (GS(g_golfers) + 158)) = static_cast<short>(-16 - r);                      // updateGolfers+0x22d7..updateGolfers+0x22e4
-                    gwt.hold(kGwRestroom);
+                    gwt.hold(kGwDrivingRange);
                     FLAGS(i) |= 4;                                                      // updateGolfers+0x22eb..updateGolfers+0x22f7
                     kEmitThought(i, 0x33, 0x14);                                        // updateGolfers+0x22dc..updateGolfers+0x22fd
                     v = ((G<int>((GS(g_objectTypeLevel) + 40)) <= 1 ? 8 : 12) * 100) / 100;               // updateGolfers+0x2302..updateGolfers+0x2337

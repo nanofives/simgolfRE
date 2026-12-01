@@ -36,11 +36,11 @@ enum GolferWait : unsigned char {
   kGwGreenRead,        // the pause after the putt is chosen (wait 0xffe7)
   kGwShotThrottle,     // another golfer chose its shot this frame (one AI shot choice per frame)
   kGwPlayerShot,       // the player's own golfer: the shot is the player's
-  kGwClubhouse,        // in the clubhouse (hungry / thirsty)
-  kGwPractice,         // on the practice green
-  kGwSnack,            // at the snack bar
-  kGwDrinks,           // at the drinks stand
-  kGwRestroom,         // at the restrooms
+  kGwSnackBar,        // at the snack bar, placed object kind 7 (hungry / thirsty)
+  kGwBallWasher,         // at a ball washer (kind 3)
+  kGwPuttingGreen,            // on the putting green (kind 6)
+  kGwProShop,           // in the pro shop (kind 8)
+  kGwDrivingRange,         // at the driving range (kind 10)
   kGwRestSpot,         // tired: resting at a target tile (findNearestTargetTile)
   kGwThought,          // a thought's pause (emitGolferThought, kinds 0x14 / 0x16 / 0x1c)
   kGwStory,            // a story chat with its partner (advanceStory)
