@@ -182,6 +182,8 @@
 //   P31B item 7: --early-world on|off (default on; SG_APP_P31=off: off; needs --arrow-glide and the world thread) the frame an
 //   arrow's glide start woke hands its world to the window at renderSpriteQueue's end, before its HUD is drawn (the last
 //   present's HUD layers over it), so the first move starts that much sooner (host.h HostOptions::early_world)
+//   P42A item 1 (G34-3): --camera-margin <units> (default 32; P31A's 16) the black band mainLoop.cameraBoundByZoom leaves beyond the
+//   land's left, top and right corners (800-space units; camera_range.h); the bottom margin and the zoom 1 pin stay as built
 //   P32C items 3, 5 and 8: --explain-tips on|off (default on; SG_APP_P32=off: off) after the HUD tips' dwell the game's own tip boxes
 //   explain the cash box's asterisk (the cash cheat key '+' was used), a golfer list name drawn in a colour (Tired / Thirsty /
 //   Hungry / Leaving the course, from the colour rule's meters) and Gary Golf's customize button (gfx.h gfx_set_explain_tips;
@@ -442,6 +444,7 @@
 #include "portsim/registry.h"
 #include "portsim/registry_list.h"
 #include "portsim/state_hash.h"
+#include "portsim/sim/camera_range.h"  // P42A item 1: --camera-margin
 #include "portsim/sim/gfx.h"  // P8B: gfx_back_terrain
 #include "portsim/sim/gfx_ui.h"  // P40: gfx_set_ui_pilot
 #include "portsim/sim/terrain_live.h"  // P35D: terrain_world_set_reach
@@ -691,6 +694,7 @@ struct Options {
   bool early_world = true;         // P31B item 7: --early-world on|off (SG_APP_P31=off: off)
   bool explain_tips = true;        // P32C items 3 / 5 / 8: --explain-tips on|off (SG_APP_P32=off: off)
   bool photo_banner = true;        // P32A item 9: --photo-banner on|off (SG_APP_P32=off: off)
+  int camera_margin = portsim::kCameraBoundMargin;  // P42A item 1: --camera-margin <units> (G34-3: 32; P31A's 16)
   bool speed_button = true;        // P33A item 1: --speed-button on|off (SG_APP_P33=off: off)
   bool caps_shortcuts = true;      // P34A item 4: --caps-shortcuts on|off (SG_APP_P34=off: off)
   bool slide_cache = true;         // P35A: --slide-cache on|off (SG_APP_P35=off: off)
@@ -1944,6 +1948,8 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
       const int k = portsim::defect_find("mainLoop.cameraBoundByZoom");
       if (k >= 0) *portsim::defect_at(k, nullptr)->flag = 1;
     }
+    // P42A item 1 (G34-3): the black the camera bound leaves beyond the land's left, top and right corners (--camera-margin)
+    for (int i = 0; i < 3; ++i) portsim::g_camera_bound_margins[i] = o.camera_margin;
     // development (P35C's A / B): SG_P35_GRID=0 puts mainLoop.gridEdgeCorners back to the original's 1 for this run
     if (std::getenv("SG_P35_GRID") && std::atoi(std::getenv("SG_P35_GRID")) == 0) {
       const int k = portsim::defect_find("mainLoop.gridEdgeCorners");
@@ -4057,6 +4063,14 @@ bool parse(int argc, char **argv, Options &o) {
     if (a == "--criteria-tips" || a == "--sharp-notes") {  // P35G items 9 and 11 (before the chain too)
       if (!val(v) || (v != "on" && v != "off")) return false;
       (a == "--criteria-tips" ? o.criteria_tips : o.sharp_notes) = v == "on";
+      continue;
+    }
+    if (a == "--camera-margin") {  // P42A item 1 (G34-3; before the chain too)
+      if (!val(v)) return false;
+      char *end = nullptr;
+      const long u = std::strtol(v.c_str(), &end, 10);
+      if (end == v.c_str() || *end != 0 || u < 0 || u > 200) return false;
+      o.camera_margin = static_cast<int>(u);
       continue;
     }
     if (a == "--edge-ground") {  // P35C item 2 (before the chain too)

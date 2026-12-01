@@ -18,10 +18,17 @@ class Ctx;
 // is pinned to the land's centre. Every camera writer clamps to this range (camera_on_map, the arrow, glide and edge-pan clamps,
 // stepCourseEditQueue's goal; the app's arrow glide takes the same range through ArrowGlide::set_range).
 extern int g_defect_camera_bound_zoom;
-constexpr int32_t kCameraBoundMargin = 16;
+// P42A item 1 (G34-3, Mariano 2026-12-01: "black beyond the land: 32 units (was 16)"): the left, top and right margin. The bottom
+// margin and the zoom 1 rule stay as P31A built them (G34-1 / G34-2): both keep P31A's 16 (kCameraBoundMarginP31A). The app's
+// --camera-margin <units> sets the three margins (16 = P31A's).
+constexpr int32_t kCameraBoundMargin = 32;
+constexpr int32_t kCameraBoundMarginP31A = 16;
 // the bottom band's panels start at y 0x1da (the panels' art top: log/roadmap/P27/P27A_notes.md section 10), 600 - 0x1da = 126 units
-constexpr int32_t kCameraBoundBottom = 600 - 0x1da + kCameraBoundMargin;
-extern int32_t g_camera_bound_margins[4];  // left, top, right, bottom (800-space units); a development override only changes them
+constexpr int32_t kCameraBoundBottom = 600 - 0x1da + kCameraBoundMarginP31A;
+extern int32_t g_camera_bound_margins[4];  // left, top, right, bottom (800-space units); the range's margins (P34A widens them)
+// P42A item 1: the margins that decide the zoom 1 rule (an axis on which the land is smaller than the view is pinned to the land's
+// centre): P31A's, whatever g_camera_bound_margins holds, so the pin stays where P31A put it
+extern const int32_t g_camera_bound_pin_margins[4];
 // P34A (Mariano's play-test of d9f3191c: "i need to be able to move the camera out of bounds 30% more of what i can today because
 // things on the corners are difficult to see": the HUD panels sit in the window's corners, over a land corner standing 16 units
 // inside the view). Each margin moves this share of the way from P31A's margin to the view's middle on its axis, so a land

@@ -421,6 +421,8 @@ int32_t wide_view_margin_w2s(Ctx &ctx) { return g_defect_w2s_wide ? 0 : (view_wi
 int g_defect_camera_bound_zoom = 1;  // mainLoop.cameraBoundByZoom
 int32_t g_camera_bound_margins[4] = {kCameraBoundMargin, kCameraBoundMargin, kCameraBoundMargin, kCameraBoundBottom};
 int32_t g_camera_bound_extra_pct = kCameraBoundExtraPct;  // P34A
+const int32_t g_camera_bound_pin_margins[4] = {kCameraBoundMarginP31A, kCameraBoundMarginP31A, kCameraBoundMarginP31A,
+                                              kCameraBoundBottom};  // P42A item 1: the zoom 1 rule's (P31A's)
 namespace {
 // twice the 800-space offset from the view's centre of the world point (u, v) (whole tiles: a land corner) seen from camera tile
 // (cx, cy), flat ground: worldToScreen's per-rotation formulas with (world - (camera << 10) - 0x200) * zoom / 128 = 8 zoom per
@@ -471,7 +473,9 @@ CameraRange camera_range(Ctx &ctx) {
   auto wider = [](int32_t margin, int32_t half) { return margin + (half - margin) * g_camera_bound_extra_pct / 100; };
   const int32_t Mx[4] = {wider(g_camera_bound_margins[0], Vw / 2), wider(g_camera_bound_margins[1], 300),
                          wider(g_camera_bound_margins[2], Vw / 2), wider(g_camera_bound_margins[3], 300)};
-  const int32_t *M = g_camera_bound_margins;  // the pass below: P31A's margins first (the zoom 1 rule), then P34A's
+  // the pass below: P31A's margins first (the zoom 1 rule; P42A item 1: g_camera_bound_pin_margins, so a wider range margin does
+  // not move the pin), then the range's (g_camera_bound_margins widened by P34A)
+  const int32_t *M = g_camera_bound_pin_margins;
   int32_t m[4] = {0, 0, 0, 0};  // margins in tiles: x low, x high, y low, y high
   auto fits = [&](const int32_t *t) {
     const int32_t lx = x0 + t[0], hx = x1 - t[1], ly = y0 + t[2], hy = y1 - t[3];
@@ -488,7 +492,7 @@ CameraRange camera_range(Ctx &ctx) {
   bool small[2] = {false, false};  // the land is smaller than the view on this axis
   // P34A: two passes. P31A's margins decide `small` (the land smaller than the view: the camera pinned to its centre, as before);
   // the wider margins give the range
-  for (int pass = 0; pass < (g_camera_bound_extra_pct != 0 ? 2 : 1); ++pass) {
+  for (int pass = 0; pass < 2; ++pass) {  // P42A item 1: always both (with g_camera_bound_extra_pct 0, Mx = the range margins)
   if (pass == 1) {
     M = Mx;
     m[0] = m[1] = m[2] = m[3] = 0;

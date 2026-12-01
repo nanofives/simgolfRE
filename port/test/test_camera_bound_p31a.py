@@ -20,8 +20,11 @@ pytestmark = pytest.mark.port
 SEGMENTS = Path(__file__).resolve().parents[1] / "corpus" / "segments"
 EXTRA_PCT = 30  # P34A: each margin plus this share of the view on its axis (camera_range.h kCameraBoundExtraPct)
 MARGINS0 = (16, 16, 16, 600 - 0x1DA + 16)  # P31A's: left, top, right, bottom (800-space units); they decide the zoom 1 rule
-# P34A's, view width 800: each margin EXTRA_PCT of the way from P31A's to the view's middle; they give the range
-MARGINS = tuple(m + (h - m) * EXTRA_PCT // 100 for m, h in zip(MARGINS0, (400, 300, 400, 300)))
+# P42A item 1 (G34-3): the range's margins, 32 on the left, top and right (camera_range.h kCameraBoundMargin); the bottom and the
+# zoom 1 rule (MARGINS0) stay P31A's
+MARGINS_RANGE = (32, 32, 32, 600 - 0x1DA + 16)
+# P34A's, view width 800: each margin EXTRA_PCT of the way from the range margin to the view's middle; they give the range
+MARGINS = tuple(m + (h - m) * EXTRA_PCT // 100 for m, h in zip(MARGINS_RANGE, (400, 300, 400, 300)))
 
 
 @pytest.fixture(autouse=True)
