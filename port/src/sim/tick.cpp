@@ -332,6 +332,16 @@ int g_defect_golfer_walk_offgrid = 1;
 // into a neighbour tile only when canStep allows it from the target's tile (TeeTargetStepOk, tick_golfers.inc). No RNG draw, no
 // saved state added.
 int g_defect_tee_wait_off_land = 1;
+// updateGolfers.partnerWaitOffLand (P42C, model_defects#57, decision G35-4, log/roadmap/P42/P42C_notes.md): a golfer whose ball
+// lies nearer the cup than its partner's waits one tile from the partner's ball (updateGolfers+0x15bc..updateGolfers+0x1657: the
+// cup direction - ((i & 1) + 1)), or with both balls on the green just behind its own ball (updateGolfers+0x157d..
+// updateGolfers+0x15b5), and the only test of that spot is the water test (updateGolfers+0x1659); the golfer whose turn it is
+// stands a little behind its own ball, 0xc0 / 0x140 (on the green 0x80 / 0xc0) against the cup direction (updateGolfers+0x167d..
+// updateGolfers+0x16ba), with no test at all. Next to the land's edge the golfer waits off the land. Fixed (0): a spot is used only
+// when it stays in the ball's tile or canStep allows the step into its tile from the ball's tile; else, beside the partner's
+// ball, the other spots beside or behind it (PartnerWaitSpot, tick_golfers.inc), and in every case at last the golfer's own ball
+// (the water test's answer). No RNG draw, no saved state added.
+int g_defect_partner_wait_off_land = 1;
 // P28A (decision G30, model_defects#5 D5, log/roadmap/P28/P28A_notes.md: instruction addresses and evidence per site).
 // updateGolfers.edgeNeighbourType: the ball's four edge-bit neighbour type tests (updateGolfers+0x3daf..updateGolfers+0x3e59)
 // and the four green-neighbour tests (updateGolfers+0x41d9..updateGolfers+0x4246) read tile_type by index with no grid test.
@@ -2754,6 +2764,10 @@ const DefectDef kDefects[] = {
      "the tee-wait spot one tile behind the tee and the half-tile queue offsets have no land test, so a tee at the land's edge "
      "queues golfers off the land; fixed: each is used only when canStep allows the step into its tile, else the golfer waits "
      "beside the tee or on the tee point", &g_defect_tee_wait_off_land},
+    {"updateGolfers.partnerWaitOffLand", "model_defects#57",
+     "the spot one tile from the partner's ball (or just behind the golfer's own ball) where a golfer waits has only a water test, "
+     "so next to the land's edge it waits off the land; fixed: the spot is used only when canStep allows the step into it, else "
+     "another spot beside or behind the partner's ball, else the golfer's own ball", &g_defect_partner_wait_off_land},
     {"updateGolfers.walkOffGrid", "P6A",
      "a golfer's walking step has no grid test (reversal turn, step overshoot); fixed: the position is clamped to the grid after the step",
      &g_defect_golfer_walk_offgrid},

@@ -170,6 +170,28 @@ int TeeTargetStepOk(int bx, int by, int nx, int ny) {
     return 0;
 }
 
+// P42C option updateGolfers.partnerWaitOffLand (G35-4): a golfer whose ball lies nearer the cup waits one tile from its partner's
+// ball, at -D(dd) with dd = the cup direction - ((i & 1) + 1) (updateGolfers+0x15bc..updateGolfers+0x1657), and only water is tested
+// there (updateGolfers+0x1659). At 0 the spot is used when the step into it from the ball's tile is allowed (TeeTargetStepOk:
+// canStep), else the mirror spot on the other side of the shot line, then the two other sides (dd one further round), then the tile
+// straight behind the ball; never one in front of it. False: no such tile, the caller keeps the golfer at its own ball. The same
+// option tests the point behind the golfer's own ball (updateGolfers+0x167d..updateGolfers+0x16ba) and the green spot
+// (updateGolfers+0x157d..updateGolfers+0x15b5) with TeeTargetStepOk from the ball, the ball itself when it is refused.
+bool PartnerWaitSpot(int i, int cdir, int bx, int by, int &sx, int &sy) {
+    const int o = (i & 1) + 1;
+    const int order[5] = {-o, o, o - 3, 3 - o, 0};
+    for (int k = 0; k < 5; k++) {
+        const int c = (cdir + order[k]) & 7;
+        const int nx = bx - (Dx8(c) << 10), ny = by - (Dy8(c) << 10);
+        if (TeeTargetStepOk(bx, by, nx, ny)) {
+            sx = nx;
+            sy = ny;
+            return true;
+        }
+    }
+    return false;
+}
+
 // strcat as the `repne scasb` / `rep movsd` / `rep movsb` sequences do it (the NUL is copied)
 void AppendAt(unsigned src) { StrCat(kBuf, src); }
 
@@ -612,6 +634,11 @@ int updateGolfers() {
                 if (L14 == 1 && kTypeAtPos(GD(p, (GS(g_golfers) + 212)), GD(p, (GS(g_golfers) + 216))) == 1) {   // updateGolfers+0x1551..updateGolfers+0x157b
                     ebx = GD(i, (GS(g_golfers) + 212)) - ((Dx8(edi) << 10) + 0x200) / 2;             // updateGolfers+0x157d..updateGolfers+0x15a2
                     esi = GD(i, (GS(g_golfers) + 216)) - ((Dy8(edi) << 10) + 0x200) / 2;             // updateGolfers+0x1589 / updateGolfers+0x15a4..updateGolfers+0x15b5 / updateGolfers+0x1657
+                    if (!SG_DEFECT(g_defect_partner_wait_off_land) &&                       // P42C option updateGolfers.partnerWaitOffLand (tick.cpp)
+                        !TeeTargetStepOk(GD(i, (GS(g_golfers) + 212)), GD(i, (GS(g_golfers) + 216)), ebx, esi)) {
+                        ebx = GD(i, (GS(g_golfers) + 212));                                          // the golfer's own ball, as the water test does
+                        esi = GD(i, (GS(g_golfers) + 216));
+                    }
                 } else {
                     h = GC(i, (GS(g_golfers) + 33));                                                // updateGolfers+0x15bc
                     p = GW(i, (GS(g_golfers) + 162));                                                // updateGolfers+0x15ca
@@ -621,6 +648,11 @@ int updateGolfers() {
                     p = GW(i, (GS(g_golfers) + 162));                                                // updateGolfers+0x1627
                     ebx = GD(p, (GS(g_golfers) + 212)) - (Dx8(dd) << 10);                            // updateGolfers+0x1637..updateGolfers+0x1652
                     esi = GD(p, (GS(g_golfers) + 216)) - (Dy8(dd) << 10);                            // updateGolfers+0x163d..updateGolfers+0x1657
+                    if (!SG_DEFECT(g_defect_partner_wait_off_land) &&                       // P42C option updateGolfers.partnerWaitOffLand (tick.cpp)
+                        !PartnerWaitSpot(i, ((a >> 28) + 1) >> 1 & 7, GD(p, (GS(g_golfers) + 212)), GD(p, (GS(g_golfers) + 216)), ebx, esi)) {
+                        ebx = GD(i, (GS(g_golfers) + 212));                                          // the golfer's own ball, as the water test does
+                        esi = GD(i, (GS(g_golfers) + 216));
+                    }
                 }
                 if (kTypeAtPos(ebx, esi) == 0x11) {                                     // updateGolfers+0x1659..updateGolfers+0x1666
                     ebx = GD(i, (GS(g_golfers) + 212));                                              // updateGolfers+0x166c
@@ -632,6 +664,10 @@ int updateGolfers() {
             int m = (L14 != 1) ? ((edi & 1) ? 3 : 5) : ((~edi & 1) | 2);                // updateGolfers+0x167d..updateGolfers+0x169a / updateGolfers+0x16bf..updateGolfers+0x16c6
             ebx -= Dx8(edi) * (m << 6);                                                 // updateGolfers+0x169f..updateGolfers+0x16b6
             esi -= Dy8(edi) * (m << 6);                                                 // updateGolfers+0x16a6..updateGolfers+0x16b8
+            if (!SG_DEFECT(g_defect_partner_wait_off_land) && !TeeTargetStepOk(L64, L68, ebx, esi)) {   // P42C option (tick.cpp)
+                ebx = L64;                                                              // the ball itself (the address point)
+                esi = L68;
+            }
             goto L_a818;                                                                // updateGolfers+0x16ba
         }
         // no ball yet: the tee box of the golfer's hole (updateGolfers+0x16ca..updateGolfers+0x17e3)

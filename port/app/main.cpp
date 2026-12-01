@@ -1067,6 +1067,7 @@ const ProfileMember kPlayProfile[] = {
     {"layPath.gapBridge", 0},                    // P39A3: the path tool asks to bridge a 1-2 tile gap 3+ levels deep (deck at bank height)
     {"updateGolfers.teeWaitOffLand", 0},         // FB14 (feedback 1 item 14): golfers waiting for a tee at the land's edge stay on the land
     {"mainLoop.homeLabelBlink", 0},              // FB10 (feedback 1 item 10): the houses' name labels are drawn every frame
+    {"updateGolfers.partnerWaitOffLand", 0},     // P42C (G35-4): a golfer waiting beside its partner's ball stays on the land
 };
 
 // every switch back to 1, then the profile's members; "" or why it was refused (nothing changed then). The negative control
