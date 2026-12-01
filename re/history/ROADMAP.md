@@ -2432,4 +2432,9 @@ states, tile flags and types, placed-object kinds, shot styles and simulation mo
   struct fields, 42 header constants, 5 port names) and 93 new constants; transcribed functions keep their literals. Evidence (tree
   port/build/SEMN): x64 0 errors, test_static 7, segments x64 205 / 205 identical to I25, root static 820 passed.
 - log/c3/c3ei_counts.json (lost 2026-11-18) rebuilt from the committed fixture with log/c3/c3ei_counts_only.py. Still missing on
-  LIVING-PC: log/c3/alt/refs/championship/det_b/summary.json (port/test/test_gfx_text.py: 12 errors, same on HEAD before the renames).
+  LIVING-PC: every pinned reference of the original game. log/c3/alt/refs/ holds 72 scenario folders and no file (screenshots,
+  summaries, schedules: the 2026-11-18 loss), so framegate, the census and the tests that read det_b cannot run there
+  (port/test/test_gfx_text.py: 12 errors, same on HEAD before the renames). Segments and the fast check use port/corpus and
+  are unaffected. Mariano, 2026-12-01: leave it; re-record only if original-fidelity work resumes.
+- Ghidra master: the 18 renamed globals relabelled with ApplyNames (overwrite), labeled=18 renamed=0; backup
+  ghidra/backup/SimGolf.rep.pre_semantics_20261201.
