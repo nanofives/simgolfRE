@@ -2467,3 +2467,7 @@ Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI
 - P42B item 5: Mariano did not want the button over the tools button; he picked spot 2 of the candidate sheet (below the pause,
   on its line, clear of pause and tools; the rim's last rows go below the frame). `--speed-place b | b1 | b2 | b0 | a`.
   Published 2026-12-01: e63e7d43 (fast check: x64 0 errors, static 7, SMOKE OK), LAN + GitHub release.
+- Regression found by P42B: 38518962 (P41S states port) dropped the bthumb_draw call and the "uvg:B" branches from
+  gfx_uvgame.cpp, so the world-art building thumbnails (P41 feedback 1 item 8) were not drawn from 2026-11-27; test_p41_bthumb
+  only checked the table and the DLL entries. Restored with two tests that fail without the call (P42B_7.patch).
+  Published 2026-12-01: e5b860d6 (fast check: x64 0 errors, static 7, SMOKE OK; test_p41_bthumb 5), LAN + GitHub release.
