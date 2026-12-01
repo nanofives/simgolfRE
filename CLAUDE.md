@@ -155,6 +155,9 @@ it caught 2 round-1 sound.dll names whose cited string the function never touche
 (ApplyNames resets them to FUN_; `re_classify.py demote` lowers the row). `ghidra/scripts/ApplyNames.java <re/names dir>
 [overwrite]` applies them to a program (USER names kept unless `overwrite`, IMPORTED always kept, `Class::method` ->
 namespaces), run headless with `-process <prog> -noanalysis`.
+What the data means (2026-12-01): `re/analysis/data/semantics_golfers.md` (golfer flag bits, activity states), `semantics_tiles_course.md`
+(tile flags and types, placed-object kinds, hole records), `semantics_shots_state.md` (shot styles and modes, g_flags, panel modes); the
+names are in the model header (`semantics_apply.md`). Read these before a gameplay change instead of re-deriving a bit.
 `re/tools/xref.py <module> 0x<addr>` gives offline callers/callees/strings (capstone, thunks resolved, cached in log/).
 `re/tools/c2_note.py` writes a C2 transcription per function (reads/writes with width, branch signedness, callees with
 imports and resolved thunks, constants, convention from `ret N` and registers read before written; never a
