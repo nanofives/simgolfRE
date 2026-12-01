@@ -2454,3 +2454,11 @@ Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI
 - Waiting for Mariano's judgement (not merged): P42B item 2 (lit face and hover of the speed button), item 4 (amenities corner
   buttons as authored shapes), item 3 (tree strip: the icons are the world trees at scale 1.00, so only a drawn pedestal and a
   crisper resampling are on offer). Judge sheets log/roadmap/P42/P42B_judge/.
+- P42A items 1-4 (G34-3 .. G34-6): `--camera-margin` (default 32, 16 = before; with P34A's 30% widening only zoom 2 gains a
+  camera tile, zoom 4 and 8 are unchanged), `--tap-slide on` caps the lone-tap slide at 10 ms (key-down to final picture 164.5 ->
+  119.6 ms at zoom 4, 156.9 -> 91.5 ms at zoom 8), play switch `mainLoop.simFotoViewAspect` (framing B for the event frame and
+  the narration frame, `--simfoto-framing a`), `--photo-files on|off`: the narration and event photos written as BMP under
+  %LOCALAPPDATA%\SimGolfPort\files\snapshots. Known: the file is cut from the window, so HUD panels over the frame are in it,
+  and no file is written without the GPU compositor.
+  Published 2026-12-01: a5381390 (fast check with segments: x64 0 errors, static 7, segments 205 / 205 identical to I25, SMOKE
+  OK; test_profiles 21, test_camera_bound_p31a 9, test_p19d_bulletin_photos 5, test_shots 41 + 1 skipped), LAN + GitHub release.
