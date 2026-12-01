@@ -2036,6 +2036,8 @@ int32_t narrate_shot(Ctx &ctx, int32_t shot, int32_t dist, int32_t yards, int32_
     // recorded or live input, portsim/sim/commands.h) the registered pump waits for the next command, as the original
     // does (phase 3.7a: the COMMAND segments' dispatches arrive here); with none (the vector harness, whose capture stood
     // the wait in) nothing waits
+    // P42A item 4: the frame as the wait shows it, kept for the save below (the key ends the wait; the next picture has no frame)
+    if (gfx_on && gfx_photo_files(ctx) && input_source(ctx) != nullptr) gfx_drop(ctx, "simFoto.grab", nullptr, 0);
     if (input_source(ctx) != nullptr) f_pumpAndRedraw(ctx, {0});
     if (m.load<int32_t>(state_va(ctx, &GameState::g_rootInput) + 0x3c) == 0x79) {
       const uint32_t pool = state_va(ctx, &GameState::f_strpool_4c4970);
@@ -2043,7 +2045,12 @@ int32_t narrate_shot(Ctx &ctx, int32_t shot, int32_t dist, int32_t yards, int32_
       name(who);
       catNum(s.g_date);
       cat(pool + 0x4d0);
-      // (saveBmp(text, box +- 0x2a): a file write, dropped)
+      // (saveBmp(text, box +- 0x2a): a file write, dropped; P42A item 4: written when the app turned the photo files on)
+      if (gfx_on && gfx_photo_files(ctx)) {
+        const int32_t l = sub32(box_l, 2), t = sub32(minY, 0x2a), r = add32(box_r, 2), b = add32(maxY, 0x2a);
+        const uint32_t v[7] = {text, u32(l), u32(t), u32(r - l), u32(b - t), 0, 1};   // cut from the kept picture
+        gfx_drop(ctx, "simFoto.save", v, 7);
+      }
     }
   }
   R.u(kFlags, R.u(kFlags) | 0x20000u);

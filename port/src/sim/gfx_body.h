@@ -146,6 +146,7 @@ class Gfx {
   bool hover_help_course = true;  // P13A (gfx.h gfx_set_hover_help_course): and the course line with no tool among them
   bool meter_tips = false;  // P22D fix 3 (gfx.h gfx_set_meter_tips): the status boxes' tips are drawn
   bool photo_banner = false;  // P32A item 9 (gfx.h gfx_set_photo_banner): the pending photo's banner is drawn
+  bool photo_files = false;  // P42A item 4 (gfx.h gfx_set_photo_files): the SimFoto photo files are written
   int32_t photo_record = -1;  // P32A item 9: the record whose photo place the banner saw (-1: none; drawing state only)
   bool explain_tips = false;  // P32C (gfx.h gfx_set_explain_tips): the cash asterisk, grey names and customize button explained
   bool criteria_tips = false;  // P35G item 9 (gfx.h gfx_set_criteria_tips): the grading page's criteria rows explained

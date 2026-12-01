@@ -188,6 +188,9 @@
 //   present's HUD layers over it), so the first move starts that much sooner (host.h HostOptions::early_world)
 //   P42A item 1 (G34-3): --camera-margin <units> (default 32; P31A's 16) the black band mainLoop.cameraBoundByZoom leaves beyond the
 //   land's left, top and right corners (800-space units; camera_range.h); the bottom margin and the zoom 1 pin stay as built
+//   P42A item 4 (G34-6 "a BMP only"): --photo-files on|off (default on; SG_APP_P42=off: off) the shot narration's photo (key 0x79
+//   in its modal wait) and the SimFoto event's photo are written as .bmp files into the data directory's snapshots folder, as the
+//   original writes them there (the event's JPEG as a BMP: no JPEG encoder); off: dropped as since P31D (gfx.h gfx_set_photo_files)
 //   P32C items 3, 5 and 8: --explain-tips on|off (default on; SG_APP_P32=off: off) after the HUD tips' dwell the game's own tip boxes
 //   explain the cash box's asterisk (the cash cheat key '+' was used), a golfer list name drawn in a colour (Tired / Thirsty /
 //   Hungry / Leaving the course, from the colour rule's meters) and Gary Golf's customize button (gfx.h gfx_set_explain_tips;
@@ -413,6 +416,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cmath>  // P42A item 4: std::lround (photo_tick)
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -699,6 +703,7 @@ struct Options {
   bool early_world = true;         // P31B item 7: --early-world on|off (SG_APP_P31=off: off)
   bool simfoto_framing_a = false;  // P42A item 3: --simfoto-framing a|b (default b: mainLoop.simFotoViewAspect as the profile has it)
   bool explain_tips = true;        // P32C items 3 / 5 / 8: --explain-tips on|off (SG_APP_P32=off: off)
+  bool photo_files = true;         // P42A item 4: --photo-files on|off (SG_APP_P42=off: off)
   bool photo_banner = true;        // P32A item 9: --photo-banner on|off (SG_APP_P32=off: off)
   int camera_margin = portsim::kCameraBoundMargin;  // P42A item 1: --camera-margin <units> (G34-3: 32; P31A's 16)
   bool speed_button = true;        // P33A item 1: --speed-button on|off (SG_APP_P33=off: off)
@@ -1499,6 +1504,7 @@ int run_live_trace(const Options &o_in, AppFiles &files, const fs::path &rec) {
       if (ok && std::getenv("SG_P38E_CREDITS")) ctx->dev_land_credits = std::atoi(std::getenv("SG_P38E_CREDITS"));  // P38E development
       if (ok && o.photo_banner) portsim::gfx_set_photo_banner(*ctx, true);  // P32A item 9
       if (ok && o.tourney_hold) portsim::gfx_set_tourney_hold(*ctx, true);  // P24G
+      if (ok && o.photo_files) portsim::gfx_set_photo_files(*ctx, true);  // P42A item 4
       if (ok && o.row_hover) portsim::gfx_set_row_hover(*ctx, true);  // P25B
       if (ok && o.sharp_art) portsim::gfx_set_sharp_art(*ctx, true);  // P26C item 11
       if (ok && o.sharp_notes) portsim::gfx_set_sharp_notes(*ctx, true);  // P35G item 11
@@ -1804,6 +1810,7 @@ LiveOut live_run(const Options &o, AppFiles &files, LiveSession &session, const 
   // P39C2 development (Mariano's pick of the fill's intensity): SG_P39C2_FILL=<0..100> sets the fill's opacity in percent
   if (const char *fa = std::getenv("SG_P39C2_FILL")) portsim::green_fill_set_alpha(std::atoi(fa));
   if (o.photo_banner) portsim::gfx_set_photo_banner(*ctx, true);  // P32A item 9: the pending photo's banner (gfx.h; drawing only)
+  if (o.photo_files) portsim::gfx_set_photo_files(*ctx, true);  // P42A item 4: the SimFoto photo files as .bmp (gfx.h)
   if (o.tourney_hold) portsim::gfx_set_tourney_hold(*ctx, true);  // P24G: the start buttons greyed in a tournament (gfx.h; drawing only)
   if (o.row_hover) portsim::gfx_set_row_hover(*ctx, true);  // P25B: the amenity rows' hovered item lit (gfx.h; drawing only)
   if (o.sharp_art) portsim::gfx_set_sharp_art(*ctx, true);  // P26C item 11: the bulletin board's art words as runs (gfx.h; drawing only)
@@ -2367,6 +2374,120 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
   std::vector<uint16_t> px;
   const UINT msg_shot = RegisterWindowMessageW(L"SimGolfPort.P14Shot");  // P14A: the harness's capture of the GPU picture
   const char *shot_dir = std::getenv("SG_P14_SHOT");
+  // P42A item 4 (G34-6, --photo-files): the SimFoto photo files. The sim's drop simFoto.save queues (gfx.h gfx_push_photo_request)
+  // a logical name and a rectangle in 800-space units; both photos are taken while the game holds in a modal wait, so 300 ms later
+  // the presenter's next picture (Presenter::gpu_shot, the GPU compositor's back buffer) shows the frame, which is cropped to the
+  // rectangle at the window's resolution and written as a 24-bit .bmp through the data directory's files (never the install).
+  // Without the GPU compositor nothing is written (stderr says so). The narration's photo is cut from the picture its modal wait
+  // showed (simFoto.grab, kept in photo_held): its save key ends the wait, and the next picture has no frame. A photo shows what the
+  // window showed, HUD panels over the frame included (the original's file is cut from the root before its HUD pass).
+  struct PhotoPending {
+    portsim::GfxPhotoRequest r;
+    int64_t t = 0;
+    std::string tmp;
+  };
+  std::vector<PhotoPending> photo_q;
+  int photo_n = 0;
+  std::string photo_held;  // the kept picture of the last grab (simFoto.grab), cut by a held save
+  auto photo_tick = [&]() {
+    portsim::GfxPhotoRequest r;
+    while (portsim::gfx_take_photo_request(r)) photo_q.push_back({r, portsim::perf_now_ns(), ""});
+    if (photo_q.empty()) return;
+    PhotoPending &p = photo_q.front();
+    const int64_t now = portsim::perf_now_ns();
+    if (const char *lg = std::getenv("SG_P42A_PHOTOLOG"))   // development (P42A)
+      if (std::FILE *f = std::fopen(lg, "a")) {
+        std::fprintf(f, "tick %s tmp=%s age_ms=%lld\n", p.r.name.c_str(), p.tmp.c_str(), static_cast<long long>((now - p.t) / 1000000));
+        std::fclose(f);
+      }
+    if (p.r.held && p.tmp.empty()) {   // a save cut from the kept picture; none kept: a fresh picture as any other request
+      std::error_code ec;
+      if (!photo_held.empty() && fs::exists(photo_held, ec)) p.tmp = photo_held;
+      else p.r.held = false;
+    }
+    if (p.tmp.empty()) {
+      if (now - p.t < 300000000) return;
+      if (!presenter.gpu_on()) {
+        std::fprintf(stderr, "photo %s: not written (no GPU compositor)\n", p.r.name.c_str());
+        photo_q.erase(photo_q.begin());
+        return;
+      }
+      std::error_code ec;
+      p.tmp = (fs::temp_directory_path(ec) / ("sg_photo_" + std::to_string(GetCurrentProcessId()) + "_" +
+                                              std::to_string(photo_n++) + ".bmp")).string();
+      fs::remove(p.tmp, ec);
+      p.t = now;
+      presenter.gpu_shot(p.tmp);
+      win.invalidate();
+      return;
+    }
+    std::error_code ec;
+    const bool there = fs::exists(p.tmp, ec) && fs::file_size(p.tmp, ec) > 54;
+    if (!there) {
+      if (now - p.t > 3000000000LL) {
+        std::fprintf(stderr, "photo %s: not written (no picture came)\n", p.r.name.c_str());
+        photo_q.erase(photo_q.begin());
+      }
+      return;
+    }
+    if (p.r.name.empty()) {   // a grab: keep the picture for the save that may follow
+      if (!photo_held.empty() && photo_held != p.tmp) fs::remove(photo_held, ec);
+      photo_held = p.tmp;
+      photo_q.erase(photo_q.begin());
+      return;
+    }
+    std::vector<uint8_t> b;
+    {
+      std::ifstream in(p.tmp, std::ios::binary);
+      b.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    }
+    auto rd32 = [&](size_t at) {
+      return static_cast<int32_t>(b[at] | b[at + 1] << 8 | b[at + 2] << 16 | static_cast<uint32_t>(b[at + 3]) << 24);
+    };
+    const int32_t cw = rd32(18), chs = rd32(22), ch = chs < 0 ? -chs : chs, off = rd32(10);
+    if (cw <= 0 || ch <= 0 || b.size() < static_cast<size_t>(off) + static_cast<size_t>(cw) * ch * 4) {
+      fs::remove(p.tmp, ec);
+      photo_q.erase(photo_q.begin());
+      return;
+    }
+    // the 800 frame sits in the middle of the window at 600 units of height (the wide view's side columns left and right of it)
+    const double s = ch / 600.0, ox = (cw - 800.0 * s) / 2.0;
+    auto clampi = [](int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : v > hi ? hi : v; };
+    const int32_t X0 = clampi(static_cast<int32_t>(std::lround(ox + p.r.x * s)), 0, cw);
+    const int32_t X1 = clampi(static_cast<int32_t>(std::lround(ox + (p.r.x + p.r.w) * s)), 0, cw);
+    const int32_t Y0 = clampi(static_cast<int32_t>(std::lround(p.r.y * s)), 0, ch);
+    const int32_t Y1 = clampi(static_cast<int32_t>(std::lround((p.r.y + p.r.h) * s)), 0, ch);
+    const int32_t w = X1 - X0, h = Y1 - Y0;
+    if (w > 0 && h > 0) {
+      const size_t row = (static_cast<size_t>(w) * 3 + 3) & ~static_cast<size_t>(3);
+      std::vector<uint8_t> f(54 + row * static_cast<size_t>(h), 0);
+      auto put32 = [&](size_t at, uint32_t v) {
+        for (int k = 0; k < 4; ++k) f[at + static_cast<size_t>(k)] = static_cast<uint8_t>(v >> (8 * k));
+      };
+      f[0] = 'B';
+      f[1] = 'M';
+      put32(2, static_cast<uint32_t>(f.size()));
+      put32(10, 54);
+      put32(14, 40);
+      put32(18, static_cast<uint32_t>(w));
+      put32(22, static_cast<uint32_t>(h));   // bottom-up rows
+      f[26] = 1;
+      f[28] = 24;
+      for (int32_t y = 0; y < h; ++y) {
+        const int32_t sy = chs < 0 ? Y0 + y : ch - 1 - (Y0 + y);   // the source row (top-down when the height is negative)
+        const uint8_t *src = b.data() + off + (static_cast<size_t>(sy) * cw + X0) * 4;
+        uint8_t *dst = f.data() + 54 + static_cast<size_t>(h - 1 - y) * row;
+        for (int32_t x = 0; x < w; ++x) {
+          dst[3 * x] = src[4 * x];
+          dst[3 * x + 1] = src[4 * x + 1];
+          dst[3 * x + 2] = src[4 * x + 2];
+        }
+      }
+      if (!files.write(p.r.name, f)) std::fprintf(stderr, "photo %s: the files refused it\n", p.r.name.c_str());
+    }
+    if (p.tmp != photo_held) fs::remove(p.tmp, ec);
+    photo_q.erase(photo_q.begin());
+  };
   auto on_tick = [&]() {  // P10E: one pacer tick on the window thread
     const bool wl = winlog_on();  // P16A (SG_P16_PAINTLOG)
     const int64_t wl_t0 = wl ? portsim::perf_now_ns() : 0;
@@ -2395,7 +2516,15 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
   const UINT msg_modal = std::getenv("SG_P23_MODAL_TEST") && std::atoi(std::getenv("SG_P23_MODAL_TEST")) == 1
                              ? RegisterWindowMessageW(L"SimGolfPort.P23Modal")
                              : 0;
+  // P42A item 4: the photo files are taken on a 100 ms window timer (the pacer's tick stops while the game holds in a modal wait,
+  // and both photos are taken in one)
+  constexpr UINT_PTR kPhotoTimer = 0x5042;
+  if (o.photo_files) SetTimer(hwnd, kPhotoTimer, 100, nullptr);
   while (GetMessageW(&m, nullptr, 0, 0) > 0) {
+    if (m.hwnd == hwnd && m.message == WM_TIMER && m.wParam == kPhotoTimer) {  // P42A item 4
+      photo_tick();
+      continue;
+    }
     if (m.hwnd == hwnd && msg_shot && m.message == msg_shot) {  // P14A
       if (shot_dir) presenter.gpu_shot(std::string(shot_dir) + "/shot_" + std::to_string(m.wParam) + ".bmp");
       win.invalidate();
@@ -4085,6 +4214,11 @@ bool parse(int argc, char **argv, Options &o) {
       o.camera_margin = static_cast<int>(u);
       continue;
     }
+    if (a == "--photo-files") {  // P42A item 4 (before the chain too)
+      if (!val(v) || (v != "on" && v != "off")) return false;
+      o.photo_files = v == "on";
+      continue;
+    }
     if (a == "--edge-ground") {  // P35C item 2 (before the chain too)
       if (!val(v) || (v != "on" && v != "off")) return false;
       o.edge_ground = v == "on";
@@ -4667,6 +4801,8 @@ int main(int argc, char **argv) {
     if (!std::strcmp(ep, "off")) o.edge_glide = o.tap_slide = o.early_world = false;  // P31B items 3 / 4 / 7
   if (const char *ep = std::getenv("SG_APP_P32"))  // P32: the fourteenth play-test's app changes off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.explain_tips = o.list_wheel = o.pair_cover = o.plate_clip = o.photo_banner = o.edge_rows = o.shot_spread = false;  // P32C, P32E fix 4, P32B item 2, P32A item 9, P32D item 7
+  if (const char *ep = std::getenv("SG_APP_P42"))  // P42A: the photo files off (port/test/conftest.py); flags win
+    if (!std::strcmp(ep, "off")) o.photo_files = false;  // P42A item 4
   if (const char *ep = std::getenv("SG_APP_P33"))  // P33: the fifteenth play-test's app changes off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.speed_button = o.lot_box = false;  // P33A item 1, P33B item 6
   if (const char *ep = std::getenv("SG_APP_P34"))  // P34: the sixteenth play-test's app changes off (port/test/conftest.py); flags win

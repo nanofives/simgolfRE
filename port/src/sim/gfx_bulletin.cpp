@@ -513,6 +513,38 @@ void b_capture(Gfx &g, Ctx &ctx, const uint32_t *a, int n) {
   if (!ctx.files().write(name, f)) g.unsup("showBulletinBoard.capture: the files refused the snapshot");
 }
 
+// P42A item 4 (G34-6 "a BMP only"): the two SimFoto photo files the original writes and the port dropped (P31D fix 3b).
+//   simFoto.grab()   the picture as the narration's modal wait shows it, kept by the app for a later save (held = 1)
+//   simFoto.save(name, l, t, w, h, jpg_ext[, held])
+//       name: a logical name in the game's memory (narrateShot: g_textBuffer = f_strpool_4c4970 + 0x4d8 + the golfer's name + the
+//       date + the `.bmp` at f_strpool_4c4970 + 0x4d0, saveBmp's file; the SimFoto event (mainLoop's P5_simfoto): g_textBuffer
+//       ending with the extension at f_strpool_4c61e8 + 0x30, saveCourseJpg's file). jpg_ext != 0 names that extension: it is
+//       replaced by saveBmp's `.bmp` (the port has no JPEG encoder; Mariano's answer). (l, t, w, h): the rectangle in 800-space
+//       units. Nothing when the directory part is missing (saveBmp's fopen fails). The picture itself is taken by the app from the
+//       window's composed picture (gfx.h gfx_push_photo_request: the world layer and the frame's texts are not in the root), so
+//       this body only queues the request. Issued by the sim only when the app turned it on (gfx.h gfx_set_photo_files).
+void b_simfoto_save(Gfx &, Ctx &ctx, const uint32_t *a, int n) {
+  if (n < 5) return;
+  const Memory &m = ctx.mem;
+  GfxPhotoRequest r;
+  r.name = gfxb::vstring(m, a[0]);
+  if (n >= 6 && a[5] != 0) {
+    const std::string jpg = gfxb::vstring(m, a[5]);
+    if (!jpg.empty() && r.name.size() >= jpg.size() && r.name.compare(r.name.size() - jpg.size(), jpg.size(), jpg) == 0)
+      r.name = r.name.substr(0, r.name.size() - jpg.size()) + gfxb::vstring(m, state_va(ctx, &GameState::f_strpool_4c4970) + 0x4d0);
+  }
+  if (!dir_exists(ctx, r.name)) return;
+  r.x = static_cast<int32_t>(a[1]);
+  r.y = static_cast<int32_t>(a[2]);
+  r.w = static_cast<int32_t>(a[3]);
+  r.h = static_cast<int32_t>(a[4]);
+  if (r.w <= 0 || r.h <= 0 || r.w > 4096 || r.h > 4096) return;
+  r.held = n >= 7 && a[6] != 0;
+  gfx_push_photo_request(r);
+}
+
+void b_simfoto_grab(Gfx &, Ctx &, const uint32_t *, int) { gfx_push_photo_request(GfxPhotoRequest{}); }
+
 // loadBmpSurface(photo, name) into the board's photo surface; the original's result code (0 = loaded, 6 = no bitmap)
 int load_bmp_surface(Ctx &ctx, const std::string &name, Surface16 &s) {
   GameFiles &files = ctx.files();
@@ -746,6 +778,8 @@ const GfxBodyDef kBodies[] = {
     {"showBulletinBoard.event", b_event},
     {"showBulletinBoard.photo", b_photo},
     {"showBulletinBoard.fixed", b_fixed},
+    {"simFoto.save", b_simfoto_save},   // P42A item 4
+    {"simFoto.grab", b_simfoto_grab},   // P42A item 4
 };
 
 }  // namespace

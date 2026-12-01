@@ -120,6 +120,25 @@ bool gfx_golfer_wait_line_shown(Ctx &ctx, int32_t golfer);
 // the drop photo.banner, issued by mainLoop's HUD pass after P6_PauseLabel (centred). Drawing only: the GameState is never written. Off (the default): nothing.
 void gfx_set_photo_banner(Ctx &ctx, bool on);
 bool gfx_photo_banner(Ctx &ctx);
+// P42A item 4 (G34-6 "a BMP only"), set by the app (--photo-files on, the default; off: the files stay dropped as since P31D):
+// the shot narration's photo (narrateShot, key 0x79 in its modal wait: saveBmp) and the SimFoto event's (mainLoop's P5_simfoto:
+// saveCourseJpg, written as a .bmp) are written through the drop simFoto.save (gfx_bulletin.cpp) into the data directory's
+// snapshots folder. The sim issues the drop only when this is on; the GameState is never written. Off (the default): nothing.
+void gfx_set_photo_files(Ctx &ctx, bool on);
+bool gfx_photo_files(Ctx &ctx);
+// The drop only queues the request: the picture the player sees (the world layer, the frame, its texts) exists only in the
+// window's composed picture, so the app's window thread takes it (main.cpp photo_tick: the presenter's picture, cropped to the
+// rectangle) and writes the file. name: the logical file name (snapshots\...bmp); x, y, w, h: the rectangle in 800-space units of
+// the 800 frame (x < 0 / x >= 800 in the wide view's side columns). Thread-safe.
+// An empty name is a grab: the picture is taken and kept (the shot narration's frame as its modal wait shows it); a request
+// with held = true is cut from the kept picture (the narration's save key ends the wait, and the frame is gone from the next one).
+struct GfxPhotoRequest {
+  std::string name;
+  int32_t x = 0, y = 0, w = 0, h = 0;
+  bool held = false;
+};
+void gfx_push_photo_request(const GfxPhotoRequest &r);
+bool gfx_take_photo_request(GfxPhotoRequest &out);
 // P33A item 1 (Mariano's play-test 15: "add a button below the pause that looks like a fast forward ... double speed one click, 4x
 // speed two clicks, third click goes back to normal"; log/roadmap/P33/P33A_notes.md), set by the app's host (--speed-button on, the
 // default; SG_APP_P33=off: off). RENDER-ONLY: nothing here writes the GameState.

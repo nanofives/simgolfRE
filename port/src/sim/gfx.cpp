@@ -2636,6 +2636,35 @@ bool gfx_photo_banner(Ctx &ctx) {
   Gfx *g = gfx(ctx);
   return g != nullptr && g->photo_banner;
 }
+// P42A item 4 (gfx.h gfx_set_photo_files)
+void gfx_set_photo_files(Ctx &ctx, bool on) {
+  if (Gfx *g = gfx(ctx)) g->photo_files = on;
+}
+bool gfx_photo_files(Ctx &ctx) {
+  if (g_gfx_attached.load(std::memory_order_relaxed) == 0) return false;
+  Gfx *g = gfx(ctx);
+  return g != nullptr && g->photo_files;
+}
+namespace {
+std::mutex g_photo_mu;
+std::vector<GfxPhotoRequest> g_photo_q;   // P42A item 4: the photo files the window thread still has to write
+}  // namespace
+void gfx_push_photo_request(const GfxPhotoRequest &r) {
+  std::lock_guard<std::mutex> lk(g_photo_mu);
+  if (const char *lg = std::getenv("SG_P42A_PHOTOLOG"))   // development (P42A): one line per request
+    if (std::FILE *f = std::fopen(lg, "a")) {
+      std::fprintf(f, "push %s %d %d %d %d\n", r.name.c_str(), r.x, r.y, r.w, r.h);
+      std::fclose(f);
+    }
+  if (g_photo_q.size() < 16) g_photo_q.push_back(r);
+}
+bool gfx_take_photo_request(GfxPhotoRequest &out) {
+  std::lock_guard<std::mutex> lk(g_photo_mu);
+  if (g_photo_q.empty()) return false;
+  out = g_photo_q.front();
+  g_photo_q.erase(g_photo_q.begin());
+  return true;
+}
 // P33A item 1 (gfx.h gfx_set_speed_button, gfx_set_quiet_frame, gfx_world_quiet_begin / end)
 void gfx_set_speed_button(Ctx &ctx, int speed) {
   if (Gfx *g = gfx(ctx)) {

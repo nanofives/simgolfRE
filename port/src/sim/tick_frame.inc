@@ -6076,6 +6076,12 @@ void P5_simfoto(u32 F) {
     StrCat(kBuf, (GS(f_strpool_4c61e8) + 48));                              // ML+0x94d7..ML+0x953b
     cc("saveCourseJpg", (int)kBuf, Root(), (x0 & 0xffe) - 2, (y0 & 0xffe) - 2,
        (FD(0x30) & 0xffe) + 6, (FD(0x20) & 0xffe) + 6, 1); // ML+0x94f9..ML+0x953d saveCourseJpg; ML+0x9542
+    if (gfx_photo_files(ctx)) {   // P42A item 4 (G34-6): the same rectangle written as a .bmp (gfx_bulletin.cpp simFoto.save)
+        // x0 & ~1 keeps the sign of a left edge in the wide view's left column (the original's & 0xffe only sees 0x10 .. 0x2bc)
+        const uint32_t v[6] = {kBuf, (u32)((x0 & ~1) - 2), (u32)((y0 & 0xffe) - 2), (u32)((FD(0x30) & 0xffe) + 6),
+                               (u32)((FD(0x20) & 0xffe) + 6), (u32)(GS(f_strpool_4c61e8) + 48)};
+        gfx_drop(ctx, "simFoto.save", v, 6);
+    }
 }
 
 // ====================================================================================================================
