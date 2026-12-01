@@ -65,7 +65,7 @@ hud_palettes	amenities-flowers-tab	8	log/roadmap/P41/work8/hud_palettes/amenitie
 hud_palettes	amenities-obelisk-tab	8	log/roadmap/P41/work8/hud_palettes/amenities-obelisk-tab.json over log/roadmap/P41/work2/hud_palettes/amenities-obelisk-tab.json
 hud_palettes	amenities-page-left	1	log/roadmap/P41/work/hud_palettes/amenities-page-left.json
 hud_palettes	amenities-page-right	1	log/roadmap/P41/work/hud_palettes/amenities-page-right.json
-hud_palettes	amenities-palette	2	log/roadmap/P41/work2/hud_palettes/amenities-palette.json
+hud_palettes	amenities-palette	2	log/roadmap/P41/work2/hud_palettes/amenities-palette.json + re/tools/uivec/areas/hud_palettes/p42_corner.py (P42B item 4: the pillars)
 hud_palettes	amenities-rotate	1	log/roadmap/P41/work/hud_palettes/amenities-rotate.json
 hud_palettes	amenities-slot	2	log/roadmap/P41/work2/hud_palettes/amenities-slot.json
 hud_palettes	amenities-strip	3	log/roadmap/P41/work3/hud_palettes/amenities-strip.json
@@ -360,3 +360,6 @@ title	title.tutorial	8	log/roadmap/P41/work8/title/title.tutorial.json
 hud_palettes	hud-speed-b-1x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item2
 hud_palettes	hud-speed-b-2x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item2
 hud_palettes	hud-speed-b-4x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item2
+hud_palettes	amenities-corner-washer	P42	re/tools/uivec/areas/hud_palettes/p42_corner.py
+hud_palettes	amenities-corner-path	P42	re/tools/uivec/areas/hud_palettes/p42_corner.py
+hud_palettes	amenities-corner-sign	P42	re/tools/uivec/areas/hud_palettes/p42_corner.py
