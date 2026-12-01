@@ -210,6 +210,8 @@
 //   popups, report screens and the title menu they go to the game as before.
 //   P42B item 1: --speed-place b|a (default b) the speed button's place: b = full size after the wrench on the i / pause / wrench
 //   line (Mariano's G35-1), a = P33A's place under the pause at 0.76 of its size (gfx.h gfx_set_speed_place).
+//   P42B item 2: --speed-lit on|off (default on) with a UI theme, the speed button at place b shows the pause's lit face at 2x / 4x
+//   and the HUD buttons' hover light; off = round 7's look (gfx.h gfx_set_speed_lit).
 //   P32C item 6: --list-wheel on|off (default on; SG_APP_P32=off: off) the mouse wheel scrolls the Membership Roster, one notch = one
 //   press of its up / down arrow (host.h HostOptions::list_wheel, bridge.h kPortViewWheelVa); FIX 3: also the routing map's walker
 //   list, the saved-game browser, the character editor's preset picker (modal pumps) and the golfer / staff lists (frame heads)
@@ -725,6 +727,7 @@ struct Options {
   int world_size = 50;             // P38B: --world-size N (play profile only)
   int game_speed = 1;              // P33A item 1: --game-speed 1|2|4
   int speed_place = 1;             // P42B item 1: --speed-place b|a (1 = B, the default; 0 = A, P33A's place)
+  bool speed_lit = true;           // P42B item 2: --speed-lit on|off (on: lit at 2x / 4x and the HUD hover light; off: round 7's look)
   bool list_wheel = true;          // P32C item 6: --list-wheel on|off (SG_APP_P32=off: off)
   bool shot_spread = true;         // P32D item 7: --shot-spread on|off (SG_APP_P32=off: off)
   bool palette_names = true;       // P26B item 3: --palette-names on|off (SG_APP_P26=off: off)
@@ -1983,6 +1986,7 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
   ho.speed_button = o.speed_button;  // P33A item 1: the speed button
   ho.game_speed = o.game_speed;
   portsim::gfx_set_speed_place(o.speed_place);  // P42B item 1: its place (drawing, hit test, tip)
+  portsim::gfx_set_speed_lit(o.speed_lit);      // P42B item 2: its lit face at 2x / 4x and its hover light
   ArrowGlide glide;  // P26A: --arrow-glide on with the frame-head arrow step (the `play` profile)
   if (o.arrow_glide && ho.arrow_head && ho.smooth_camera) {  // the window glides the picture (needs the camera slide)
     ho.glide = &glide;
@@ -2738,7 +2742,8 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
   s += ",\"p40\":{\"ui_pilot\":" + std::to_string(o.ui_pilot) + ",\"ui_theme\":\"" + o.ui_theme_name + "\"}";  // P40, P40B
   s += ",\"p39c\":{\"green_highlight\":" + std::to_string(o.green_highlight ? 1 : 0) + "}";  // P39C
   s += ",\"p33a\":{\"speed_button\":" + std::to_string(o.speed_button ? 1 : 0) + ",\"game_speed\":" + std::to_string(o.game_speed) +
-       ",\"speed_place\":\"" + std::string(o.speed_place == 1 ? "b" : "a") + "\"}";  // P42B item 1
+       ",\"speed_place\":\"" + std::string(o.speed_place == 1 ? "b" : "a") + "\",\"speed_lit\":" + std::to_string(o.speed_lit ? 1 : 0) +
+       "}";  // P42B items 1 and 2
   s += ",\"p22c\":{\"trail_glide\":" + std::to_string(portsim::gfx_trail_glide() ? 1 : 0) + "}";  // P22C fix 3
   {  // P23D fix 1: the grid's frames (kept = the world picture left as it was, drawn = restored and drawn, mismatch = a kept frame
     // whose lines turned out to differ)
@@ -4271,6 +4276,11 @@ bool parse(int argc, char **argv, Options &o) {
     if (a == "--game-speed") {  // P33A item 1 (before the chain too)
       if (!val(v) || (v != "1" && v != "2" && v != "4")) return false;
       o.game_speed = v[0] - '0';
+      continue;
+    }
+    if (a == "--speed-lit") {  // P42B item 2 (before the chain too)
+      if (!val(v) || (v != "on" && v != "off")) return false;
+      o.speed_lit = v == "on";
       continue;
     }
     if (a == "--speed-place") {  // P42B item 1 (before the chain too)

@@ -399,9 +399,11 @@ def make(sdf, uivec_dir, install, root_of, over555):
     # the root = the run's 1x render over what was there, and every speed and state draws differently.
     # P42B item 1 (gfx.h gfx_set_speed_place): the same at both places, A (hud-speed-<n>x under the pause, (105, 590)) and B
     # (hud-speed-b-<n>x, full size after the wrench, (151, 585)), set through uvgame.speedPlace and put back to A at the end.
+    # P42B item 2 (gfx.h gfx_set_speed_lit, uvgame.speedLit): lit on, place B draws "lit" / "lit-hover" at 2x / 4x and the HUD hover
+    # light; lit off, its hover is the "lit" record (round 7's yellow hover). Place A has no lit states (idle / hover either way).
     @need_install
-    @pytest.mark.parametrize("place", [0, 1])
-    def test_game_speed_button(glib, game_records, place):
+    @pytest.mark.parametrize("place,lit", [(0, 0), (1, 0), (1, 1), (0, 1)])
+    def test_game_speed_button(glib, game_records, place, lit):
         if glib.exe_load():
             pytest.skip("no exe image")
         pre = "hud-speed-b-" if place == 1 else "hud-speed-"
@@ -413,8 +415,12 @@ def make(sdf, uivec_dir, install, root_of, over555):
         ps = _hud_state(glib, None)
         try:
             ps.call("uvgame.speedPlace", [place])
+            ps.call("uvgame.speedLit", [lit])
             for k, (speed, over) in enumerate([(sp, ov) for sp in (1, 2, 4) for ov in (0, 1)]):
-                rid, st = f"{pre}{speed}x", "hover" if over else "idle"
+                rid = f"{pre}{speed}x"
+                st = ("lit-hover" if over else "lit") if lit and speed >= 2 else ("hover" if lit else "lit") if over else "idle"
+                if (rid, st) not in idx:
+                    st = "hover" if over else "idle"
                 with _hud_state(glib, None) as s:
                     b = root_of(s)
                     assert s.call("uvgame.drawSpeed", [speed, over]).eax == 0, (speed, over, "theme off drew")
@@ -447,6 +453,7 @@ def make(sdf, uivec_dir, install, root_of, over555):
                 print(f"[{k + 1}/6] {rid} {st}: off and uvgame 10 draw nothing, on = the record at ({x0}, {y0}) PASS", flush=True)
         finally:
             ps.call("uvgame.speedPlace", [0])
+            ps.call("uvgame.speedLit", [0])
             ps.close()
         keys = list(roots)
         for a in range(len(keys)):

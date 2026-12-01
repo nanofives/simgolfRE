@@ -1327,6 +1327,7 @@ constexpr SpeedPlace kSpeedPlaces[2] = {{105.0, 590.0, 0.76, 590}, {151.0, 585.0
 constexpr double kSpeedScaleA = 0.76;
 constexpr int32_t kSpeedW = 800, kSpeedH = 600;  // the 800 x 600 root
 std::atomic<int> g_speed_place{0};               // gfx_set_speed_place (0 = A, the default; 1 = B)
+std::atomic<bool> g_speed_lit{false};            // gfx_set_speed_lit (P42B item 2)
 const SpeedPlace &speed_place() { return kSpeedPlaces[g_speed_place.load(std::memory_order_relaxed) == 1 ? 1 : 0]; }
 struct Rgb {
   double r = 0, g = 0, b = 0;
@@ -3137,6 +3138,9 @@ void gfx_speed_button_centre(int32_t &x, int32_t &y) {
 // P42B item 1 (gfx.h): the speed button's place (0 = A, 1 = B)
 void gfx_set_speed_place(int place) { g_speed_place.store(place == 1 ? 1 : 0, std::memory_order_relaxed); }
 int gfx_speed_place() { return g_speed_place.load(std::memory_order_relaxed); }
+// P42B item 2 (gfx.h)
+void gfx_set_speed_lit(bool on) { g_speed_lit.store(on, std::memory_order_relaxed); }
+bool gfx_speed_lit() { return g_speed_lit.load(std::memory_order_relaxed); }
 
 // P36B fix 3 (gfx.h gfx_golfer_wait_line_shown): whether gfx_golfer_wait_line draws a line for golfer k now
 bool gfx_golfer_wait_line_shown(Ctx &ctx, int32_t k) {

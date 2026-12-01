@@ -1002,7 +1002,14 @@ bool uvg_draw_speed(Gfx &g, Ctx &ctx, int32_t speed, bool over) {
   const bool b = gfx_speed_place() == 1;
   const char *id = speed >= 4 ? (b ? "hud-speed-b-4x" : "hud-speed-4x") : speed >= 2 ? (b ? "hud-speed-b-2x" : "hud-speed-2x")
                                                                                      : (b ? "hud-speed-b-1x" : "hud-speed-1x");
-  return uvg_draw_record(g, ctx, uvg_find(id, over ? "hover" : "idle"), 0, 0);
+  // P42B item 2 (gfx.h gfx_set_speed_lit): on, 2x / 4x draw the lit face ("lit", "lit-hover" under the cursor) and the hover is the
+  // HUD buttons' hover light; off, the hover is drawn in the lit paint (round 7's yellow hover, place B's "lit" state). A scene
+  // without those states (place A) draws its idle / hover.
+  const bool lit_on = gfx_speed_lit();
+  const char *st = lit_on && speed >= 2 ? (over ? "lit-hover" : "lit") : over ? (lit_on ? "hover" : "lit") : "idle";
+  int32_t i = uvg_find(id, st);
+  if (i < 0) i = uvg_find(id, over ? "hover" : "idle");
+  return uvg_draw_record(g, ctx, i, 0, 0);
 }
 
 // ------------------------------------------------------------------------------------------------ test entries
@@ -1146,6 +1153,11 @@ void a_speed_place(Ctx &, const uint32_t *a, Ret &r) {
   r.set_i32(gfx_speed_place());
   gfx_set_speed_place(i32(a[0]));
 }
+// uvgame.speedLit(on): gfx_set_speed_lit (P42B item 2); returns the setting before
+void a_speed_lit(Ctx &, const uint32_t *a, Ret &r) {
+  r.set_i32(gfx_speed_lit() ? 1 : 0);
+  gfx_set_speed_lit(a[0] != 0);
+}
 // uvgame.time(i, scale_x1000, reps): the mean wall time of record i's render over its bounds at scale / 1000, microseconds
 void a_time(Ctx &, const uint32_t *a, Ret &r) {
   const std::string t = uvg_run_text({i32(a[0])}, 0, 0);
@@ -1172,6 +1184,7 @@ const FuncDef kFuncs[] = {
     {"uvgame.drawSprite", "default", "int", 4, 0, a_draw_sprite, &g_negctl_uvgame},
     {"uvgame.drawSpeed", "default", "int", 2, 0, a_draw_speed, &g_negctl_uvgame},
     {"uvgame.speedPlace", "default", "int", 1, 0, a_speed_place, &g_negctl_uvgame},
+    {"uvgame.speedLit", "default", "int", 1, 0, a_speed_lit, &g_negctl_uvgame},
     {"uvgame.time", "default", "int", 3, 0, a_time, &g_negctl_uvgame},
     {"uvgame.sprites", "default", "int", 2, 0, a_sprites, &g_negctl_uvgame},
     {"uvgame.spriteRun", "default", "int", 4, 0, a_sprite_run, &g_negctl_uvgame},

@@ -357,6 +357,6 @@ title	title.load	8	log/roadmap/P41/work8/title/title.load.json
 title	title.play	8	log/roadmap/P41/work8/title/title.play.json
 title	title.sandbox	8	log/roadmap/P41/work8/title/title.sandbox.json
 title	title.tutorial	8	log/roadmap/P41/work8/title/title.tutorial.json
-hud_palettes	hud-speed-b-1x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item1
-hud_palettes	hud-speed-b-2x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item1
-hud_palettes	hud-speed-b-4x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item1
+hud_palettes	hud-speed-b-1x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item2
+hud_palettes	hud-speed-b-2x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item2
+hud_palettes	hud-speed-b-4x	P42	re/tools/uivec/areas/hud_palettes/p42_speed.py item2

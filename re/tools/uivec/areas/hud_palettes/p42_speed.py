@@ -19,7 +19,8 @@ States (one base, paint-only alterations: states.py derives them as exact patche
           hud-info 600,250 and hud-tools 600,350 drawn there, the 650 column never); lit = the pause's lit face (the paused blink's
           yellow, cell 650,300, hud-pause's approved yellow body) at 2x / 4x; lit-hover = lit + (hover - idle), the hover's lightening
           applied to the lit paint (no art exists for it: the original draws the blink after the hover, so the yellow hides it).
-          1x has no lit states.
+          The port lights 2x / 4x only; 1x carries the lit states too because --speed-lit off draws round 7's look (the hover
+          in the yellow lit paint) from them.
 
     py -3.12 p42_speed.py item1|item2 [--judge]
 writes re/tools/uivec/scenes/hud_palettes/hud-speed-b-<1x|2x|4x>.json (+ the manifest rows); --judge: the comparison sheets in
@@ -176,9 +177,8 @@ def states_for(item, n):
         return {"idle": (tan, "the tray's tan light"), "hover": (yel, "the pause's yellow light (round 7's hover)")}
     hov, _ = hover_fill()
     out = {"idle": (tan, "the tray's tan light"), "hover": (hov, "the light measured on the pause's hover cell (600,300)")}
-    if n > 1:
-        out["lit"] = (yel, "the pause's lit face (the paused blink's yellow)")
-        out["lit-hover"] = (lit_hover(yel, tan, hov), "lit + the hover's lightening")
+    out["lit"] = (yel, "the pause's lit face (the paused blink's yellow)")
+    out["lit-hover"] = (lit_hover(yel, tan, hov), "lit + the hover's lightening")
     return out
 
 
