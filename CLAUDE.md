@@ -351,5 +351,11 @@ every committed patch against the anchors.
 Workspace policy (`..\CLAUDE.md`): read-only surveys go to the account2 worker via `delegate.ps1`.
 Ghidra MCP, Frida, builds, game runs, tracker writes stay local.
 
+## log/ backup
+`log/` is gitignored here (except log/diff). Since 2026-12-01 its notes, scripts, tables, patches and small logs (text files up to 1 MB,
+`.log` / `.out` up to 256 KB) go to the PRIVATE repo nanofives/simgolfRE-log: `py -3.12 scripts/log_backup.py` (git dir `.log-backup.git`,
+work tree `log/`; nightly task "SimGolf log backup" 03:30 on LIVING-PC). Run outputs, recordings, pictures and saves are NOT backed up.
+Restore a file: `git --git-dir=.log-backup.git --work-tree=log checkout HEAD -- <path under log>`. Never add the public repo as its remote.
+
 ## Happy info pane
 Keep `.happy/project-info.json` current when a standing fact changes (status, counts, key dates).
