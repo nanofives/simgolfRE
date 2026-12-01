@@ -229,6 +229,15 @@ uint64_t gfx_popup_warp_pushes();  // widened popups opened (session.json p30a)
 // grid's and the panel's right border) moves 0x12 (18 - L) columns left and the columns it leaves show the course. Drawing only
 // (the layer's pixels; the root and the GameState are never written). Off (the default): the original's drawing.
 void gfx_set_card_width(Ctx &ctx, bool on);
+// P42C item 2 (decision G35-5, log/roadmap/P42/P42C_notes.md; app option --strip-under-panel, default hide). The golfer strip (the
+// smiley faces with their hole badges, P6_Hud, its own layer kGfxLayerStrip) lies under the panel the radial menu's people
+// buttons open; drawGolferActionPanel's art (the shot panel) ends short of the frame's right edge, so the strip's last faces showed
+// right of it, at the strip's place beside the HUD's control cluster (Mariano's picture: faces and badges "0 10 11" beside the
+// shot panel). On, with the HUD layer capture on: a frame in which drawGolferActionPanel drew publishes the strip's layer with no
+// pixel, and its text runs and text patches are dropped (no click lands on it either). Drawing only (the layer's pixels; the root
+// and the GameState are never written). Off (the default): the strip as drawn.
+void gfx_set_strip_hide_action(Ctx &ctx, bool on);
+uint64_t gfx_strip_hidden();  // publishes whose strip layer it emptied (session.json p42c)
 // P32B item 2 (log/roadmap/P32/P32B_notes.md; app option --plate-clip, default on, SG_APP_P32=off: off). drawMatchScoreboard writes
 // each name at x 0x140 on its plate with no clip (a name whose width in g_font51b360 is above 0x73 is drawn in g_fontRef_519fd8,
 // still unclipped), so a long name runs past the plate's right end onto the hole grid. On: the name keeps only the letters whose

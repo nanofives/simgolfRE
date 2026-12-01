@@ -21,6 +21,7 @@
 //   7 drawCenteredText / drawTextWithColor leave the target's Widget_setQuad words alone (roadmap S2.10, U-1293)
 //   8 (P41 feedback1 item 13) hud_diff leaves out a blend that left its pixel's word unchanged (a half-bright over black: the event
 //     message's backdrop missing over the off-map ground)
+//   9 (P42C item 2) hud_publish keeps the golfer strip's layer under the golfer action panel (gfx_set_strip_hide_action on)
 #if defined(_MSC_VER) && !defined(_CRT_SECURE_NO_WARNINGS)
 #define _CRT_SECURE_NO_WARNINGS
 #endif
@@ -1412,6 +1413,7 @@ void hud_pieces_publish(Gfx &g, GfxHudFrame &f) {
 // outside it; a carried capture publishes the last layered frame's base and layers with the screen's drawing since that frame as
 // the centred layer after them (nothing when a 2D write has covered the whole root since: no terrain under it); after every
 // layered publish the capture is carried (hud_carry_arm) until the next frame starts.
+static std::atomic<uint64_t> g_strip_hidden{0};  // P42C item 2: publishes whose strip layer gfx_set_strip_hide_action emptied
 static void hud_publish(Gfx &g) {
   Gfx::HudCapture &c = g.hud;
   if (!c.on) return;
@@ -1460,6 +1462,19 @@ static void hud_publish(Gfx &g) {
             }
       }
       sl.strip_x = xr;
+      // P42C item 2 (gfx.h gfx_set_strip_hide_action): under the golfer action panel the strip shows nothing; its runs and patches
+      // (this frame's, the only ones that name its index) go with it. Negative control gfx 9: the strip as drawn.
+      if (g.strip_hide_action && c.action_panel && SG_NEGCTL(g_negctl_gfx) != 9) {
+        const int32_t si = static_cast<int32_t>(&sl - f.layers.data());
+        std::fill(sl.px.begin(), sl.px.end(), GfxLayerPx{});
+        std::vector<Gfx::TextCapture::Run> &live = g.text.live;
+        live.erase(std::remove_if(live.begin(), live.end(),
+                                  [&](const Gfx::TextCapture::Run &r) { return r.info.target == 0 && r.info.layer == si; }),
+                   live.end());
+        std::vector<GfxTextLayerPatch> &pp = g.text.patches_pending;
+        pp.erase(std::remove_if(pp.begin(), pp.end(), [&](const GfxTextLayerPatch &q) { return q.layer == si; }), pp.end());
+        g_strip_hidden.fetch_add(1, std::memory_order_relaxed);
+      }
     }
   } else {
     f.none = c.depth > 0 ? 2 : 1;
@@ -1471,6 +1486,7 @@ static void hud_publish(Gfx &g) {
   if (c.depth > 0) c.aborted = true;
   c.layers.clear();
   c.any = false;
+  c.action_panel = false;  // P42C item 2
   c.cur = -1;
   const bool arm = c.modal && !f.empty();
   c.published = std::move(f);
@@ -2598,6 +2614,11 @@ void gfx_set_plate_clip(Ctx &ctx, bool on) {
 void gfx_set_card_width(Ctx &ctx, bool on) {
   if (Gfx *g = gfx(ctx)) g->card_width = on;
 }
+// P42C item 2 (gfx.h gfx_set_strip_hide_action)
+void gfx_set_strip_hide_action(Ctx &ctx, bool on) {
+  if (Gfx *g = gfx(ctx)) g->strip_hide_action = on;
+}
+uint64_t gfx_strip_hidden() { return gfxb::g_strip_hidden.load(std::memory_order_relaxed); }
 // P26B item 3 (gfx.h gfx_set_palette_names)
 void gfx_set_palette_names(Ctx &ctx, bool on) {
   if (Gfx *g = gfx(ctx)) g->palette_names = on;

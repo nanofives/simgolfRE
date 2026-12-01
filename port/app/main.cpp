@@ -101,6 +101,10 @@
 //   columns and the total) as wide as the course: L < 18 holes keep L hole columns, the total column and the panel's right border move
 //   in by 0x12 per missing hole and the course shows where they were (HUD layer capture only; gfx.h gfx_set_card_width; drawing only;
 //   log/roadmap/P26/P26E_notes.md)
+//   P42C item 2: --strip-under-panel hide|show (default hide; SG_APP_P42=off: show) the golfer strip's faces and hole badges are not
+//   shown while drawGolferActionPanel (the shot panel) is up: its art ends short of the frame's right edge and the strip's last faces
+//   showed right of it (decision G35-5; HUD layer capture only; gfx.h gfx_set_strip_hide_action; drawing only;
+//   log/roadmap/P42/P42C_notes.md)
 //   P32B item 2: --plate-clip on|off (default on; SG_APP_P32=off: off) the match scorecard's names keep only the letters that fit whole
 //   inside their plates, nothing after them (drawMatchScoreboard draws them unclipped; gfx.h gfx_set_plate_clip; drawing only;
 //   log/roadmap/P32/P32B_notes.md)
@@ -676,6 +680,7 @@ struct Options {
   bool popup_fit = true;           // P30A item 2: --popup-fit on|off (SG_APP_P30=off: off)
   bool pair_cover = true;          // P32E fix 4: --pair-cover on|off (SG_APP_P32=off: off)
   bool card_width = true;          // P26E fix 2: --card-width on|off (SG_APP_P26=off: off)
+  bool strip_hide_action = true;   // P42C item 2: --strip-under-panel hide|show (SG_APP_P42=off: show)
   bool plate_clip = true;          // P32B item 2: --plate-clip on|off (SG_APP_P32=off: off)
   bool lot_box = true;             // P33B item 6: --lot-box on|off (SG_APP_P33=off: off)
   bool results_layers = true;      // P34B: --results-layers on|off (SG_APP_P34=off: off)
@@ -1489,6 +1494,7 @@ int run_live_trace(const Options &o_in, AppFiles &files, const fs::path &rec) {
       if (ok && o.popup_fit) portsim::gfx_set_popup_fit(*ctx, true);  // P30A item 2
       if (ok && o.pair_cover) portsim::gfx_set_pair_cover(*ctx, true);  // P32E fix 4
       if (ok && o.card_width) portsim::gfx_set_card_width(*ctx, true);  // P26E fix 2
+      if (ok && o.strip_hide_action) portsim::gfx_set_strip_hide_action(*ctx, true);  // P42C item 2
       if (ok && o.plate_clip) portsim::gfx_set_plate_clip(*ctx, true);  // P32B item 2
       if (ok && o.lot_box) portsim::gfx_set_lot_box(*ctx, true);  // P33B item 6
       if (ok && o.palette_names) portsim::gfx_set_palette_names(*ctx, true);  // P26B item 3
@@ -1797,6 +1803,7 @@ LiveOut live_run(const Options &o, AppFiles &files, LiveSession &session, const 
     if (o.negctl != "p30a-no-warp") portapp::Translator::set_point_warp(&portsim::gfx_popup_warp);
   }
   if (o.card_width) portsim::gfx_set_card_width(*ctx, true);  // P26E fix 2: the match scorecard as wide as the course (gfx.h; drawing only)
+  if (o.strip_hide_action) portsim::gfx_set_strip_hide_action(*ctx, true);  // P42C item 2: no strip under the shot panel (gfx.h; drawing only)
   if (o.plate_clip) portsim::gfx_set_plate_clip(*ctx, true);  // P32B item 2: the scorecard's names inside their plates (gfx.h; drawing only)
   if (o.lot_box) portsim::gfx_set_lot_box(*ctx, true);  // P33B item 6: the lot panel as wide as its lines (gfx.h; drawing only)
   if (o.pair_cover) portsim::gfx_set_pair_cover(*ctx, true);  // P32E fix 4: the pair select gets the screen bands (gfx.h; drawing only)
@@ -2571,6 +2578,8 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
          ",\"paints\":" + std::to_string(hover_paints) + ",\"confirms\":" + std::to_string(hs.confirms) + "}";
   }
   s += ",\"p11d\":{\"undo_keys\":" + std::to_string(o.undo_keys ? 1 : 0) + "}";  // P11D
+  s += ",\"p42c\":{\"strip_under_panel\":\"" + std::string(o.strip_hide_action ? "hide" : "show") + "\",\"strip_hidden\":" +
+       std::to_string(portsim::gfx_strip_hidden()) + "}";  // P42C item 2
   s += ",\"p22d\":{\"golfer_list\":\"" + std::string(o.list_wide ? "wide" : "four") + "\",\"meter_tips\":" +
        std::to_string(o.meter_tips ? 1 : 0) + "}";  // P22D fixes 2 and 3
   s += ",\"p32c_app\":{\"explain_tips\":" + std::to_string(o.explain_tips ? 1 : 0) + ",\"list_wheel\":" +
@@ -4015,6 +4024,11 @@ bool parse(int argc, char **argv, Options &o) {
       o.world_size = static_cast<int>(n);
       continue;
     }
+    if (a == "--strip-under-panel") {  // P42C item 2 (before the chain too: C1061)
+      if (!val(v) || (v != "hide" && v != "show")) return false;
+      o.strip_hide_action = v == "hide";
+      continue;
+    }
     if (a == "--green-highlight") {  // P39C (before the chain too: C1061)
       if (!val(v) || (v != "on" && v != "off")) return false;
       o.green_highlight = v == "on";
@@ -4628,6 +4642,8 @@ int main(int argc, char **argv) {
     if (!std::strcmp(ep, "off")) o.green_highlight = false;  // P39C
   if (const char *ep = std::getenv("SG_APP_P40"))  // P40B: the vector UI theme off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.ui_theme_name = "off";
+  if (const char *ep = std::getenv("SG_APP_P42"))  // P42: the round's app changes off (port/test/conftest.py); flags win
+    if (!std::strcmp(ep, "off")) o.strip_hide_action = false;  // P42C item 2
   if (const char *ep = std::getenv("SG_APP_P30"))  // P30: the play-test leftovers' app changes off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.popup_fit = false;  // P30A item 2
   if (const char *ep = std::getenv("SG_APP_P12"))  // P12: motion at the display's rate off (port/test/conftest.py); flags win

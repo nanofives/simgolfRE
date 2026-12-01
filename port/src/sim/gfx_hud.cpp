@@ -2049,6 +2049,7 @@ void b_action_panel(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
     stretch(imgs + off + 0x2cu * static_cast<uint32_t>(fa), masks + 0x2cu * static_cast<uint32_t>(fc), k);
   };
   call(g, ctx, "Surface_stretchBlit", {va(ctx, GSO(g_sprites541a18, 0xdc)), va(ctx, GSO(g_sprites58b390, 0xdc)), root, 0xd6, 0x1da, 0});
+  if (g.hud.on) g.hud.action_panel = true;  // P42C item 2 (gfx.h gfx_set_strip_hide_action): the strip under this panel is hidden
   const int32_t h = static_cast<int32_t>(cm::call_peer(ctx, "hitGolferPanel435f00", {a[0], a[1]}).eax);
   if (h != -1) {
     const uint32_t im = imgs + 0xb0u * static_cast<uint32_t>(h);

@@ -178,6 +178,7 @@ class Gfx {
   bool pair_cover = false;  // P32E fix 4 (gfx.h gfx_set_pair_cover): the golfer pair select's frame holds no terrain picture
   int pair_frame = 0, back_pair = 0;  // P32E fix 4: the root / the back buffer holds the pair select (set by its cover drop)
   bool card_width = false;  // P26E fix 2 (gfx.h gfx_set_card_width): the match scorecard as wide as the course's holes
+  bool strip_hide_action = false;  // P42C item 2 (gfx.h gfx_set_strip_hide_action): no golfer strip under the golfer action panel
   bool plate_clip = false;  // P32B item 2 (gfx.h gfx_set_plate_clip): the match scorecard's names end inside their plates
   bool lot_box = false;  // P33B item 6 (gfx.h gfx_set_lot_box): the Buy Land lot panel as wide as its lines
   bool results_layers = false;  // P34B (gfx.h gfx_set_results_layers): results.begin closes the open panel layer
@@ -204,6 +205,7 @@ class Gfx {
     int depth = 0;            // nested scopes: only the outermost opens and closes a layer
     int32_t cur = -1;         // the open layer's id, -1 between layers
     bool any = false;         // a layer opened since the last publish (base and mark are valid)
+    bool action_panel = false;  // P42C item 2: drawGolferActionPanel drew since the last publish (gfx_hud.cpp b_action_panel)
     bool aborted = false;     // a Window::refreshFull ran inside a layer: its close makes no layer
     std::vector<uint16_t> base, mark;  // the root before the first layer; the root at the last layer boundary
     uint32_t gen = 0;         // blend records of the open layer: valid where rec_gen == gen
