@@ -2485,5 +2485,5 @@ Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI
   the on-screen SimFoto unchanged). Item 6: the camera range starts from the grid's edges and each view side keeps its own margin, so
   black shows at zoom 4 and 8 too; `--camera-margin` default 192 (32 gives the earlier limits exactly, accepted up to 300),
   constant `kCameraBoundMargin` in camera_range.h. Candidate sheet log/roadmap/P42/P42A_6_margin_candidates_1920x1080.png
-  (32 / 96 / 192 / 288); his pick of the value is open. Published c9f33e7e: fast check x64 0 errors, test_static 7, segments
+  (32 / 96 / 192 / 288); he picked "Keep 192" (2026-12-02). Published c9f33e7e: fast check x64 0 errors, test_static 7, segments
   205 / 205, SMOKE OK, test_camera_bound_p31a 29, test_p19d_bulletin_photos 5; LAN + GitHub release.
