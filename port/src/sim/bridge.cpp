@@ -419,7 +419,8 @@ int32_t wide_view_margin_w2s(Ctx &ctx) { return g_defect_w2s_wide ? 0 : (view_wi
 
 // ------------------------------------------------------------------------------------------------ the camera's range (P31A)
 int g_defect_camera_bound_zoom = 1;  // mainLoop.cameraBoundByZoom
-int32_t g_camera_bound_margins[4] = {kCameraBoundMargin, kCameraBoundMargin, kCameraBoundMargin, kCameraBoundBottom};
+int32_t g_camera_bound_margins[4] = {kCameraBoundMargin, kCameraBoundMargin, kCameraBoundMargin,
+                                     camera_bound_bottom(kCameraBoundMargin)};  // P42A item 6
 int32_t g_camera_bound_extra_pct = kCameraBoundExtraPct;  // P34A
 const int32_t g_camera_bound_pin_margins[4] = {kCameraBoundMarginP31A, kCameraBoundMarginP31A, kCameraBoundMarginP31A,
                                               kCameraBoundBottom};  // P42A item 1: the zoom 1 rule's (P31A's)
@@ -473,8 +474,6 @@ CameraRange camera_range(Ctx &ctx) {
   auto wider = [](int32_t margin, int32_t half) { return margin + (half - margin) * g_camera_bound_extra_pct / 100; };
   const int32_t Mx[4] = {wider(g_camera_bound_margins[0], Vw / 2), wider(g_camera_bound_margins[1], 300),
                          wider(g_camera_bound_margins[2], Vw / 2), wider(g_camera_bound_margins[3], 300)};
-  // the pass below: P31A's margins first (the zoom 1 rule; P42A item 1: g_camera_bound_pin_margins, so a wider range margin does
-  // not move the pin), then the range's (g_camera_bound_margins widened by P34A)
   const int32_t *M = g_camera_bound_pin_margins;
   int32_t m[4] = {0, 0, 0, 0};  // margins in tiles: x low, x high, y low, y high
   auto fits = [&](const int32_t *t) {
@@ -490,13 +489,9 @@ CameraRange camera_range(Ctx &ctx) {
     return true;
   };
   bool small[2] = {false, false};  // the land is smaller than the view on this axis
-  // P34A: two passes. P31A's margins decide `small` (the land smaller than the view: the camera pinned to its centre, as before);
-  // the wider margins give the range
-  for (int pass = 0; pass < 2; ++pass) {  // P42A item 1: always both (with g_camera_bound_extra_pct 0, Mx = the range margins)
-  if (pass == 1) {
-    M = Mx;
-    m[0] = m[1] = m[2] = m[3] = 0;
-  }
+  // pass 0: P31A's margins from the land's box inward decide `small` (the land smaller than the view: the camera pinned to its
+  // centre, as before; g_camera_bound_pin_margins, so a wider range margin does not move the pin)
+  {
   bool grew = true;
   while (grew) {
     grew = false;
@@ -511,9 +506,68 @@ CameraRange camera_range(Ctx &ctx) {
         grew = true;
         break;
       }
-      if (pass == 0 && (i < 2 ? x0 + t[0] > x1 - t[1] : y0 + t[2] > y1 - t[3])) small[i / 2] = true;
+      if (i < 2 ? x0 + t[0] > x1 - t[1] : y0 + t[2] > y1 - t[3]) small[i / 2] = true;
     }
   }
+  }
+  // pass 1 (P42A item 6): the range, with the range margins (g_camera_bound_margins widened by P34A). Each view side checks the land
+  // corner that is extreme on that side (found from the land's centre), seen from the range corner nearest to it, and keeps at
+  // least its margin of black between that corner and the view's edge. The margins start at the grid's edges (the camera may pass
+  // the land's box: until item 6 they started at the box, which held zoom 4 / 8 to the box whatever the margin) and grow inward
+  // one tile at a time, the smallest first, while every side keeps its margin. A side short of its margin even with the camera at
+  // the grid's edge stays there. At G34's 32 this gives item 1's ranges (log/roadmap/P42/P42A_work/mm5.py: 0 of 48 zoom /
+  // rotation / width cases differ).
+  M = Mx;
+  const int32_t N1 = world_last(ctx);
+  int32_t side[4] = {0, 0, 0, 0};  // the land corner (index into c below) on the view's left, top, right and bottom
+  {
+    const int32_t cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
+    const int32_t u[4] = {x0, x1 + 1, x1 + 1, x0}, v[4] = {y0, y0, y1 + 1, y1 + 1};
+    int32_t X[4], Y[4];
+    for (int k = 0; k < 4; ++k) corner_offset2(rot, Z, u[k], v[k], cx, cy, X[k], Y[k]);
+    for (int k = 1; k < 4; ++k) {
+      if (X[k] < X[side[0]]) side[0] = k;
+      if (Y[k] < Y[side[1]]) side[1] = k;
+      if (X[k] > X[side[2]]) side[2] = k;
+      if (Y[k] > Y[side[3]]) side[3] = k;
+    }
+  }
+  auto side_ok = [&](const int32_t *t, bool ok[4]) {
+    const int32_t lx = x0 + t[0], hx = x1 - t[1], ly = y0 + t[2], hy = y1 - t[3];
+    const int32_t c[4][4] = {{x0, y0, lx, ly}, {x1 + 1, y0, hx, ly}, {x1 + 1, y1 + 1, hx, hy}, {x0, y1 + 1, lx, hy}};
+    for (int s = 0; s < 4; ++s) {
+      const int32_t *k = c[side[s]];
+      int32_t X2 = 0, Y2 = 0;
+      corner_offset2(rot, Z, k[0], k[1], k[2], k[3], X2, Y2);
+      ok[s] = s == 0 ? X2 >= -(Vw - 2 * M[0]) : s == 1 ? Y2 >= -(600 - 2 * M[1]) : s == 2 ? X2 <= Vw - 2 * M[2] : Y2 <= 600 - 2 * M[3];
+    }
+  };
+  m[0] = -x0;
+  m[1] = -(N1 - x1);
+  m[2] = -y0;
+  m[3] = -(N1 - y1);
+  bool skip[4];
+  side_ok(m, skip);
+  for (bool &b : skip) b = !b;  // short of its margin at the grid's edge: that side stays at the edge
+  bool grew = true;
+  while (grew) {
+    grew = false;
+    int order[4] = {0, 1, 2, 3};
+    for (int i = 1; i < 4; ++i)
+      for (int j = i; j > 0 && m[order[j]] < m[order[j - 1]]; --j) std::swap(order[j], order[j - 1]);
+    for (int i : order) {
+      int32_t t[4] = {m[0], m[1], m[2], m[3]};
+      ++t[i];
+      const int32_t lx = x0 + t[0], hx = x1 - t[1], ly = y0 + t[2], hy = y1 - t[3];
+      if (lx > hx || ly > hy || lx < 0 || ly < 0 || hx > N1 || hy > N1) continue;
+      bool ok[4];
+      side_ok(t, ok);
+      if ((ok[0] || skip[0]) && (ok[1] || skip[1]) && (ok[2] || skip[2]) && (ok[3] || skip[3])) {
+        m[i] = t[i];
+        grew = true;
+        break;
+      }
+    }
   }
   r.lo[0] = x0 + m[0];
   r.hi[0] = x1 - m[1];
@@ -882,6 +936,16 @@ void a_view_double(Ctx &c, const uint32_t *a, Ret &r) {
   r.set_i32(view_click_double(c) ? 1 : 0);
 }
 
+// Test-only (P42A item 6): sets the camera bound's range margins as the app's --camera-margin does (arg 0 the side margin, the
+// bottom camera_bound_bottom of it; a negative arg leaves them) and returns the side margin in force
+void a_camera_margin(Ctx &, const uint32_t *a, Ret &r) {
+  if (S(a, 0) >= 0) {
+    for (int i = 0; i < 3; ++i) g_camera_bound_margins[i] = S(a, 0);
+    g_camera_bound_margins[3] = camera_bound_bottom(S(a, 0));
+  }
+  r.set_i32(g_camera_bound_margins[0]);
+}
+
 int g_negctl_none = 0;
 const FuncDef kFuncs[] = {
     {"worldToScreen", "default", "int", 5, 0, a_world_to_screen, &g_negctl_world_to_screen},
@@ -891,6 +955,7 @@ const FuncDef kFuncs[] = {
     {"bridge.playSoundAtScripted", "default", "int", 5, 0x027F, a_play_sound_at_scripted, &g_negctl_none},
     {"bridge.viewWidth", "default", "int", 1, 0, a_view_width, &g_negctl_none},
     {"bridge.viewDouble", "default", "int", 1, 0, a_view_double, &g_negctl_none},
+    {"bridge.cameraMargin", "default", "int", 1, 0, a_camera_margin, &g_negctl_none},   // P42A item 6 (test-only)
 };
 }  // namespace
 

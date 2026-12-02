@@ -21,10 +21,21 @@ extern int g_defect_camera_bound_zoom;
 // P42A item 1 (G34-3, Mariano 2026-12-01: "black beyond the land: 32 units (was 16)"): the left, top and right margin. The bottom
 // margin and the zoom 1 rule stay as P31A built them (G34-1 / G34-2): both keep P31A's 16 (kCameraBoundMarginP31A). The app's
 // --camera-margin <units> sets the three margins (16 = P31A's).
-constexpr int32_t kCameraBoundMargin = 32;
+// P42A item 6 (Mariano 2026-12-01, "I also want more black": 32 showed only at zoom 2): the default goes to 192 (the middle of the
+// candidates 96 / 192 / 288, log/roadmap/P42/P42A_6_margin_candidates_1920x1080.png), and the range may now pass the land's box
+// (camera_range's second pass grows from the grid's edges): at zoom 4 / 8 the camera's centre stopped on the land's box before, so no
+// margin could show more black there. The bottom margin follows the side margins above G34's 32 unit for unit
+// (camera_bound_bottom), so the land's bottom corner still clears the bottom HUD band by the same amount it did at 32 plus the
+// added black; at 32 every limit is item 1's (0 of 48 zoom / rotation / width cases differ in the model).
+constexpr int32_t kCameraBoundMargin = 192;
+constexpr int32_t kCameraBoundMarginG34 = 32;  // item 1's value (G34-3): its bottom margin is P31A's 142
 constexpr int32_t kCameraBoundMarginP31A = 16;
 // the bottom band's panels start at y 0x1da (the panels' art top: log/roadmap/P27/P27A_notes.md section 10), 600 - 0x1da = 126 units
 constexpr int32_t kCameraBoundBottom = 600 - 0x1da + kCameraBoundMarginP31A;
+// the range's bottom margin for side margin `margin` (P42A item 6): P31A's 142 up to 32, then 142 + (margin - 32)
+constexpr int32_t camera_bound_bottom(int32_t margin) {
+  return kCameraBoundBottom + (margin > kCameraBoundMarginG34 ? margin - kCameraBoundMarginG34 : 0);
+}
 extern int32_t g_camera_bound_margins[4];  // left, top, right, bottom (800-space units); the range's margins (P34A widens them)
 // P42A item 1: the margins that decide the zoom 1 rule (an axis on which the land is smaller than the view is pinned to the land's
 // centre): P31A's, whatever g_camera_bound_margins holds, so the pin stays where P31A put it

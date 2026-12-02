@@ -186,6 +186,8 @@
 //   P31B item 7: --early-world on|off (default on; SG_APP_P31=off: off; needs --arrow-glide and the world thread) the frame an
 //   arrow's glide start woke hands its world to the window at renderSpriteQueue's end, before its HUD is drawn (the last
 //   present's HUD layers over it), so the first move starts that much sooner (host.h HostOptions::early_world)
+//   P42A item 6: --camera-margin defaults to 192 (candidates 96 / 192 / 288; item 1's 32 gives item 1's limits), up to 300; the
+//   range may pass the land's box and the bottom margin follows the side margins above 32 (camera_range.h camera_bound_bottom)
 //   P42A item 1 (G34-3): --camera-margin <units> (default 32; P31A's 16) the black band mainLoop.cameraBoundByZoom leaves beyond the
 //   land's left, top and right corners (800-space units; camera_range.h); the bottom margin and the zoom 1 pin stay as built
 //   P42A item 4 (G34-6 "a BMP only"): --photo-files on|off (default on; SG_APP_P42=off: off) the shot narration's photo (key 0x79
@@ -709,7 +711,7 @@ struct Options {
   bool explain_tips = true;        // P32C items 3 / 5 / 8: --explain-tips on|off (SG_APP_P32=off: off)
   bool photo_files = true;         // P42A item 4: --photo-files on|off (SG_APP_P42=off: off)
   bool photo_banner = true;        // P32A item 9: --photo-banner on|off (SG_APP_P32=off: off)
-  int camera_margin = portsim::kCameraBoundMargin;  // P42A item 1: --camera-margin <units> (G34-3: 32; P31A's 16)
+  int camera_margin = portsim::kCameraBoundMargin;  // P42A items 1 / 6: --camera-margin <units> (192; G34-3's 32; P31A's 16)
   bool speed_button = true;        // P33A item 1: --speed-button on|off (SG_APP_P33=off: off)
   bool caps_shortcuts = true;      // P34A item 4: --caps-shortcuts on|off (SG_APP_P34=off: off)
   bool slide_cache = true;         // P35A: --slide-cache on|off (SG_APP_P35=off: off)
@@ -1974,6 +1976,7 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
     }
     // P42A item 1 (G34-3): the black the camera bound leaves beyond the land's left, top and right corners (--camera-margin)
     for (int i = 0; i < 3; ++i) portsim::g_camera_bound_margins[i] = o.camera_margin;
+    portsim::g_camera_bound_margins[3] = portsim::camera_bound_bottom(o.camera_margin);  // P42A item 6: the bottom follows above 32
     // development (P35C's A / B): SG_P35_GRID=0 puts mainLoop.gridEdgeCorners back to the original's 1 for this run
     if (std::getenv("SG_P35_GRID") && std::atoi(std::getenv("SG_P35_GRID")) == 0) {
       const int k = portsim::defect_find("mainLoop.gridEdgeCorners");
@@ -4234,7 +4237,7 @@ bool parse(int argc, char **argv, Options &o) {
       if (!val(v)) return false;
       char *end = nullptr;
       const long u = std::strtol(v.c_str(), &end, 10);
-      if (end == v.c_str() || *end != 0 || u < 0 || u > 200) return false;
+      if (end == v.c_str() || *end != 0 || u < 0 || u > 300) return false;   // P42A item 6: up to 300 (zoom 2 keeps a range)
       o.camera_margin = static_cast<int>(u);
       continue;
     }
