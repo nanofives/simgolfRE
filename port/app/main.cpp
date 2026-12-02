@@ -2381,117 +2381,134 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
   const UINT msg_shot = RegisterWindowMessageW(L"SimGolfPort.P14Shot");  // P14A: the harness's capture of the GPU picture
   const char *shot_dir = std::getenv("SG_P14_SHOT");
   // P42A item 4 (G34-6, --photo-files): the SimFoto photo files. The sim's drop simFoto.save queues (gfx.h gfx_push_photo_request)
-  // a logical name and a rectangle in 800-space units; both photos are taken while the game holds in a modal wait, so 300 ms later
-  // the presenter's next picture (Presenter::gpu_shot, the GPU compositor's back buffer) shows the frame, which is cropped to the
-  // rectangle at the window's resolution and written as a 24-bit .bmp through the data directory's files (never the install).
-  // Without the GPU compositor nothing is written (stderr says so). The narration's photo is cut from the picture its modal wait
-  // showed (simFoto.grab, kept in photo_held): its save key ends the wait, and the next picture has no frame. A photo shows what the
-  // window showed, HUD panels over the frame included (the original's file is cut from the root before its HUD pass).
+  // a logical name and a rectangle in 800-space units; both photos are taken while the game holds in a modal wait, so 300 ms after
+  // the request the presenter holds the frame that shows it. P42A item 5 (Mariano: "remove UI on the photos"): the picture is the
+  // presenter's picture without the interface (Presenter::render_photo: the world layer, the frame's base, the centred layers with
+  // their runs: the SimFoto frame's border, lines and date, the golfers' names), never a HUD panel layer (title, meters, bottom
+  // band, panels, the speed button), the cursor's tool previews, the tee lines or the overlay. The
+  // rectangle is cut at the window's resolution (the 800 frame centred at 600 units of height, side columns included) and written
+  // as a 24-bit .bmp through the data directory's files (never the install). The narration's photo is cut from the picture taken
+  // while its modal wait showed the frame (simFoto.grab, kept in photo_held): its save key ends the wait, and the next picture
+  // has no frame. Item 4's window picture (Presenter::gpu_shot, HUD included): SG_P42A_PHOTO_WINDOW=1 (development).
   struct PhotoPending {
     portsim::GfxPhotoRequest r;
     int64_t t = 0;
-    std::string tmp;
   };
   std::vector<PhotoPending> photo_q;
-  int photo_n = 0;
-  std::string photo_held;  // the kept picture of the last grab (simFoto.grab), cut by a held save
-  auto photo_tick = [&]() {
-    portsim::GfxPhotoRequest r;
-    while (portsim::gfx_take_photo_request(r)) photo_q.push_back({r, portsim::perf_now_ns(), ""});
-    if (photo_q.empty()) return;
-    PhotoPending &p = photo_q.front();
-    const int64_t now = portsim::perf_now_ns();
-    if (const char *lg = std::getenv("SG_P42A_PHOTOLOG"))   // development (P42A)
-      if (std::FILE *f = std::fopen(lg, "a")) {
-        std::fprintf(f, "tick %s tmp=%s age_ms=%lld\n", p.r.name.c_str(), p.tmp.c_str(), static_cast<long long>((now - p.t) / 1000000));
-        std::fclose(f);
-      }
-    if (p.r.held && p.tmp.empty()) {   // a save cut from the kept picture; none kept: a fresh picture as any other request
-      std::error_code ec;
-      if (!photo_held.empty() && fs::exists(photo_held, ec)) p.tmp = photo_held;
-      else p.r.held = false;
-    }
-    if (p.tmp.empty()) {
-      if (now - p.t < 300000000) return;
-      if (!presenter.gpu_on()) {
-        std::fprintf(stderr, "photo %s: not written (no GPU compositor)\n", p.r.name.c_str());
-        photo_q.erase(photo_q.begin());
-        return;
-      }
-      std::error_code ec;
-      p.tmp = (fs::temp_directory_path(ec) / ("sg_photo_" + std::to_string(GetCurrentProcessId()) + "_" +
-                                              std::to_string(photo_n++) + ".bmp")).string();
-      fs::remove(p.tmp, ec);
-      p.t = now;
-      presenter.gpu_shot(p.tmp);
-      win.invalidate();
-      return;
-    }
-    std::error_code ec;
-    const bool there = fs::exists(p.tmp, ec) && fs::file_size(p.tmp, ec) > 54;
-    if (!there) {
-      if (now - p.t > 3000000000LL) {
-        std::fprintf(stderr, "photo %s: not written (no picture came)\n", p.r.name.c_str());
-        photo_q.erase(photo_q.begin());
-      }
-      return;
-    }
-    if (p.r.name.empty()) {   // a grab: keep the picture for the save that may follow
-      if (!photo_held.empty() && photo_held != p.tmp) fs::remove(photo_held, ec);
-      photo_held = p.tmp;
-      photo_q.erase(photo_q.begin());
-      return;
-    }
-    std::vector<uint8_t> b;
-    {
-      std::ifstream in(p.tmp, std::ios::binary);
-      b.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
-    }
-    auto rd32 = [&](size_t at) {
-      return static_cast<int32_t>(b[at] | b[at + 1] << 8 | b[at + 2] << 16 | static_cast<uint32_t>(b[at + 3]) << 24);
-    };
-    const int32_t cw = rd32(18), chs = rd32(22), ch = chs < 0 ? -chs : chs, off = rd32(10);
-    if (cw <= 0 || ch <= 0 || b.size() < static_cast<size_t>(off) + static_cast<size_t>(cw) * ch * 4) {
-      fs::remove(p.tmp, ec);
-      photo_q.erase(photo_q.begin());
-      return;
-    }
+  struct PhotoPicture {
+    std::vector<uint32_t> px;  // BGRA, top-down
+    int32_t w = 0, h = 0;
+  } photo_held;  // the picture of the last grab
+  auto photo_picture = [&](PhotoPicture &pic) {
+    RECT rc{};
+    GetClientRect(hwnd, &rc);
+    pic.w = rc.right - rc.left;
+    pic.h = rc.bottom - rc.top;
+    pic.px.clear();
+    if (pic.w <= 0 || pic.h <= 0) return false;
+    presenter.render_photo(pic.w, pic.h, pic.px);
+    return pic.px.size() == static_cast<size_t>(pic.w) * static_cast<size_t>(pic.h);
+  };
+  auto photo_write = [&](const portsim::GfxPhotoRequest &r, const PhotoPicture &pic) {
+    const int32_t cw = pic.w, ch = pic.h;
     // the 800 frame sits in the middle of the window at 600 units of height (the wide view's side columns left and right of it)
     const double s = ch / 600.0, ox = (cw - 800.0 * s) / 2.0;
     auto clampi = [](int32_t v, int32_t lo, int32_t hi) { return v < lo ? lo : v > hi ? hi : v; };
-    const int32_t X0 = clampi(static_cast<int32_t>(std::lround(ox + p.r.x * s)), 0, cw);
-    const int32_t X1 = clampi(static_cast<int32_t>(std::lround(ox + (p.r.x + p.r.w) * s)), 0, cw);
-    const int32_t Y0 = clampi(static_cast<int32_t>(std::lround(p.r.y * s)), 0, ch);
-    const int32_t Y1 = clampi(static_cast<int32_t>(std::lround((p.r.y + p.r.h) * s)), 0, ch);
+    const int32_t X0 = clampi(static_cast<int32_t>(std::lround(ox + r.x * s)), 0, cw);
+    const int32_t X1 = clampi(static_cast<int32_t>(std::lround(ox + (r.x + r.w) * s)), 0, cw);
+    const int32_t Y0 = clampi(static_cast<int32_t>(std::lround(r.y * s)), 0, ch);
+    const int32_t Y1 = clampi(static_cast<int32_t>(std::lround((r.y + r.h) * s)), 0, ch);
     const int32_t w = X1 - X0, h = Y1 - Y0;
-    if (w > 0 && h > 0) {
-      const size_t row = (static_cast<size_t>(w) * 3 + 3) & ~static_cast<size_t>(3);
-      std::vector<uint8_t> f(54 + row * static_cast<size_t>(h), 0);
-      auto put32 = [&](size_t at, uint32_t v) {
-        for (int k = 0; k < 4; ++k) f[at + static_cast<size_t>(k)] = static_cast<uint8_t>(v >> (8 * k));
-      };
-      f[0] = 'B';
-      f[1] = 'M';
-      put32(2, static_cast<uint32_t>(f.size()));
-      put32(10, 54);
-      put32(14, 40);
-      put32(18, static_cast<uint32_t>(w));
-      put32(22, static_cast<uint32_t>(h));   // bottom-up rows
-      f[26] = 1;
-      f[28] = 24;
-      for (int32_t y = 0; y < h; ++y) {
-        const int32_t sy = chs < 0 ? Y0 + y : ch - 1 - (Y0 + y);   // the source row (top-down when the height is negative)
-        const uint8_t *src = b.data() + off + (static_cast<size_t>(sy) * cw + X0) * 4;
-        uint8_t *dst = f.data() + 54 + static_cast<size_t>(h - 1 - y) * row;
-        for (int32_t x = 0; x < w; ++x) {
-          dst[3 * x] = src[4 * x];
-          dst[3 * x + 1] = src[4 * x + 1];
-          dst[3 * x + 2] = src[4 * x + 2];
-        }
+    if (w <= 0 || h <= 0) return;
+    const size_t row = (static_cast<size_t>(w) * 3 + 3) & ~static_cast<size_t>(3);
+    std::vector<uint8_t> f(54 + row * static_cast<size_t>(h), 0);
+    auto put32 = [&](size_t at, uint32_t v) {
+      for (int k = 0; k < 4; ++k) f[at + static_cast<size_t>(k)] = static_cast<uint8_t>(v >> (8 * k));
+    };
+    f[0] = 'B';
+    f[1] = 'M';
+    put32(2, static_cast<uint32_t>(f.size()));
+    put32(10, 54);
+    put32(14, 40);
+    put32(18, static_cast<uint32_t>(w));
+    put32(22, static_cast<uint32_t>(h));  // bottom-up rows
+    f[26] = 1;
+    f[28] = 24;
+    for (int32_t y = 0; y < h; ++y) {
+      const uint32_t *src = pic.px.data() + static_cast<size_t>(Y0 + y) * static_cast<size_t>(cw) + static_cast<size_t>(X0);
+      uint8_t *dst = f.data() + 54 + static_cast<size_t>(h - 1 - y) * row;
+      for (int32_t x = 0; x < w; ++x) {
+        dst[3 * x] = static_cast<uint8_t>(src[x]);
+        dst[3 * x + 1] = static_cast<uint8_t>(src[x] >> 8);
+        dst[3 * x + 2] = static_cast<uint8_t>(src[x] >> 16);
       }
-      if (!files.write(p.r.name, f)) std::fprintf(stderr, "photo %s: the files refused it\n", p.r.name.c_str());
     }
-    if (p.tmp != photo_held) fs::remove(p.tmp, ec);
+    if (!files.write(r.name, f)) std::fprintf(stderr, "photo %s: the files refused it\n", r.name.c_str());
+  };
+  // development (item 4's arm): the window's picture through the GPU compositor's back buffer, HUD layers included
+  const bool photo_window = std::getenv("SG_P42A_PHOTO_WINDOW") && std::atoi(std::getenv("SG_P42A_PHOTO_WINDOW")) == 1;
+  std::string photo_tmp;
+  int photo_n = 0;
+  auto photo_tick = [&]() {
+    portsim::GfxPhotoRequest r;
+    while (portsim::gfx_take_photo_request(r)) photo_q.push_back({r, portsim::perf_now_ns()});
+    if (photo_q.empty()) return;
+    PhotoPending &p = photo_q.front();
+    const int64_t now = portsim::perf_now_ns();
+    if (const char *lg = std::getenv("SG_P42A_PHOTOLOG"))  // development (P42A)
+      if (std::FILE *f = std::fopen(lg, "a")) {
+        std::fprintf(f, "tick %s held=%d age_ms=%lld\n", p.r.name.c_str(), p.r.held ? 1 : 0,
+                     static_cast<long long>((now - p.t) / 1000000));
+        std::fclose(f);
+      }
+    if (p.r.held && !p.r.name.empty() && !photo_held.px.empty()) {  // a save cut from the kept picture
+      photo_write(p.r, photo_held);
+      photo_q.erase(photo_q.begin());
+      return;
+    }
+    if (now - p.t < 300000000) return;
+    PhotoPicture pic;
+    if (photo_window) {  // development: item 4's window picture
+      std::error_code ec;
+      if (photo_tmp.empty()) {
+        if (!presenter.gpu_on()) {
+          photo_q.erase(photo_q.begin());
+          return;
+        }
+        photo_tmp = (fs::temp_directory_path(ec) / ("sg_photo_" + std::to_string(GetCurrentProcessId()) + "_" +
+                                                    std::to_string(photo_n++) + ".bmp")).string();
+        fs::remove(photo_tmp, ec);
+        presenter.gpu_shot(photo_tmp);
+        win.invalidate();
+        return;
+      }
+      if (!(fs::exists(photo_tmp, ec) && fs::file_size(photo_tmp, ec) > 54)) return;
+      std::vector<uint8_t> b;
+      {
+        std::ifstream in(photo_tmp, std::ios::binary);
+        b.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+      }
+      fs::remove(photo_tmp, ec);
+      photo_tmp.clear();
+      auto rd32 = [&](size_t at) {
+        return static_cast<int32_t>(b[at] | b[at + 1] << 8 | b[at + 2] << 16 | static_cast<uint32_t>(b[at + 3]) << 24);
+      };
+      const int32_t cw = rd32(18), chs = rd32(22), ch = chs < 0 ? -chs : chs, off = rd32(10);
+      if (cw > 0 && ch > 0 && b.size() >= static_cast<size_t>(off) + static_cast<size_t>(cw) * ch * 4) {
+        pic.w = cw;
+        pic.h = ch;
+        pic.px.resize(static_cast<size_t>(cw) * ch);
+        for (int32_t y = 0; y < ch; ++y)
+          std::memcpy(pic.px.data() + static_cast<size_t>(y) * cw,
+                      b.data() + off + static_cast<size_t>(chs < 0 ? y : ch - 1 - y) * cw * 4, static_cast<size_t>(cw) * 4);
+      }
+    } else if (!photo_picture(pic)) {
+      std::fprintf(stderr, "photo %s: not written (no picture)\n", p.r.name.c_str());
+      photo_q.erase(photo_q.begin());
+      return;
+    }
+    if (p.r.name.empty()) photo_held = std::move(pic);  // a grab: kept for the save that may follow
+    else if (!pic.px.empty()) photo_write(p.r, pic);
     photo_q.erase(photo_q.begin());
   };
   auto on_tick = [&]() {  // P10E: one pacer tick on the window thread

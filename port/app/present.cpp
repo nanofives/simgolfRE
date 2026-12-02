@@ -1496,6 +1496,13 @@ void Presenter::render_rect(int32_t cw, int32_t ch, int32_t x0, int32_t y0, int3
   cv_ = was;
 }
 
+// P42A item 5 (present.h render_photo)
+void Presenter::render_photo(int32_t cw, int32_t ch, std::vector<uint32_t> &out) const {
+  photo_only_ = true;
+  render_rect(cw, ch, 0, 0, cw, ch, false, out);
+  photo_only_ = false;
+}
+
 // P26C item 4a: see render_impl; also called by GpuCompositor::paint before its flat path (paint_flat never runs render)
 void Presenter::flat_remap_clear() const {
   if (remap_ && world_.empty() && !layered() && defect_ != PresentDefect::StaleRemap) remap_->clear();
@@ -2343,8 +2350,9 @@ void Presenter::compose_layers(std::vector<uint32_t> &out, int32_t cw, int32_t c
   // (the base / world runs, -3 and -1, are drawn by render before this call since P12A)
   for (size_t li = 0; li < f.layers.size(); ++li) {
     const portsim::GfxHudLayer &l = f.layers[li];
-    if (li == cur_layer) draw_cursor();  // P9E fix 4
-    if (li == line_layer) draw_lines();  // P10I fix 1
+    if (photo_only_ && l.id != portsim::kGfxLayerCentred) continue;  // P42A item 5: no panel layer (nor its runs) on a photo
+    if (li == cur_layer && !photo_only_) draw_cursor();  // P9E fix 4
+    if (li == line_layer && !photo_only_) draw_lines();  // P10I fix 1
     const int32_t dx0 = anchor ? layer_dx(l, vp, dxl, dxr) : 0;
     struct RunsAfter {  // P9C: the layer's runs once its pixels are composed (also when the layer has no box)
       const Presenter &p;
@@ -2426,8 +2434,8 @@ void Presenter::compose_layers(std::vector<uint32_t> &out, int32_t cw, int32_t c
     });
     }  // P9E: the pass loop
   }
-  if (cur_layer == f.layers.size()) draw_cursor();  // P9E fix 4: after every layer
-  if (line_layer == f.layers.size()) draw_lines();  // P10I fix 1
+  if (cur_layer == f.layers.size() && !photo_only_) draw_cursor();  // P9E fix 4: after every layer
+  if (line_layer == f.layers.size() && !photo_only_) draw_lines();  // P10I fix 1
 }
 
 // P7 (present.h WideFill): the side bands from the content rectangle's own edge columns, in client pixels. The content is

@@ -592,6 +592,11 @@ class Presenter {
   // computed): `out` receives w x h words. course = the course picture alone (no HUD layers / runs, no overlay), at slide offset 0.
   // No side effect on the presenter's state (the scene kept for the slide, the click remap).
   void render_rect(int32_t cw, int32_t ch, int32_t x0, int32_t y0, int32_t w, int32_t h, bool course, std::vector<uint32_t> &out) const;
+  // P42A item 5 (Mariano: "remove UI on the photos"): the whole client's picture without the interface (the SimFoto photo files,
+  // main.cpp photo_tick): the course picture, then only the frame's centred layers with their runs (what the frame drew outside
+  // every panel: the golfers' names, the SimFoto frame's lines and date when drawn after the panels), never a panel layer (title,
+  // meters, bottom band, panels, strip), the cursor's tool previews or the tee lines; no overlay. No side effect (render_rect's).
+  void render_photo(int32_t cw, int32_t ch, std::vector<uint32_t> &out) const;
 
  private:
   friend class GpuCompositor;  // P14A
@@ -759,6 +764,7 @@ class Presenter {
   mutable bool quiet_ = false;     // render_rect / the A/B check: no side effect (scene keep, remap)
   mutable bool force_slide0_ = false;  // render_rect(course): the course picture at offset 0
   mutable bool course_only_ = false;   // render_rect(course): stop before the HUD layers
+  mutable bool photo_only_ = false;    // P42A item 5: render_photo: the centred layers alone, no cursor previews, no tee lines
   // P14A: non-zero = render_impl draws the HUD layers alone (no text runs) over a course picture of this one word (the GPU path's
   // classification of its patches: equal results over black and white = the course does not show through)
   mutable uint32_t probe_ = 0;
