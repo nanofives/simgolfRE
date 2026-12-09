@@ -2515,3 +2515,7 @@ Mariano: "let's loop each one" over FINAL_REPORT.md section 6. Four workers on b
   label fits on one line in a smaller size of the same font (`--lang-wrap on|off`). Mariano: publish both as drawn.
   Published 6150a787: fast check x64 0 errors 0 warnings, test_static 7, segments 205 / 205 identical to I25, SMOKE OK;
   LAN + GitHub release.
+- P43B item 3 (Mariano: "check and fix"): the same rail crossed the top tab's socket on the building, elevation and amenities
+  palettes at 1080 and 4K (in the art it starts right of the socket); it now stops at the socket on all three
+  (re/tools/uivec/areas/hud_palettes/p43_rails.py, scenes only). Published e87ef6cf: fast check x64 0 errors 0 warnings,
+  test_static 7, SMOKE OK; LAN + GitHub release.
