@@ -55,6 +55,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>  // P43C: getenv (SG_APP_P43C)
 #include <cstring>
 #include <initializer_list>
 #include <map>
@@ -1515,7 +1516,7 @@ void spots_legend(Gfx &g, Ctx &ctx, const std::vector<std::pair<std::string, uin
   int32_t w = 0;
   for (const auto &l : lines) w = std::max(w, mul32(static_cast<int32_t>(l.first.size()), 3));
   const int32_t cx = std::max(w, std::min(x, 0x320 - w));
-  with_saved_state(ctx, [&]() {   // one save for every line (the whole GameState is copied twice a call)
+  auto draw = [&]() {   // one save for every line (the whole GameState is copied twice a call)
     const uint32_t buf = state_va(ctx, &GameState::g_textBuffer);
     for (size_t k = 0; k < lines.size(); ++k) {
       const int32_t yk = y + 12 * static_cast<int32_t>(k);
@@ -1523,7 +1524,30 @@ void spots_legend(Gfx &g, Ctx &ctx, const std::vector<std::pair<std::string, uin
       put_str(ctx, buf, lines[k].first);
       call(g, ctx, "drawCenteredText", {buf, u(cx), u(yk - 5), lines[k].second});
     }
-  });
+  };
+  // P43C (log/roadmap/P43/P43C_notes.md section 3): the legend is drawn every game frame, and with_saved_state allocated and
+  // zero-filled a new GameState-sized buffer (3.5 MB) each time. Here the save goes into one buffer kept per thread (the same two
+  // copies, the same restore, also on an exception); not re-entered (the draw calls never reach spots_legend). SG_APP_P43C=off:
+  // with_saved_state, as before.
+  static const bool reuse = [] {
+    const char *e = std::getenv("SG_APP_P43C");
+    return !(e && std::strcmp(e, "off") == 0);
+  }();
+  if (!reuse) {
+    with_saved_state(ctx, draw);
+  } else {
+    thread_local std::vector<uint8_t> saved;
+    if (saved.size() != sizeof(GameState)) saved.resize(sizeof(GameState));
+    GameState &gs = ctx.gs();
+    std::memcpy(saved.data(), &gs, sizeof(GameState));
+    try {
+      draw();
+    } catch (...) {
+      std::memcpy(&gs, saved.data(), sizeof(GameState));
+      throw;
+    }
+    std::memcpy(&gs, saved.data(), sizeof(GameState));
+  }
   std::memcpy(g.fonts, keep_fonts, sizeof keep_fonts);
 }
 

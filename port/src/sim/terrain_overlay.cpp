@@ -573,7 +573,32 @@ bool quad_px_body(uint16_t *pxd, int32_t pw, int32_t ph, int32_t fw, int32_t ox,
     int32_t a100 = 0;
     uint16_t v[16][3][32];
   };
-  thread_local Lut cache;
+  // P43C (log/roadmap/P43/P43C_notes.md section 3): P37C's styled fills alternate up to five colour / alpha pairs from quad to quad,
+  // and the single table was rebuilt at every change (16 x 3 x 32 line_blend calls, for the root, the world raster and its sample).
+  // Now kLutSlots tables are kept per thread and the one whose pair matches is used; a table is a pure function of the pair, so
+  // every pixel is the same. SG_APP_P43C=off: one table, as before.
+  static const bool multi = [] {
+    const char *e = std::getenv("SG_APP_P43C");
+    return !(e && std::strcmp(e, "off") == 0);
+  }();
+  constexpr int kLutSlots = 8;
+  thread_local Lut caches[kLutSlots];
+  thread_local int next_slot = 0;
+  int slot = 0;
+  if (multi) {
+    slot = -1;
+    for (int k = 0; k < kLutSlots; ++k)
+      if (caches[k].ok && caches[k].colour == colour && caches[k].a100 == a100) {
+        slot = k;
+        break;
+      }
+    if (slot < 0) {
+      slot = next_slot;
+      next_slot = (next_slot + 1) % kLutSlots;
+      caches[slot].ok = false;
+    }
+  }
+  Lut &cache = caches[slot];
   if (!cache.ok || cache.colour != colour || cache.a100 != a100) {
     for (int cell = 0; cell < 16; ++cell)
       for (int d = 0; d < 32; ++d) {
@@ -585,6 +610,23 @@ bool quad_px_body(uint16_t *pxd, int32_t pw, int32_t ph, int32_t fw, int32_t ox,
     cache.ok = true;
     cache.colour = colour;
     cache.a100 = a100;
+  } else if (multi) {
+    // development (P43C's evidence): SG_P43C_LUTCHECK=1 rebuilds the table at every reuse and counts the words that differ
+    // (stderr "P43C lutcheck" every 4096 reuses; 0 differing = the kept tables give the same pixels)
+    static const bool check = std::getenv("SG_P43C_LUTCHECK") != nullptr;
+    if (check) {
+      thread_local uint64_t reuses = 0, differing = 0;
+      for (int cell = 0; cell < 16; ++cell)
+        for (int d = 0; d < 32; ++d) {
+          const int32_t x = cell & 3, y = cell >> 2;
+          differing += cache.v[cell][0][d] != static_cast<uint16_t>(line_blend(cr, al, d, x, y) << 10);
+          differing += cache.v[cell][1][d] != static_cast<uint16_t>(line_blend(cg, al, d, x, y) << 5);
+          differing += cache.v[cell][2][d] != static_cast<uint16_t>(line_blend(cb, al, d, x, y));
+        }
+      if (++reuses % 4096 == 0)
+        std::fprintf(stderr, "P43C lutcheck reuses %llu differing %llu\n", static_cast<unsigned long long>(reuses),
+                     static_cast<unsigned long long>(differing));
+    }
   }
   const auto &lut = cache.v;
   return quad_walk(pw, ph, fw, ox, gl, xs, ys, a100, cx0, cy0, cx1, cy1, [&](int32_t x, int32_t y, size_t at, double) {
