@@ -90,4 +90,46 @@ uint32_t problem_spots_colour(int32_t kind);
 int32_t problem_spots_alpha(int32_t kind);
 std::vector<AdviceLine> problem_spots_legend(Ctx &ctx, int32_t hole);
 
+// ---- P37D: the price of a suggested fix (app option --fix-costs; re/analysis/course/HOLE_RATING.md section 7) ----
+// Prices are cash / 100 units, computed with the rules of the frame body's own build handlers (tick_frame.inc H2_Terrain,
+// H2_TerrainSpecial, H2_Build); port/test/test_p37d_fix_costs.py runs those handlers on a fixed record and compares.
+// The option (fix_costs_set / fix_costs_on) is declared in portsim/sim/gfx.h.
+// painting terrain `type` over tile (x, y) with the terrain tool: the old type's removal byte (+0x24) plus the new type's cost byte
+// (+0x23) of g_tileTypeAttrs; 0 where that click charges nothing (the tile already of that type, off the grid, tileBlocked, the
+// tile word's lock bit 1 << 15, a landmark of value <= 0x10 on it, a tee or a green's cup while g_flags bit 1 << 21 is set) or asks
+// first (an object wider than one tile on it, bit 1 << 10: the advisor leaves such a tile out); a one-tile object is cleared and
+// the paint charged, as the handler does
+int32_t paint_price(Ctx &ctx, int32_t x, int32_t y, int32_t type);
+// the terrain path tool on tile (x, y): 15 on water (type 17), else 2; then the path-stairs rule (terrain.h path_stairs_price)
+// when that play switch is on (the handler charges a tile that already carries a path again); 0 off the grid
+int32_t path_price(Ctx &ctx, int32_t x, int32_t y);
+// the object tool `type` at (x, y): evalPlacementArea(x, y, footprint + level, type) (halved for the Pathway, type 0) plus the
+// table word (f_tab_buildItems +0x12) * (g_objectTypeLevel[type] + 2) / 2, the price H2_Build charges; -1 when evalPlacementArea
+// refuses the spot. With x < 0 the table part alone (the price before any clearing the spot needs). Types whose handler sets its
+// own price (4 Landmark, 5 Home Site, 16 Willow Tree, 19 Scenic Bridge) and types above 19 return -1.
+int32_t object_price(Ctx &ctx, int32_t type, int32_t x, int32_t y);
+// the hire screen's weekly wage of staff row k (0..7, f_tab_bytes_4c2e2c[k]; the screen shows it times 100)
+int32_t staff_wage(Ctx &ctx, int32_t k);
+// the tiles of hole `hole` a priced fix names, by P37C's tile -> hole rule (problem_spots_tile_hole): rest[t] = tiles of type t
+// where balls came to rest (g_ballStopCount > 0), weeds = tiles with TF_WEEDS (1 << 11)
+struct FixTiles {
+  int32_t hole = 0;
+  std::vector<int32_t> rest[23];   // tile indexes x * N + y, ascending
+  std::vector<int32_t> weeds;
+};
+FixTiles fix_tiles(Ctx &ctx, int32_t hole);
+// the priced fix of one advisor suggestion: comment kind `kind` (0x00..0x3f, with the hole's +0x16c word `word`), or the band
+// hints kFixTooHard / kFixTooEasy. priced == false: the suggestion names no build action (moving a hole, a design change).
+constexpr int32_t kFixTooHard = 0x100, kFixTooEasy = 0x101;
+struct FixCost {
+  bool priced = false;
+  int32_t action = 0;     // 1 paint the tiles, 2 paint one tile (per-tile price), 3 path per tile, 4 object, 5 staff wage
+  int32_t tiles = 0;      // tiles priced (action 1), weed tiles (action 5)
+  int32_t total = 0;      // cash / 100 units: the sum (action 1) or the unit price
+  int32_t new_type = -1, old_type = -1, object = -1, staff = -1;
+  std::vector<int32_t> tile_list;   // action 1: the tiles summed
+  std::string text;       // the advisor's cost line under the suggestion (translated)
+};
+FixCost fix_cost(Ctx &ctx, int32_t hole, int32_t kind, uint32_t word, const FixTiles &ft);
+
 }  // namespace portsim

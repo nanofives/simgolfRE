@@ -14,6 +14,8 @@
 #include "commands_internal.h"
 #include "portsim/sim/bridge.h"     // P37C: world_to_screen, world_to_screen_exact, wide_view_margin_w2s
 #include "portsim/sim/lang.h"
+#include "portsim/sim/terrain.h"   // P37D: eval_placement_area, path_stairs_price, g_defect_path_stairs
+#include "portsim/sim/tiles.h"     // P37D: tile_blocked
 #include "portsim/sim/util.h"
 #include "portsim/sim/world.h"      // P37C: world_n, grid_va
 
@@ -235,6 +237,12 @@ std::vector<AdviceLine> hole_advice_lines(Ctx &ctx, int32_t hole) {
   if (!a.open) return out;
   const int32_t d = a.difficulty;
   out.push_back({fmt("Hole {1} advisor  ({2})", std::to_string(hole), lang::tr(kDifficulty[d & 3])), kHead});
+  // P37D: the tiles the priced fixes name, gathered once on first use
+  std::unique_ptr<FixTiles> ft;
+  auto tiles = [&]() -> const FixTiles & {
+    if (!ft) ft = std::make_unique<FixTiles>(fix_tiles(ctx, hole));
+    return *ft;
+  };
 
   // the awards (takings over 200 / 400, skill over 2.00 / 3.00, and neither band flag)
   auto award = [&](const char *name, bool won, int32_t need_take, int32_t need_skill) {
@@ -264,6 +272,10 @@ std::vector<AdviceLine> hole_advice_lines(Ctx &ctx, int32_t hole) {
     out.push_back({s, a.too_hard || a.too_easy ? kBad : near ? kWarn : kGood});
     if (a.too_hard) out.push_back({lang::tr("  Too hard: golfers lose mood and no award. Ease the landing areas or shorten it."), kBad});
     else if (a.too_easy) out.push_back({lang::tr("  Too easy: golfers lose mood and no award. Add hazards or length."), kBad});
+    if ((a.too_hard || a.too_easy) && fix_costs_on()) {   // P37D: the band hint's price
+      const FixCost fc = fix_cost(ctx, hole, a.too_hard ? kFixTooHard : kFixTooEasy, 0, tiles());
+      if (fc.priced) out.push_back({fc.text, kGrey});
+    }
     else if (near)
       out.push_back({lang::tr(a.hard_avg100 - a.avg100 <= 25 ? "  Close to too hard: avoid making it harder"
                                                              : "  Close to too easy: avoid making it easier"),
@@ -311,6 +323,10 @@ std::vector<AdviceLine> hole_advice_lines(Ctx &ctx, int32_t hole) {
     std::string s = "  " + std::to_string((e.first * 100) / a.plays) + "% '" + said + "'";
     if (fix) s += " - " + lang::tr(fix);
     out.push_back({s, kBad});
+    if (fix && fix_costs_on()) {   // P37D: the fix's price, on its own line under the complaint
+      const FixCost fc = fix_cost(ctx, hole, e.second, G<uint16_t>(ctx, rec + 0x16c + 2u * static_cast<uint32_t>(e.second)), tiles());
+      if (fc.priced) out.push_back({fc.text, kGrey});
+    }
     ++shown;
   }
   if (shown == 0 && a.plays != 0) out.push_back({lang::tr("  No complaints recorded"), kGood});
@@ -627,6 +643,229 @@ std::vector<AdviceLine> problem_spots_legend(Ctx &ctx, int32_t hole) {
   return v;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------
+// P37D: the price of a suggested fix (holeadvice.h; re/analysis/course/HOLE_RATING.md section 7). Every rule below is the one the
+// frame body's build handler applies (tick_frame.inc): paint = H2_Terrain (the price word [F+0x2c] and the refusals that clear
+// [F+0x10]), path = H2_TerrainSpecial (tool 0xa0), object = H2_Build. port/test/test_p37d_fix_costs.py runs those handlers.
+namespace {
+std::atomic<bool> g_fix_costs{false};
+constexpr uint32_t kAttrRec = 0x30;
+constexpr int32_t kTypeCount = 23, kFairway = 2, kRough = 4, kDeepRough = 5, kSand = 7, kWater = 17;
+int32_t attr_s8(Ctx &ctx, int32_t t, uint32_t off) {
+  return G<int8_t>(ctx, GS(g_tileTypeAttrs) + static_cast<uint32_t>(t) * kAttrRec + off);
+}
+std::string vstr(Ctx &ctx, uint32_t va, uint32_t cap) {
+  std::string s;
+  for (uint32_t i = 0; i < cap; ++i) {
+    const uint8_t ch = ctx.mem.load<uint8_t>(va + i);
+    if (ch == 0) break;
+    s += static_cast<char>(ch);
+  }
+  return s;
+}
+// the tile type's display name (TileTypeAttr +0x00, renamed per course theme), in the current language
+std::string type_name(Ctx &ctx, int32_t t) {
+  if (t < 0 || t >= kTypeCount) return std::string();
+  return lang::tr(vstr(ctx, GS(g_tileTypeAttrs) + static_cast<uint32_t>(t) * kAttrRec, 16));
+}
+// the build item's name (f_tab_buildItems + 20 t) and the staff row's name (f_ptrtab_4c1464[k], the hire screen's rows)
+std::string item_name(Ctx &ctx, int32_t t) { return lang::tr(vstr(ctx, GS(f_tab_buildItems_4c26b0) + 20u * static_cast<uint32_t>(t), 16)); }
+// (an unreadable row, as in a test state without the table's strings, falls back to the English word)
+std::string staff_name(Ctx &ctx, int32_t k) {
+  static const char *const kWord[8] = {"Club Pro", "Celebrity", "Ranger", "Marshall", "Groundskeeper", "Technician", "Soda Vendor",
+                                       "Refresher"};
+  std::string s;
+  try {
+    s = vstr(ctx, ctx.mem.load<uint32_t>(GS(f_ptrtab_4c1464) + 4u * static_cast<uint32_t>(k)), 32);
+  } catch (const Fault &) {
+    s.clear();
+  }
+  return lang::tr(s.empty() ? kWord[k & 7] : s);
+}
+constexpr int32_t kStaffMarshal = 3, kStaffGroundskeeper = 4, kSnackBar = 7;
+}  // namespace
+
+void fix_costs_set(bool on) { g_fix_costs.store(on); }
+bool fix_costs_on() { return g_fix_costs.load(); }
+
+int32_t paint_price(Ctx &ctx, int32_t x, int32_t y, int32_t type) {
+  const int32_t N = world_n(ctx);
+  if (x < 0 || y < 0 || x >= N || y >= N || type < 0 || type >= kTypeCount) return 0;
+  const uint32_t i = static_cast<uint32_t>(x * N + y);
+  const int32_t old = ctx.mem.load<int8_t>(grid_va(ctx, &GameState::g_tileType) + i);
+  const uint16_t w = ctx.mem.load<uint16_t>(grid_va(ctx, &GameState::g_tileFlags) + 2 * i);
+  if (old == type) return 0;                                   // H2_Terrain: the tool equal to the old type ends without a charge
+  if (tile_blocked(ctx, x, y) != 0) return 0;                  // tileBlocked clears [F+0x10]
+  if (w & (1u << 15)) return 0;                                // the tile word's lock bit clears [F+0x10]
+  if (w & (1u << 10)) {   // an object on the tile (objectAt, read as the handler reads it: record -1 wraps below the table)
+    const int32_t o = object_at(ctx, x, y);
+    const uint32_t r = GS(g_placed_objects) + (static_cast<uint32_t>(o) << 4);
+    const int32_t ot = G<int16_t>(ctx, r);
+    if (ot == 4 && G<int32_t>(ctx, r + 8) <= 0x10) return 0;   // a small landmark: the click is refused
+    // an object wider than one tile: the handler asks before it demolishes; the advisor does not count a tile behind that question
+    if (o != -1 && G<int8_t>(ctx, GS(f_tab_buildItems_4c26b0) + 16u + 20u * static_cast<uint32_t>(ot)) > 1) return 0;
+  }
+  if ((G<uint32_t>(ctx, GS(g_flags)) & (1u << 21)) && (old == 0 || (old == 1 && (w & (1u << 7))))) return 0;  // a tee / cup kept
+  return attr_s8(ctx, old, 0x24) + attr_s8(ctx, type, 0x23);   // [F+0x2c]: the old type's +0x24 and the new type's +0x23
+}
+
+int32_t path_price(Ctx &ctx, int32_t x, int32_t y) {
+  const int32_t N = world_n(ctx);
+  if (x < 0 || y < 0 || x >= N || y >= N) return 0;
+  const int32_t t = ctx.mem.load<int8_t>(grid_va(ctx, &GameState::g_tileType) + static_cast<uint32_t>(x * N + y));
+  int32_t p = t != kWater ? 2 : 15;
+  if (!SG_DEFECT(g_defect_path_stairs)) p = path_stairs_price(ctx, x, y, p, false);
+  return p;
+}
+
+int32_t object_price(Ctx &ctx, int32_t type, int32_t x, int32_t y) {
+  if (type < 0 || type > 19 || type == 4 || type == 5 || type == 16 || type == 19) return -1;
+  const int32_t level = G<int32_t>(ctx, GS(g_objectTypeLevel) + 4u * static_cast<uint32_t>(type));
+  const uint32_t item = GS(f_tab_buildItems_4c26b0) + 20u * static_cast<uint32_t>(type);
+  int32_t area = 0;
+  if (x >= 0) {
+    area = eval_placement_area(ctx, x, y, G<int8_t>(ctx, item + 16) + level, type);
+    if (area == -1) return -1;
+    if (type == 0) area /= 2;
+  }
+  const int32_t word = G<int16_t>(ctx, item + 18);
+  return static_cast<int32_t>(static_cast<uint32_t>(word) * static_cast<uint32_t>(level + 2)) / 2 + area;
+}
+
+int32_t staff_wage(Ctx &ctx, int32_t k) {
+  if (k < 0 || k > 7) return 0;
+  return G<int8_t>(ctx, GS(f_tab_bytes_4c2e2c) + static_cast<uint32_t>(k));
+}
+
+FixTiles fix_tiles(Ctx &ctx, int32_t hole) {
+  FixTiles f;
+  f.hole = hole;
+  if (hole < 1 || hole > 18 || G<int8_t>(ctx, GS(g_holes) + static_cast<uint32_t>(hole) * kRec) == 0) return f;
+  const int32_t N = world_n(ctx);
+  const uint32_t stops = grid_va(ctx, &GameState::g_ballStopCount), types = grid_va(ctx, &GameState::g_tileType);
+  const uint32_t flags = grid_va(ctx, &GameState::g_tileFlags);
+  for (int32_t t = 0; t < world_tiles(ctx); ++t) {
+    const bool rest = ctx.mem.load<uint8_t>(stops + static_cast<uint32_t>(t)) > 0;
+    const bool weeds = (ctx.mem.load<uint16_t>(flags + 2u * static_cast<uint32_t>(t)) & (1u << 11)) != 0;
+    if (!rest && !weeds) continue;
+    if (problem_spots_tile_hole(ctx, t / N, t % N) != hole) continue;
+    const int32_t ty = ctx.mem.load<int8_t>(types + static_cast<uint32_t>(t));
+    if (rest && ty >= 0 && ty < kTypeCount) f.rest[ty].push_back(t);
+    if (weeds) f.weeds.push_back(t);
+  }
+  return f;
+}
+
+FixCost fix_cost(Ctx &ctx, int32_t hole, int32_t kind, uint32_t word, const FixTiles &ft) {
+  FixCost c;
+  const int32_t N = world_n(ctx);
+  (void)hole;
+  // paint `to` over the listed tiles (the sum of each tile's price); a tile the click would not charge is left out
+  auto paint_tiles = [&](const std::vector<int32_t> &tiles, int32_t to) {
+    c.priced = true;
+    c.action = 1;
+    c.new_type = to;
+    for (int32_t t : tiles) {
+      const int32_t p = paint_price(ctx, t / N, t % N, to);
+      if (p == 0) continue;
+      c.total += p;
+      ++c.tiles;
+      c.tile_list.push_back(t);
+    }
+  };
+  // one tile of `from` painted `to`: the per-tile price (no tile named)
+  auto per_tile = [&](int32_t from, int32_t to) {
+    if (from < 0 || from >= kTypeCount || from == to) return;
+    c.priced = true;
+    c.action = 2;
+    c.old_type = from;
+    c.new_type = to;
+    c.total = attr_s8(ctx, from, 0x24) + attr_s8(ctx, to, 0x23);
+    c.text = fmt("    Cost: {1} over {2}, {3} a tile", type_name(ctx, to), type_name(ctx, from), money(c.total));
+  };
+  const int32_t named = static_cast<int32_t>(static_cast<int16_t>(word & 0xffffu));
+  switch (kind) {
+    case 0x02: case 0x03: {   // "I'm in the <terrain>": the hole's tiles of that terrain where balls came to rest, to fairway
+      if (named < 0 || named >= kTypeCount || named == kFairway) break;
+      std::vector<int32_t> tiles;
+      if (named == kRough || named == kDeepRough) {   // P37C's "balls stopped in the rough": both rough types
+        tiles = ft.rest[kRough];
+        tiles.insert(tiles.end(), ft.rest[kDeepRough].begin(), ft.rest[kDeepRough].end());
+        std::sort(tiles.begin(), tiles.end());
+      } else {
+        tiles = ft.rest[named];
+      }
+      paint_tiles(tiles, kFairway);
+      c.old_type = named;
+      if (c.tiles > 0) {
+        c.text = fmt("    Cost: {1} on {2} landing tiles: {3}", type_name(ctx, kFairway), std::to_string(c.tiles), money(c.total));
+      } else {
+        c = FixCost();
+        per_tile(named, kFairway);
+      }
+      break;
+    }
+    case 0x0c:   // "Darn that stupid <tree>": the tree off the line of play, as fairway
+      per_tile(named, kFairway);
+      break;
+    case 0x0d:   // "I drowned it": water pulled back, as rough
+      per_tile(kWater, kRough);
+      break;
+    case 0x04: case kFixTooEasy:   // a hazard near the landing area: sand over fairway
+      per_tile(kFairway, kSand);
+      break;
+    case kFixTooHard: {   // the landing areas eased: every tile of a bad lie (walk byte > 0, updateGolfers' rule) where balls stopped
+      std::vector<int32_t> tiles;
+      for (int32_t t = 0; t < kTypeCount; ++t)
+        if (t != kWater && attr_s8(ctx, t, 0x22) > 0) tiles.insert(tiles.end(), ft.rest[t].begin(), ft.rest[t].end());
+      std::sort(tiles.begin(), tiles.end());
+      paint_tiles(tiles, kFairway);
+      if (c.tiles > 0)
+        c.text = fmt("    Cost: {1} on the {2} bad-lie landing tiles: {3}", type_name(ctx, kFairway), std::to_string(c.tiles), money(c.total));
+      else
+        c = FixCost();
+      break;
+    }
+    case 0x0a: case 0x2b:   // a path around the terrain or the slope: the terrain tool's path, per tile
+      c.priced = true;
+      c.action = 3;
+      c.total = 2;
+      c.text = fmt("    Cost: path {1} a tile ({2} over water)", money(2), money(15));
+      break;
+    case 0x0e: case 0x0f: {   // thirsty / hungry: a Snack Bar
+      const int32_t p = object_price(ctx, kSnackBar, -1, -1);
+      if (p < 0) break;
+      c.priced = true;
+      c.action = 4;
+      c.object = kSnackBar;
+      c.total = p;
+      c.text = fmt("    Cost: {1} from {2}, plus clearing the spot", item_name(ctx, kSnackBar), money(p));
+      break;
+    }
+    case 0x14: case 0x18: {   // weeds (TF_WEEDS) on the ball's tile: a groundskeeper clears them
+      c.priced = true;
+      c.action = 5;
+      c.staff = kStaffGroundskeeper;
+      c.total = staff_wage(ctx, kStaffGroundskeeper);
+      c.tiles = static_cast<int32_t>(ft.weeds.size());
+      c.text = c.tiles > 0 ? fmt("    Cost: {1} {2} a week (weeds on {3} tiles of this hole)", staff_name(ctx, kStaffGroundskeeper),
+                                 money(c.total), std::to_string(c.tiles))
+                           : fmt("    Cost: {1} {2} a week", staff_name(ctx, kStaffGroundskeeper), money(c.total));
+      break;
+    }
+    case 0x15:   // waiting: a marshal
+      c.priced = true;
+      c.action = 5;
+      c.staff = kStaffMarshal;
+      c.total = staff_wage(ctx, kStaffMarshal);
+      c.text = fmt("    Cost: {1} {2} a week", staff_name(ctx, kStaffMarshal), money(c.total));
+      break;
+    default:
+      break;
+  }
+  return c;
+}
+
 namespace {
 // ---- test entries (port/test/test_p37_hole_advice.py) ----
 // holeAdvice.analyze(hole, out): 32 dwords at out: open, par, n, strokes, judged, too_hard, too_easy, has_delta x3, delta x3,
@@ -732,8 +971,39 @@ void a_spots_legend(Ctx &c, const uint32_t *a, Ret &r) {
   c.mem.store<uint8_t>(a[1] + static_cast<uint32_t>(n), 0);
   r.set_u32(static_cast<uint32_t>(n));
 }
+// ---- P37D test entries (port/test/test_p37d_fix_costs.py) ----
+// fixCost.paint(x, y, type) / fixCost.path(x, y) / fixCost.object(type, x, y) / fixCost.wage(k): the prices (cash / 100 units)
+void a_fc_paint(Ctx &c, const uint32_t *a, Ret &r) {
+  r.set_i32(paint_price(c, static_cast<int32_t>(a[0]), static_cast<int32_t>(a[1]), static_cast<int32_t>(a[2])));
+}
+void a_fc_path(Ctx &c, const uint32_t *a, Ret &r) { r.set_i32(path_price(c, static_cast<int32_t>(a[0]), static_cast<int32_t>(a[1]))); }
+void a_fc_object(Ctx &c, const uint32_t *a, Ret &r) {
+  r.set_i32(object_price(c, static_cast<int32_t>(a[0]), static_cast<int32_t>(a[1]), static_cast<int32_t>(a[2])));
+}
+void a_fc_wage(Ctx &c, const uint32_t *a, Ret &r) { r.set_i32(staff_wage(c, static_cast<int32_t>(a[0]))); }
+// fixCost.fix(hole, kind, word, out, cap): priced, action, tiles, total, new_type, old_type, object, staff, then the summed tiles
+// (at most cap - 8 dwords); returns the number of summed tiles
+void a_fc_fix(Ctx &c, const uint32_t *a, Ret &r) {
+  const int32_t hole = static_cast<int32_t>(a[0]);
+  const FixCost f = fix_cost(c, hole, static_cast<int32_t>(a[1]), a[2], fix_tiles(c, hole));
+  const int32_t w[8] = {f.priced, f.action, f.tiles, f.total, f.new_type, f.old_type, f.object, f.staff};
+  for (uint32_t k = 0; k < 8 && k < a[4]; ++k) c.mem.store<int32_t>(a[3] + 4 * k, w[k]);
+  for (uint32_t k = 0; k < f.tile_list.size() && k + 8 < a[4]; ++k) c.mem.store<int32_t>(a[3] + 32 + 4 * k, f.tile_list[k]);
+  r.set_i32(static_cast<int32_t>(f.tile_list.size()));
+}
+// fixCost.option(on): sets the option; returns the previous value
+void a_fc_option(Ctx &, const uint32_t *a, Ret &r) {
+  r.set_i32(fix_costs_on() ? 1 : 0);
+  fix_costs_set(a[0] != 0);
+}
 int g_negctl_holeadvice = 0;
 const FuncDef kFuncs[] = {
+    {"fixCost.paint", "default", "int", 3, 0, a_fc_paint, &g_negctl_holeadvice},
+    {"fixCost.path", "default", "int", 2, 0, a_fc_path, &g_negctl_holeadvice},
+    {"fixCost.object", "default", "int", 3, 0, a_fc_object, &g_negctl_holeadvice},
+    {"fixCost.wage", "default", "int", 1, 0, a_fc_wage, &g_negctl_holeadvice},
+    {"fixCost.fix", "default", "int", 5, 0, a_fc_fix, &g_negctl_holeadvice},
+    {"fixCost.option", "default", "int", 1, 0, a_fc_option, &g_negctl_holeadvice},
     {"problemSpots.select", "default", "int", 3, 0, a_spots_select, &g_negctl_holeadvice},
     {"problemSpots.hole", "default", "int", 0, 0, a_spots_hole, &g_negctl_holeadvice},
     {"problemSpots.tileHole", "default", "int", 2, 0, a_spots_tile_hole, &g_negctl_holeadvice},

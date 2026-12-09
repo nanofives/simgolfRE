@@ -104,6 +104,10 @@ void problem_spots_set_shown(bool on);
 bool problem_spots_shown();
 bool problem_spots_toggle();   // flips the toggle; returns the new state
 bool problem_spots_active();   // option && toggle
+// P37D (re/roadmap/P37_HOLE_ADVISOR.md "P37D"): the hole advisor's suggestions get their price (holeadvice.h fix_cost). Process-wide:
+// the app option --fix-costs on (the default in the app; off under SG_APP_P37=off; off in the library). Drawing only.
+void fix_costs_set(bool on);
+bool fix_costs_on();
 // P35G item 9 (Mariano's play-test 17: "when hovering i want a text box saying what i should do to increase each of these";
 // log/roadmap/P35/P35G_notes.md), set by the app's host (--criteria-tips on, the default; SG_APP_P35=off: off). On the
 // association's grading page (showCourseReport mode 1, the one-button loop) a hovered selection criteria row shows a tip box

@@ -131,7 +131,15 @@ Rating:" text. No fee or arrival code reads either total.
 - Objects (f_tab_buildItems 0x004c26b0, price word +0x12): Pathway 1, Benches 2, Flower Bed 5, Ball Washer 50, Landmark 15,
   Home Site 10, Putting Green 100, Snack Bar 150, Pro Shop 200, Swim Club 300, Driving Range 250, Cart Garage 400, Marina 1000,
   Resort Hotel 2500, Airstrip 5000, Clubhouse 200, Willow Tree 25, TV Tower 10, TV Booth 10, Scenic Bridge 100. Charge =
-  evalPlacementArea + price * (g_objectTypeLevel[t] + 2) / 2: every copy of a type costs more.
+  evalPlacementArea + price * (g_objectTypeLevel[t] + 2) / 2 (0x0041f3c2..0x0041f3e7: `imul`, `cdq; sub; sar 1`, `add esi`;
+  evalPlacementArea halved for the Pathway). P43A correction (2026-12-09) of "every copy costs more": mainLoop's frame head
+  zeroes all 20 levels (0x0040fc36) and refills them only from placed objects of type >= 6, as max(record +8) + 1 capped at 0x63
+  (0x0040fc6e..0x0040fce7), then zeroes type 7 (Snack Bar, [0x5a8c54] at 0x0040fcf7) and type 16 (Willow Tree, [0x5a8c78] at
+  0x0040fd02). So types 0..5, the Snack Bar and the Willow Tree always cost price * 2 / 2 = the table price; for the other
+  buildings a new one first removes every placed object of its type (0x0041f91c..0x0041f958) and its record +8 gets the level
+  it was bought at (0x0041fa62..0x0041fa6e), so each upgrade costs one half-price step more. Handlers that set their own price:
+  Landmark (variant * 5 + 25) * 2, Home Site minus rateLot / 4, Willow Tree and Scenic Bridge the plain word. Port oracle:
+  port/test/test_p37d_fix_costs.py (tick.buildClick runs H2_Build / H2_Terrain / H2_TerrainSpecial).
 - Staff wages per week (0x004c2e2c): Club Pro 3, Celebrity 7, Ranger 2, Marshall 3, Groundskeeper 2, Technician 4, Soda Vendor
   2, Refresher 5; firing 25.
 - Course tiers (tierPrice 0x0046f1d0): 500 .. 10000.

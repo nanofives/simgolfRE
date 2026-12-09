@@ -2659,6 +2659,43 @@ void a_add_score(Ctx &c, const uint32_t *, Ret &r) { r.set_i32(Leaves(c).addScor
 void a_hire_employee(Ctx &c, const uint32_t *, Ret &r) { r.set_i32(Leaves(c).hireEmployee()); }
 void a_set_dirty_flag_a(Ctx &c, const uint32_t *, Ret &r) { r.set_i32(Rend(c).setDirtyFlagA()); }
 void a_set_dirty_flag_b(Ctx &c, const uint32_t *, Ret &r) { r.set_i32(Rend(c).setDirtyFlagB()); }
+// P37D test entry (port/test/test_p37d_fix_costs.py; test only): tick.buildClick(x, y, tool, tool3, variant): one left click on
+// tile (x, y) through the frame body's own world-click handlers, as mainLoop dispatches it: the tile in [F+0x1c] / [F+0x24], the
+// terrain tool [f_w_4c2848] = tool, the object tool [f_w_4c2848+0xc] = tool3 (-1: none), [g_landmarkPick] = variant, the button
+// word [g_rootInput+0x10] = 1; tool3 == -1 runs H2_Terrain (which hands tools >= 0x80 to H2_TerrainSpecial), else H2_Build then
+// H2_Remove (the order of P11_Redo and the world dispatch). Returns the cash it took (cash before - cash after). It writes the
+// GameState as the click does; the tool words and the button word are put back.
+void a_build_click(Ctx &c, const uint32_t *a, Ret &r) {
+  GameState &gs = c.gs();
+  const uint32_t F = tk::frame_block(c);
+  const uint32_t tools = state_va(c, &GameState::f_w_4c2848), input = state_va(c, &GameState::g_rootInput) + 16;
+  const uint32_t pick = state_va(c, &GameState::g_landmarkPick);
+  const int32_t keep0 = c.mem.load<int32_t>(tools), keep3 = c.mem.load<int32_t>(tools + 12), keepb = c.mem.load<int32_t>(input);
+  const int32_t before = gs.g_cash_div100;
+  c.mem.store<int32_t>(F + 0x1c, static_cast<int32_t>(a[0]));
+  c.mem.store<int32_t>(F + 0x24, static_cast<int32_t>(a[1]));
+  c.mem.store<int32_t>(tools, static_cast<int32_t>(a[2]));
+  c.mem.store<int32_t>(tools + 12, static_cast<int32_t>(a[3]));
+  c.mem.store<int32_t>(pick, static_cast<int32_t>(a[4]));
+  c.mem.store<int32_t>(input, 1);
+  tk::Frame fr(c);
+  try {
+    if (static_cast<int32_t>(a[3]) == -1) {
+      fr.H2_Terrain(F);
+    } else {
+      fr.H2_Build(F, static_cast<int32_t>(a[3]));
+      c.mem.store<int32_t>(input, 1);
+      fr.H2_Remove(F);
+    }
+  } catch (const MissingResource &e) {   // development: SG_P37D_DEBUG names the missing piece
+    if (std::getenv("SG_P37D_DEBUG")) std::fprintf(stderr, "tick.buildClick: %s\n", e.what ? e.what : "?");
+    throw;
+  }
+  r.set_i32(before - gs.g_cash_div100);
+  c.mem.store<int32_t>(tools, keep0);
+  c.mem.store<int32_t>(tools + 12, keep3);
+  c.mem.store<int32_t>(input, keepb);
+}
 
 const FuncDef kFuncs[] = {
     {"resetSpriteQueue", "default", "int", 0, 0, a_reset_sprite_queue, &g_negctl_sprite_queue},
@@ -2696,6 +2733,7 @@ const FuncDef kFuncs[] = {
     {"hireEmployee", "default", "int", 0, 0, a_hire_employee, &g_negctl_hire_employee},
     {"setDirtyFlagA", "default", "int", 0, 0, a_set_dirty_flag_a, &g_negctl_set_dirty_flag_a},
     {"setDirtyFlagB", "default", "int", 0, 0, a_set_dirty_flag_b, &g_negctl_set_dirty_flag_b},
+    {"tick.buildClick", "default", "int", 5, 0, a_build_click, &g_negctl_frame},   // P37D: test only (no corpus key)
     // the frame step's own switch (no corpus key: sg_run_frames runs it); calling it does nothing
     {"tick.frame", "default", "void", 0, 0, [](Ctx &, const uint32_t *, Ret &) {}, &g_negctl_frame},
 };

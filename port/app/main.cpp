@@ -151,6 +151,10 @@
 //   P43B: --lang-wrap on|off (default on) in a language other than English a wrapped text block (the TRACTS FOR SALE lot lines,
 //   the routing map's Buy land label) is translated whole before it wraps, in a smaller font of its face when it would take more
 //   lines than the English (lang.h set_wrap_whole; drawing only; log/roadmap/P43/P43B_notes.md); off = the lot lines stay English
+//   P37D: --fix-costs on|off (default on; SG_APP_P37=off: off) each priced suggestion of the hole advisor gets what the game charges
+//   for it: terrain painted over the tiles the suggestion names (for a lie complaint the hole's tiles of that terrain where balls
+//   came to rest, P37C's data), a tile of terrain, a path tile, the Snack Bar's table price, a groundskeeper's or marshal's wage
+//   (gfx.h fix_costs_set; holeadvice.h fix_cost; drawing only)
 //   P40: --ui-pilot off|game|slate (default off; `on` = game) the Hole Stats screen's frame, title plate, pills, value boxes,
 //   connectors, score ovals, comment box and close button drawn as vector shapes (gfx_ui.h) instead of the HoleSTAT / OkStates art;
 //   with --text-res native the presenter draws them again at the window's resolution. game = the colours measured from the art,
@@ -734,6 +738,7 @@ struct Options {
   bool hole_advice = true;         // P37A: --hole-advice on|off (SG_APP_P37=off: off)
   bool problem_spots = true;       // P37C: --problem-spots on|off (SG_APP_P37=off: off)
   bool lang_wrap = true;           // P43B: --lang-wrap on|off
+  bool fix_costs = true;           // P37D: --fix-costs on|off (SG_APP_P37=off: off)
   int ui_pilot = 0;                // P40: the theme's index (gfx_ui.h ui_theme_index; 0 = off), resolved from ui_theme_name
   std::string ui_theme_name = "game";  // P40B: --ui-theme off|game|slate|<name> (alias --ui-pilot; on = game); default game
                                        // (Mariano 2026-11-21), off under SG_APP_P40=off (port/test/conftest.py)
@@ -1826,6 +1831,7 @@ LiveOut live_run(const Options &o, AppFiles &files, LiveSession &session, const 
   portsim::green_highlight_set(o.green_highlight);  // P39C: the green's outline while aiming (greenline.h; drawing only)
   portsim::lang::set_wrap_whole(o.lang_wrap);  // P43B: wrapped text blocks translated whole (lang.h; drawing only)
   portsim::problem_spots_set(o.problem_spots);  // P37C: the selected hole's problem spots on the course view (gfx.h; drawing only)
+  portsim::fix_costs_set(o.fix_costs);  // P37D: the advisor's suggestions with their price (gfx.h; drawing only)
   // P39C2 development (Mariano's pick of the fill's intensity): SG_P39C2_FILL=<0..100> sets the fill's opacity in percent
   if (const char *fa = std::getenv("SG_P39C2_FILL")) portsim::green_fill_set_alpha(std::atoi(fa));
   if (o.photo_banner) portsim::gfx_set_photo_banner(*ctx, true);  // P32A item 9: the pending photo's banner (gfx.h; drawing only)
@@ -2782,6 +2788,7 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
   s += ",\"p37c\":{\"problem_spots\":" + std::to_string(o.problem_spots ? 1 : 0) + ",\"shown\":" +
        std::to_string(portsim::problem_spots_shown() ? 1 : 0) + "}";  // P37C
   s += ",\"p43b\":{\"lang_wrap\":" + std::to_string(o.lang_wrap ? 1 : 0) + "}";  // P43B
+  s += ",\"p37d\":{\"fix_costs\":" + std::to_string(o.fix_costs ? 1 : 0) + "}";  // P37D
   s += ",\"p40\":{\"ui_pilot\":" + std::to_string(o.ui_pilot) + ",\"ui_theme\":\"" + o.ui_theme_name + "\"}";  // P40, P40B
   s += ",\"p39c\":{\"green_highlight\":" + std::to_string(o.green_highlight ? 1 : 0) + "}";  // P39C
   s += ",\"p33a\":{\"speed_button\":" + std::to_string(o.speed_button ? 1 : 0) + ",\"game_speed\":" + std::to_string(o.game_speed) +
@@ -4249,6 +4256,11 @@ bool parse(int argc, char **argv, Options &o) {
       o.problem_spots = v == "on";
       continue;
     }
+    if (a == "--fix-costs") {  // P37D (before the chain too)
+      if (!val(v) || (v != "on" && v != "off")) return false;
+      o.fix_costs = v == "on";
+      continue;
+    }
     if (a == "--edge-backdrop") {  // P35D fix 2 (before the chain too)
       if (!val(v) || (v != "on" && v != "off")) return false;
       o.edge_backdrop = v == "on";
@@ -4881,7 +4893,7 @@ int main(int argc, char **argv) {
   if (const char *ep = std::getenv("SG_APP_P36"))  // P36: the eighteenth play-test's app changes off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.hole_jump = o.wait_reasons = false;  // P36A, P36B part 2
   if (const char *ep = std::getenv("SG_APP_P37"))  // P37: the hole advisor off (port/test/conftest.py); flags win
-    if (!std::strcmp(ep, "off")) o.hole_advice = o.problem_spots = false;  // P37A, P37C
+    if (!std::strcmp(ep, "off")) o.hole_advice = o.problem_spots = o.fix_costs = false;  // P37A, P37C, P37D
   if (const char *ep = std::getenv("SG_APP_P39"))  // P39: the course building and play features off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.green_highlight = false;  // P39C
   if (const char *ep = std::getenv("SG_APP_P40"))  // P40B: the vector UI theme off (port/test/conftest.py); flags win
