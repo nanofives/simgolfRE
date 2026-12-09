@@ -42,11 +42,11 @@ totals: fun and skill ratings, the types collected so far (mask 0x5685f8), award
 With a hole selected, mark the tiles where golfers had bad thoughts (per-tile good / bad counters g_tileMoodUp / g_tileMoodDown;
 their meaning checked first) and the landing areas on rough. Drawn on the course view, toggled by a key.
 
-### P37D  Cost of a fix
+### P37D  Cost of a fix (published 2026-12-09, 9e487177)
 Each suggestion in P37A gets its price from the tile and object tables (section 7 of HOLE_RATING.md): "rough -> fairway on the 23
 landing tiles: $6,900", "flower beds along the path: $500 each, more for every copy".
 
-### P37E  Challenges
+### P37E  Challenges (published 2026-12-09, 9e487177: key O, a framed panel, reset key U)
 A goals page: every hole in Best-100, every hole in Top-18, all seven hole types collected, no hole too hard or too easy at
 Difficult and Impossible, no sameness, a budget cap per rebuilt hole. Progress from the same analysis, saved with the player's
 port settings (not in the .sve).

@@ -2519,3 +2519,19 @@ Mariano: "let's loop each one" over FINAL_REPORT.md section 6. Four workers on b
   palettes at 1080 and 4K (in the art it starts right of the socket); it now stops at the socket on all three
   (re/tools/uivec/areas/hud_palettes/p43_rails.py, scenes only). Published e87ef6cf: fast check x64 0 errors 0 warnings,
   test_static 7, SMOKE OK; LAN + GitHub release.
+- P43C (measurements, P43C_notes.md): the P42 4K smoke failure was the test slot's 3 GB cap (4K loads peak 2.86-2.95 GB, the full 4K
+  line 4.36-4.99 GB; passes under 12 GB). Paint on the real display (Philips TV 3840x2160 at 120 Hz): edge scrolling 96-100% at
+  1080 and 4K, zoom 1 / 4 / 8; runs sharing the machine with other projects' jobs read 29-62%. The 16.8 fps zoomed-out view is the
+  view (about 11 game frames/s with the overlay shown or hidden); the overlay cost 3.24 ms -> 2.32 ms mean per frame with one
+  blend table per colour and the legend's save buffer reused (d6fa391e, SG_APP_P43C=off). Still above 2 ms in 2 of 3 runs: the
+  legend's two whole-GameState copies per frame, left as is.
+- P43A (hole advisor): P37D, a "Cost:" line under each buildable suggestion, priced through the port's own build handlers
+  (test: one click per item); small items cost the table price every time, only larger buildings get dearer per upgrade
+  (HOLE_RATING.md section 7 corrected). P37E, course goals (key O): six goals with progress, a budget cap per rebuilt hole
+  (Page Up / Page Down, U resets the count), kept per course in settings.ini. Mariano: publish the costs as built; a backing
+  for the goals and the same for the M legend (one framed panel in the Hole Stats look, opaque, cached render; --overlay-panel
+  off); a reset key. The first fast check of c4fec122 read paint 28-59% while two SimCity jobs ran; d6fa391e under the same
+  load read 37-73%, so it was the machine. Published 9e487177 (c4fec122 + the goals): fast check on a quiet machine x64 0
+  errors 0 warnings, test_static 7, segments 205 / 205 identical to I25, SMOKE OK, paint 100 / 80 / 100%; LAN + GitHub release.
+- Round P43 closed: worker trees P37C, P43A, P43B, P43C removed (junctions unlinked first, shared folders unchanged). The hole
+  advisor plan (re/roadmap/P37_HOLE_ADVISOR.md) is complete.
