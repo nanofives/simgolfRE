@@ -2502,3 +2502,16 @@ Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI
   test_p37c_problem_spots 5, test_p37_hole_advice 7, test_holestats 10 + 3 skipped; LAN + GitHub release.
 - The LAN deploy now writes to the second mini-server (td5re-files moved there on 2026-12-06; the first relays port 8088).
   Next in the plan: P37D the price of each fix, P37E challenges.
+
+## P43: the open topics, one worker each (2026-12-09; brief log/roadmap/P43/BRIEF.md, notes log/roadmap/P43/<ID>_notes.md)
+Mariano: "let's loop each one" over FINAL_REPORT.md section 6. Four workers on base 0a261b41.
+- P43D (RE): drawAmenitiesPanel and fillSpanDown to C4 on scenario ON / OFF evidence (cov_k3_build, cov_k1_routing; two GREEN
+  runs and a RED negative control each); the match route for drawAmenitiesPanel stayed at 681 / 682 over 10 more variants.
+  fillSpanUp stays C3 held: its only path is fillConvexPoly's 8-bit branch and gameMain always sets 16-bit colour (0 runs in six
+  boots). Ladder C4 2,932 / C3 1 / C1 11 (ee8c8b75). Found: log/c3/alt/s36a/pristine is empty folders since 2026-11-18.
+- P43B item 1: the terrain palette's yellow grass tab drew the blue tab's glyph since P41 (eight thin spikes); redrawn from its
+  own art (five blades and the grey stalk, re/tools/uivec/areas/hud_palettes/p43_crown.py), and the tray's rail stops at the
+  tab's socket. Item 2: the buy-land tract lines are translated as one text before wrapping, and the routing map's buy-land
+  label fits on one line in a smaller size of the same font (`--lang-wrap on|off`). Mariano: publish both as drawn.
+  Published 6150a787: fast check x64 0 errors 0 warnings, test_static 7, segments 205 / 205 identical to I25, SMOKE OK;
+  LAN + GitHub release.
