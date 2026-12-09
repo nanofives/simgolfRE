@@ -389,7 +389,6 @@ Terrain.dll	00001320	std::_Construct	5	3	0	0	18	championship:championship_setup;
 Terrain.dll	0000132f	setTextureId	5	3	0	0	18	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	
 Terrain.dll	00001334	std::allocator(TileP)::deallocate	5	3	0	0	18	championship:championship_setup;course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	
 Terrain.dll	0000133e	Terrain::elevateCorner	5	3	0	0	18	championship:championship_setup;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	
-golf_clean.exe	00402190	FUN_00402190	3	3	0	0	18	championship:tournament;course_season:season;golfer_events:golfer_panel;golfer_events:season;golfer_stories:season	
 golf_clean.exe	0040f5c0	mainLoop	73813	3	2	0	12	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	
 golf_clean.exe	00433190	showInfoCursorPanel	2692	3	2	0	12	championship:championship_setup;course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	
 golf_clean.exe	0043d740	loadFlic	1182	3	2	0	12	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	
@@ -405,6 +404,7 @@ golf_clean.exe	004a504f	_malloc	18	3	2	0	12	championship:boot;championship:champ
 golf_clean.exe	004a57f1	operator_new	14	3	2	0	12	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	
 golf_clean.exe	00487b00	return0Pop4_487b00	5	3	2	0	12	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	
 Terrain.dll	000012a3	Terrain::enableBlackLight1	5	2	0	0	12	course_season:build_hole;golfer_stories:build_holes	
+golf_clean.exe	00402190	retPop4_402190	3	3	2	0	12	championship:tournament;course_season:season;golfer_events:golfer_panel;golfer_events:season;golfer_stories:season	
 golf_clean.exe	004a0890	emptyFunc_4a0890	1	3	2	0	12	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	
 golf_clean.exe	00442180	loadInterfaceArt	24440	3	3	1	6	championship:boot;championship:championship_setup;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00442180_loadInterfaceArt.path1.csv
 golf_clean.exe	0043dbe0	loadWorldAssets	17732	3	3	1	6	championship:championship_setup;course_season:sandbox;golfer_events:sandbox;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/0043dbe0_loadWorldAssets.path1.csv
@@ -451,7 +451,7 @@ golf_clean.exe	00448220	loadSoundTable	3724	3	3	3	0	championship:boot;course_sea
 golf_clean.exe	00454c50	showMembershipRoster	3520	0	3	3	0		log/diff/00454c50_showMembershipRoster_ui_tour.scenario.csv
 Terrain.dll	0000f7f0	Tile::drawWalls	3476	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/0000f7f0_Terrain_Tile_drawWalls.match.csv
 golf_clean.exe	0045a090	showTournamentResults	3467	2	3	3	0	championship:championship_setup;championship:tournament	log/diff/0045a090_showTournamentResults_championship.scenario.csv
-golf_clean.exe	0048b3f0	FUN_0048b3f0	3384	0	0	0	0		
+golf_clean.exe	0048b3f0	ListBox::drawItem	3384	0	2	0	0		
 golf_clean.exe	004725b0	showThemePackSelect	3355	0	3	1	0		log/diff/004725b0_showThemePackSelect.path1.csv
 golf_clean.exe	004266b0	patronEvent	3264	3	3	3	0	course_season:season;golfer_events:golfer_panel;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/004266b0_patronEvent_championship.scenario.csv
 golf_clean.exe	004587a0	showBuyLandScreen	3158	0	3	1	0		log/diff/004587a0_showBuyLandScreen.path1.csv
@@ -491,7 +491,7 @@ golf_clean.exe	004a9d98	__output	1825	0	0	0	0
 golf_clean.exe	0047fab0	compositeScreen	1789	0	3	1	0		log/diff/0047fab0_compositeScreen_m10.path1.csv
 golf_clean.exe	0048d480	TextView::reset	1760	0	3	1	0		log/diff/0048d480_TextView_reset_a.path1.csv
 golf_clean.exe	0048e1c0	TextView::loadScript	1757	0	3	1	0		log/diff/0048e1c0_TextView_layout_a.path1.csv
-golf_clean.exe	0049c0b0	FUN_0049c0b0	1738	0	0	0	0		
+golf_clean.exe	0049c0b0	DebugWindow::drawContents	1738	0	2	0	0		
 golf_clean.exe	0046c970	loadGolfPro	1729	1	3	3	0	championship:championship_setup	log/diff/0046c970_loadGolfPro_championship.scenario.csv
 golf_clean.exe	0046d6e0	showPopup	1714	0	3	3	0		log/diff/0046d6e0_showPopup_ui_tour.scenario.csv
 Terrain.dll	0000de60	Tile::enterType6	1707	0	3	3	0		log/diff/0000de60_Terrain_Tile_f_1000de60.match.csv
@@ -581,7 +581,7 @@ Terrain.dll	0000c7b0	Tile::elevateCorner	1003	3	3	3	0	championship:championship_
 golf_clean.exe	0048a5d0	ListBox::build	998	0	3	1	0		log/diff/0048a5d0_ListBox_build.path1.csv
 golf_clean.exe	00407700	decorationName	996	3	3	3	0	course_season:season;golfer_stories:build_holes;golfer_stories:season	log/diff/00407700_decorationName_championship.scenario.csv
 golf_clean.exe	00421bc0	updateMembership	982	3	3	3	0	course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00421bc0_updateMembership_course_season.scenario.csv
-golf_clean.exe	00496860	FUN_00496860	973	0	0	0	0		
+golf_clean.exe	00496860	scrollbarOnMouseMove	973	0	2	0	0		
 Terrain.dll	00032e80	___crtCompareStringA	970	0	0	0	0		
 golf_clean.exe	004b5d50	FUN_004b5d50	959	0	0	0	0		
 golf_clean.exe	0047f340	hitTestTree	952	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/0047f340_hitTestTree_championship.scenario.csv
@@ -629,7 +629,7 @@ Terrain.dll	0002e310	___free_lc_time	779	0	0	0	0
 golf_clean.exe	0040bbf0	deserializeCourse	778	1	3	3	0	championship:championship_setup	log/diff/0040bbf0_deserializeCourse_championship.scenario.csv
 golf_clean.exe	00406250	showLoadingScreen	777	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00406250_showLoadingScreen_championship.scenario.csv
 Terrain.dll	00032430	__isindst_lk	762	0	0	0	0		
-golf_clean.exe	0047ea30	FUN_0047ea30	760	0	0	0	0		
+golf_clean.exe	0047ea30	View::drawEdges	760	0	2	0	0		
 Terrain.dll	000080e0	Terrain::renderTile	760	0	2	3	0		log/diff/000080e0_Terrain_Terrain_renderTile.match.csv
 golf_clean.exe	00460df0	announceHoleType	759	1	3	3	0	course_season:season	log/diff/00460df0_announceHoleType_course_season.scenario.csv
 Terrain.dll	00006410	Terrain::pathUpdateRender	757	0	3	3	0		log/diff/00006410_Terrain_Terrain_pathUpdateRender.match.csv
@@ -720,12 +720,12 @@ golf_clean.exe	00434ac0	clickAmenityPanel	508	0	3	3	0		log/diff/00434ac0__S2_cli
 golf_clean.exe	00475210	loadBmpSurface	508	0	3	1	0		log/diff/00475210_loadBmpSurface.path1.csv
 golf_clean.exe	00489150	ListModel::ctor	508	0	3	3	0		log/diff/00489150___0S1D489150__QAE_XZ.match.csv
 Terrain.dll	000224b0	_signal	507	0	0	0	0		
-golf_clean.exe	0040d890	FUN_0040d890	506	0	0	0	0		
+golf_clean.exe	0040d890	panelListSelect	506	0	2	0	0		
 Terrain.dll	00032730	cvtdate	504	0	0	0	0		
 Terrain.dll	0001a9c0	FUN_1001a9c0	503	0	0	0	0		
 golf_clean.exe	00438390	pickCharEditor	502	0	3	3	0		log/diff/00438390__s0_pick438390__YAHH_Z.match.csv
 golf_clean.exe	004894b0	ListModel::clear	502	0	3	3	0		log/diff/004894b0_S1D489150_reset.match.csv
-golf_clean.exe	004864f0	FUN_004864f0	501	0	0	0	0		
+golf_clean.exe	004864f0	EditBox::drawContents	501	0	2	0	0		
 golf_clean.exe	004b25d0	emit_eobrun	498	0	3	3	0		log/diff/004b25d0__emit_eobrun.match.csv
 golf_clean.exe	00494f00	dottedVLine16	497	0	3	1	0		log/diff/00494f00_drawColorRunB.path1.csv
 Terrain.dll	0001c170	___sbh_alloc_new_group	494	0	0	0	0		
@@ -766,7 +766,7 @@ golf_clean.exe	0049b7b0	netPoll	448	0	3	3	0		log/diff/0049b7b0_R0C49b7b0_poll.ma
 golf_clean.exe	00480dc0	Window::blitToTarget	447	0	3	3	0		log/diff/00480dc0_Window_blitToTarget_championship.scenario.csv
 Terrain.dll	00023f10	__NMSG_WRITE	447	0	0	0	0		
 Terrain.dll	00027ee0	__XcptFilter	446	0	0	0	0		
-golf_clean.exe	00491710	Dialog::dtor	444	0	3	3	0		log/diff/00491710___1R1X491710__UAE_XZ.match.csv
+golf_clean.exe	00491710	TextView::dtor	444	0	3	3	0		log/diff/00491710___1R1X491710__UAE_XZ.match.csv
 golf_clean.exe	004722c0	announceLandmark	442	1	3	3	0	golfer_events:landmark_inject	log/diff/004722c0__r0_landmark4722c0__YAXHH_Z.match.csv
 golf_clean.exe	004b38c0	FUN_004b38c0	441	0	0	0	0		
 golf_clean.exe	00431d20	saveCourseJpg	440	0	3	3	0		log/diff/00431d20__saveJpg431d20__YAXPBDPAUR1Win431d20__HHHHH_Z.match.csv
@@ -775,7 +775,7 @@ golf_clean.exe	0049e7d0	listPanelHoverAt	440	0	3	1	0		log/diff/0049e7d0_listPane
 golf_clean.exe	004a8b4b	?BuildCatchObject@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PBU_s_HandlerType@@PBU_s_CatchableType@@@Z	440	0	0	0	0		
 golf_clean.exe	0048c6e0	ListBox::onMouse	437	0	3	1	0		log/diff/0048c6e0_ListBox_onMouse.path1.csv
 golf_clean.exe	004a861d	?FindHandler@@YAXPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAU_CONTEXT@@PAXPBU_s_FuncInfo@@EH1@Z	435	0	0	0	0		
-golf_clean.exe	0040b680	FUN_0040b680	434	0	0	0	0		
+golf_clean.exe	0040b680	saveCourse	434	0	2	0	0		
 golf_clean.exe	00475050	reloadBmp	433	0	3	1	0		log/diff/00475050_reloadBmp.path1.csv
 golf_clean.exe	004b5810	prepare_for_pass	433	0	3	3	0		log/diff/004b5810__prepare_for_pass.match.csv
 golf_clean.exe	00462a30	enqueueSprite	432	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00462a30_enqueueSprite_championship.scenario.csv
@@ -822,8 +822,8 @@ golf_clean.exe	004af3b0	realize_virt_arrays	385	0	2	3	0		log/diff/004af3b0__real
 Terrain.dll	00032930	___crtGetLocaleInfoW	382	0	0	0	0		
 golf_clean.exe	004669f0	computeStoryReply	381	2	3	3	0	golfer_stories:build_holes;golfer_stories:season	log/diff/004669f0_computeStoryReply_golfer_stories.scenario.csv
 golf_clean.exe	004b3b80	pre_process_data	381	0	3	3	0		log/diff/004b3b80__pre_process_data.match.csv
-golf_clean.exe	00491500	Dialog::viewDtor	380	0	3	3	0		log/diff/00491500___1R0D4a0740__UAE_XZ.match.csv
-golf_clean.exe	00495790	FUN_00495790	378	0	0	0	0		
+golf_clean.exe	00491500	CompositeView::dtor	380	0	3	3	0		log/diff/00491500___1R0D4a0740__UAE_XZ.match.csv
+golf_clean.exe	00495790	uiPointerRegionCode	378	0	2	0	0		
 golf_clean.exe	004b2d30	encode_mcu_DC_refine	375	0	3	3	0		log/diff/004b2d30__encode_mcu_DC_refine.match.csv
 golf_clean.exe	0040c170	heightBlend	374	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/0040c170__r3_f40c170__YAHHH_Z.match.csv
 golf_clean.exe	00495d30	initWidgetTable	372	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00495d30___0R2C495d30__QAE_XZ.match.csv
@@ -855,7 +855,7 @@ golf_clean.exe	00482570	decodeImageChunks	346	3	3	3	0	championship:boot;champion
 golf_clean.exe	00409a90	addGolferToTable	345	0	3	1	0		log/diff/00409a90_scanNearbyGolfers.path1.csv
 golf_clean.exe	004628d0	addSprite	345	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/004628d0__r0_add4628d0__YAXHHHHHHHH_Z.match.csv
 golf_clean.exe	00495eb0	resetWidgetTable	345	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00495eb0_f_00495eb0_FUN_00495eb0.match.csv
-golf_clean.exe	00497260	FUN_00497260	345	0	0	0	0		
+golf_clean.exe	00497260	scrollbarArrowRepeat	345	0	2	0	0		
 golf_clean.exe	004782d0	drawTextLines	344	0	3	1	0		log/diff/004782d0_measureText_base.path1.csv
 golf_clean.exe	0045b660	lookupThemeText	343	3	3	3	0	championship:championship_setup;course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	log/diff/0045b660_lookupThemeText_championship.scenario.csv
 golf_clean.exe	004a3480	panelSubDtor4a3480	343	0	3	3	0		log/diff/004a3480___1R1X4a3480__UAE_XZ.match.csv
@@ -877,7 +877,7 @@ golf_clean.exe	004808c0	Window::paint	324	3	3	3	0	championship:boot;championship
 golf_clean.exe	00483190	allocColorRange	322	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483190_allocColorRange_course_season_spawn.scenario.csv
 Terrain.dll	00005090	Terrain::hermitePoint	322	0	3	3	0		log/diff/00005090_Terrain_Terrain_hermitePoint.match.csv
 golf_clean.exe	004a0740	viewCtor4a0740	321	0	3	3	0		log/diff/004a0740___0R0D4a0740__QAE_XZ.match.csv
-golf_clean.exe	00431be0	FUN_00431be0	320	0	0	0	0		
+golf_clean.exe	00431be0	saveCourseJpg_scanline	320	0	2	0	0		
 golf_clean.exe	00488ab0	Button::beginPress	320	0	3	1	0		log/diff/00488ab0_Button_beginPress_a.path1.csv
 golf_clean.exe	004896b0	ListModel::setKey	320	0	3	3	0		log/diff/004896b0_C4896b0_open.match.csv
 Terrain.dll	0001ed00	flsall	319	0	0	0	0		
@@ -887,7 +887,7 @@ golf_clean.exe	004aad6a	__XcptFilter	318	0	0	0	0
 Terrain.dll	00011d60	Terrain::faceNormal	318	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/00011d60_Terrain_Terrain_faceNormal.match.csv
 golf_clean.exe	004a0600	postMessageLine	317	0	3	3	0		log/diff/004a0600_O4a0600_post.match.csv
 Terrain.dll	00020830	__cftof2	317	0	0	0	0		
-golf_clean.exe	00480f80	FUN_00480f80	316	0	0	0	0		
+golf_clean.exe	00480f80	Window::resizeSurfaces	316	0	2	0	0		
 golf_clean.exe	00434980	pickAmenity434980	315	0	3	3	0		log/diff/00434980__pick434980__YAHHH_Z.match.csv
 Terrain.dll	0002b950	___mtold12	315	0	0	0	0		
 Terrain.dll	00029180	__decomp	313	0	0	0	0		
@@ -1026,11 +1026,11 @@ golf_clean.exe	0049f9a0	optionDialogUpdate	236	0	3	1	0		log/diff/0049f9a0_option
 Terrain.dll	000275b0	__ShrMan	236	0	0	0	0		
 golf_clean.exe	004724c0	listThemes	235	0	3	3	0		log/diff/004724c0__listThemes4724c0__YAHXZ.match.csv
 golf_clean.exe	004b33c0	finish_pass_gather_phuff	235	0	3	3	0		log/diff/004b33c0__finish_pass_gather_phuff.match.csv
-golf_clean.exe	00495aa0	FUN_00495aa0	233	0	0	0	0		
+golf_clean.exe	00495aa0	uiMousePress1	233	0	2	0	0		
 Terrain.dll	00033af0	ifstream	233	0	0	0	0		
 golf_clean.exe	0042f940	tileToScreen	232	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/0042f940__tileToScreen__YAHHHPAH0_Z.match.csv
 Terrain.dll	0001e2e0	FUN_1001e2e0	232	0	0	0	0		
-golf_clean.exe	00404d00	FUN_00404d00	231	0	0	0	0		
+golf_clean.exe	00404d00	exitDtorSurfaces_404d00	231	0	2	0	0		
 golf_clean.exe	0047c5d0	Window::key	231	3	3	3	0	championship:tournament;course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/0047c5d0_C47c5d0_key.match.csv
 golf_clean.exe	0049d5a0	viewFieldCtor49d5a0	231	0	3	3	0		log/diff/0049d5a0___0D49d5a0__QAE_XZ.match.csv
 golf_clean.exe	00492bd0	HotList::showTip	229	0	3	3	0		log/diff/00492bd0_R2C492bd0_showTip.match.csv
@@ -1046,7 +1046,7 @@ golf_clean.exe	0040ca10	blitPanel	226	3	3	3	0	championship:championship_setup;ch
 golf_clean.exe	004658b0	loadThemes	226	3	3	3	0	championship:championship_setup;course_season:sandbox;golfer_events:sandbox;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/004658b0__loadThemes4658b0__YAXH_Z.match.csv
 Terrain.dll	00003090	Terrain::~Terrain	226	0	3	3	0		log/diff/00003090_Terrain___1Terrain__QAE_XZ.match.csv
 golf_clean.exe	0044b8d0	gSurfaceCtor_44b8d0	225	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0044b8d0___0C44b8d0__QAE_XZ.match.csv
-golf_clean.exe	00497170	FUN_00497170	225	0	0	0	0		
+golf_clean.exe	00497170	scrollbarSetSpan	225	0	2	0	0		
 golf_clean.exe	004a4db0	listPush	225	0	3	3	0		log/diff/004a4db0_L4a4db0_push.match.csv
 golf_clean.exe	004826f0	Palette::decodeChunk	224	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/004826f0_C4826f0_colorChunk.match.csv
 golf_clean.exe	00497b40	netSendList	224	0	3	3	0		log/diff/00497b40_C497b40_sendList.match.csv
@@ -1082,7 +1082,7 @@ Terrain.dll	0000b800	std::list<Tile*>::erase_1000b800	213	3	3	3	0	championship:c
 Terrain.dll	00035200	istream	213	0	0	0	0		
 golf_clean.exe	004673e0	genNoise	212	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004673e0__genNoise__YAXXZ.match.csv
 golf_clean.exe	00467600	appendWalkerName	212	0	3	1	0		log/diff/00467600_pickGolferName.path1.csv
-golf_clean.exe	004804a0	View4804a0::ctor	212	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004804a0___0C4804a0__QAE_XZ.match.csv
+golf_clean.exe	004804a0	Window::ctor	212	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004804a0___0C4804a0__QAE_XZ.match.csv
 Terrain.dll	00002640	Tile::setHeight	212	0	2	3	0		log/diff/00002640_Terrain_Tile_setHeight.match.csv
 Terrain.dll	0000c2c0	Tile::reset	211	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/0000c2c0_Terrain_Tile_reset.match.csv
 Terrain.dll	00029850	__fpclass	211	0	0	0	0		
@@ -1092,7 +1092,7 @@ Terrain.dll	00026370	__commit	210	0	0	0	0
 Terrain.dll	0000b100	std::list<Tile*>::insert	209	3	3	3	0	championship:championship_setup;course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	log/diff/0000b100_Terrain__insert___list_PAVTile__V__allocator_PAVTile___std___std__QAE_AViterator_12_V312_ABQAVTile___Z.match.csv
 golf_clean.exe	00449790	initTerrain	208	3	3	3	0	championship:championship_setup;course_season:sandbox;golfer_events:sandbox;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/00449790__initTerrain449790__YAXHH_Z.match.csv
 golf_clean.exe	00492ed0	polyEdgeStep	208	0	3	3	0		log/diff/00492ed0_polyEdgeStep_ui_tour.scenario.csv
-golf_clean.exe	00496d60	FUN_00496d60	208	0	0	0	0		
+golf_clean.exe	00496d60	scrollbarOnRelease	208	0	2	0	0		
 golf_clean.exe	004ad4b0	__strcmpi	208	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;golfer_events:boot;golfer_events:build_hole;golfer_stories:boot;golfer_stories:build_holes;sandbox_basic:boot	log/diff/004ad4b0___strcmpi_championship.scenario.csv
 Terrain.dll	00031e10	__strcmpi	208	0	0	0	0		
 golf_clean.exe	0047cce0	Window::shrinkRect	207	0	3	1	0		log/diff/0047cce0_Window_shrinkRect.path1.csv
@@ -1111,7 +1111,7 @@ golf_clean.exe	0047cc10	Window::growRect	205	0	3	3	0		log/diff/0047cc10_Win47b_g
 Terrain.dll	00035fe0	streambuf	205	0	0	0	0		
 golf_clean.exe	004a66bf	__toupper_lk	204	0	0	0	0		
 Terrain.dll	00018900	?_CallSETranslator@@YAHPAUEHExceptionRecord@@PAUEHRegistrationNode@@PAX2PBU_s_FuncInfo@@H1@Z	204	0	0	0	0		
-golf_clean.exe	00407d30	FUN_00407d30	203	0	0	0	0		
+golf_clean.exe	00407d30	switchToCourse	203	0	2	0	0		
 golf_clean.exe	0047b820	Window::detach	203	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0047b820_f_0047b820_FUN_0047b820.match.csv
 golf_clean.exe	0047c0e0	Window::mouseDispatch244	203	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/0047c0e0_Win47_mouse47c0e0.match.csv
 golf_clean.exe	0047c290	Window::mouseDispatch24c	203	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/0047c290_Win47_mouse47c290.match.csv
@@ -1166,7 +1166,7 @@ golf_clean.exe	0047f0f0	Window::onReleaseInner150	188	0	3	3	0		log/diff/0047f0f0
 golf_clean.exe	00409bf0	updateRollingStats	187	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00409bf0_updateRollingStats_championship.scenario.csv
 golf_clean.exe	00474380	Surface_draw	187	0	3	3	0		log/diff/00474380_Surf474_draw.match.csv
 golf_clean.exe	0047ef30	Window::onKeyChar	187	0	3	3	0		log/diff/0047ef30_Window_onKeyChar_championship.scenario.csv
-golf_clean.exe	00490b30	FUN_00490b30	187	0	0	0	0		
+golf_clean.exe	00490b30	textViewSelectionSyncCb	187	0	2	0	0		
 golf_clean.exe	004b06f0	jinit_c_coef_controller	187	0	3	3	0		log/diff/004b06f0__jinit_c_coef_controller.match.csv
 Terrain.dll	00022a40	___crtMessageBoxA	187	0	0	0	0		
 golf_clean.exe	004ae600	jpeg_add_quant_table	186	0	3	3	0		log/diff/004ae600__jpeg_add_quant_table.match.csv
@@ -1180,7 +1180,7 @@ golf_clean.exe	004affa0	emit_sof	184	0	3	3	0		log/diff/004affa0__emit_sof.match.
 golf_clean.exe	0040d6a0	tickMessage	183	3	3	3	0	course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/0040d6a0__tickMessage__YAXXZ.match.csv
 golf_clean.exe	0040ddb0	nearestPlaced	183	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/0040ddb0__nearestPlaced__YAHHHH_Z.match.csv
 golf_clean.exe	0042ee80	clearCost	183	0	3	3	0		log/diff/0042ee80__cost42ee80__YAHHH_Z.match.csv
-golf_clean.exe	00487500	FUN_00487500	183	0	0	0	0		
+golf_clean.exe	00487500	NodeList::playChildSuspendingSounds	183	0	2	0	0		
 golf_clean.exe	004941e0	listCurrentItemValue	183	0	3	3	0		log/diff/004941e0_C4941e0_current.match.csv
 golf_clean.exe	004a14c0	LabelButton::reset	183	0	3	3	0		log/diff/004a14c0_C4a14c0_reset.match.csv
 golf_clean.exe	004b03a0	jinit_compress_master	183	0	3	3	0		log/diff/004b03a0__jinit_compress_master.match.csv
@@ -1199,7 +1199,7 @@ golf_clean.exe	00494020	listSetItems	180	0	3	3	0		log/diff/00494020_R0C494020_se
 Terrain.dll	00005750	Terrain::bernstein	180	0	3	3	0		log/diff/00005750_Terrain_Terrain_bernstein.match.csv
 golf_clean.exe	00478080	drawRight	179	0	3	3	0		log/diff/00478080_C478080_drawRight.match.csv
 golf_clean.exe	0047b420	Window::moveTo	179	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0047b420_Win47b_moveTo.match.csv
-golf_clean.exe	00488bf0	FUN_00488bf0	179	0	0	0	0		
+golf_clean.exe	00488bf0	Button::endCapture	179	0	2	0	0		
 Terrain.dll	00009ba0	Terrain::closeSystem	179	0	3	3	0		log/diff/00009ba0_Terrain_Terrain_closeSystem.match.csv
 Terrain.dll	0002cc00	__except1	178	0	0	0	0		
 golf_clean.exe	00432560	showPreferencesMenu	177	0	3	3	0		log/diff/00432560__show432560__YAXXZ.match.csv
@@ -1219,7 +1219,7 @@ golf_clean.exe	0049cf50	movieSelectStream	173	0	3	3	0		log/diff/0049cf50_C49cf50
 Terrain.dll	0002b7d0	___add_12	173	0	0	0	0		
 Terrain.dll	00031280	__store_num	173	0	0	0	0		
 golf_clean.exe	00404f50	initGlobalArray_00404f50	172	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00404f50___E51.match.csv
-golf_clean.exe	004052e0	FUN_004052e0	172	0	0	0	0		
+golf_clean.exe	004052e0	exitDtorSurfaces_4052e0	172	0	2	0	0		
 golf_clean.exe	0042f630	relaxTile42f630	172	0	3	3	0		log/diff/0042f630__relax42f630__YAHHH_Z.match.csv
 golf_clean.exe	00449470	syncTiles	172	0	3	3	0		log/diff/00449470__syncTiles449470__YAXXZ.match.csv
 golf_clean.exe	00492dd0	MappedFile::open	172	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00492dd0_MappedFile_open.match.csv
@@ -1245,7 +1245,7 @@ golf_clean.exe	004af170	alloc_sarray	168	0	3	3	0		log/diff/004af170__alloc_sarra
 Terrain.dll	000203c0	__forcdecpt	168	0	0	0	0		
 Terrain.dll	00027360	__IncMan	168	0	0	0	0		
 golf_clean.exe	00432f90	hitTestSlot432f90	167	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/00432f90_hitTestSlot432f90_championship.scenario.csv
-golf_clean.exe	0047bbb0	FUN_0047bbb0	167	0	0	0	0		
+golf_clean.exe	0047bbb0	Window::popModal	167	0	2	0	0		
 golf_clean.exe	00480610	Window::ctorInit	167	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00480610_f_00480610_FUN_00480610.match.csv
 golf_clean.exe	00483340	clearScreenObjects	167	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483340__clear483340__YAXXZ.match.csv
 golf_clean.exe	004a779d	__cftof2	167	0	0	0	0		
@@ -1297,7 +1297,7 @@ Terrain.dll	0002d5e0	__umatherr	155	0	0	0	0
 Terrain.dll	0002fb30	_ProcessCodePage	155	0	0	0	0		
 golf_clean.exe	00404ad0	drawTextSurface	154	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:golfer_panel;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00404ad0__text404ad0__YAXPBDPAXHH_Z.match.csv
 golf_clean.exe	004af690	do_sarray_io	154	0	3	3	0		log/diff/004af690__do_sarray_io.match.csv
-golf_clean.exe	00405840	FUN_00405840	153	0	0	0	0		
+golf_clean.exe	00405840	exitDtorSurfaces_405840	153	0	2	0	0		
 golf_clean.exe	00477c30	drawText	153	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00477c30_drawText_championship.scenario.csv
 golf_clean.exe	0047c970	Window::dispatchCommand	153	3	3	3	0	championship:tournament;course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/0047c970_C47c970_dispatch.match.csv
 Terrain.dll	00036b20	ostream	153	0	0	0	0		
@@ -1310,7 +1310,7 @@ golf_clean.exe	004a4350	panelOnPick	151	0	3	3	0		log/diff/004a4350_C4a4350_onPic
 golf_clean.exe	004adf56	__mbschr	151	0	0	0	0		
 golf_clean.exe	004afc80	emit_jfif_app0	151	0	3	3	0		log/diff/004afc80__emit_jfif_app0.match.csv
 golf_clean.exe	0046e710	drawRectScaled	150	0	3	3	0		log/diff/0046e710_f_0046e710_FUN_0046e710.match.csv
-golf_clean.exe	00404ea0	FUN_00404ea0	148	0	0	0	0		
+golf_clean.exe	00404ea0	exitDtorSurfaces_404ea0	148	0	2	0	0		
 golf_clean.exe	004050b0	initGlobalArray_004050b0	148	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004050b0___E56.match.csv
 golf_clean.exe	00409950	appendPairTrackPoint	148	3	3	3	0	course_season:build_hole;course_season:season;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/00409950_updatePairSnapshot_championship.scenario.csv
 golf_clean.exe	004382f0	charEditorZone	148	0	3	3	0		log/diff/004382f0__zone4382f0__YAHHH_Z.match.csv
@@ -1365,7 +1365,7 @@ Terrain.dll	00035770	putback	141	0	0	0	0
 Terrain.dll	00036630	sbumpc	141	0	0	0	0		
 golf_clean.exe	004744c0	Surface_copyFrom	140	0	3	3	0		log/diff/004744c0__FUN_004744c0_C_FUN_004744c0_f_004744c0__QAEHH_Z.match.csv
 golf_clean.exe	00480ce0	Window::invalidate	140	0	3	3	0		log/diff/00480ce0_C480ce0_refresh.match.csv
-golf_clean.exe	004a21c0	FUN_004a21c0	140	0	0	0	0		
+golf_clean.exe	004a21c0	LabelButton::endHover	140	0	2	0	0		
 golf_clean.exe	004ab7c6	__RoundMan	140	0	0	0	0		
 golf_clean.exe	004b1ae0	emit_restart	140	0	3	3	0		log/diff/004b1ae0__emit_restart.match.csv
 golf_clean.exe	0049eef0	flagSet	139	0	3	3	0		log/diff/0049eef0_C49eef0_setFlag.match.csv
@@ -1375,7 +1375,7 @@ golf_clean.exe	00404090	flicNextFrame	138	3	3	3	0	championship:boot;championship
 golf_clean.exe	004a1250	viewDispatchOpen	138	0	3	3	0		log/diff/004a1250_C4a1250_dispatch.match.csv
 golf_clean.exe	004a12e0	viewDispatchReset	138	0	3	3	0		log/diff/004a12e0_C4a1250_dispatch2.match.csv
 Terrain.dll	0000b500	std::list<Tile*>::_Buynode	138	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;golfer_events:boot;golfer_events:build_hole;golfer_stories:boot;golfer_stories:build_holes;sandbox_basic:boot	log/diff/0000b500_Terrain___Buynode___list_PAVTile__V__allocator_PAVTile___std___std__IAEPAU_Node_12_PAU312_0_Z.match.csv
-golf_clean.exe	00405010	FUN_00405010	137	0	0	0	0		
+golf_clean.exe	00405010	exitDtorSurfaces_405010	137	0	2	0	0		
 golf_clean.exe	0047e5f0	ChildArray::insert	137	0	3	3	0		log/diff/0047e5f0__FUN_0047e5f0_C_FUN_0047e5f0_f_0047e5f0__QAEXH_Z.match.csv
 golf_clean.exe	00487ce0	NodeList::clearScalarDtor	137	0	3	3	0		log/diff/00487ce0__FUN_00487ce0_C_FUN_00487ce0_f_00487ce0__QAEPAIE_Z.match.csv
 golf_clean.exe	00488a20	Button::setTooltip	137	0	3	3	0		log/diff/00488a20_C488a20_setText.match.csv
@@ -1474,7 +1474,7 @@ golf_clean.exe	004abb13	__fptostr	119	0	0	0	0
 Terrain.dll	00025990	write_char	119	0	0	0	0		
 Terrain.dll	00027bb0	__fltout2	119	0	0	0	0		
 Terrain.dll	0002a610	_wctomb	119	0	0	0	0		
-golf_clean.exe	00405160	FUN_00405160	118	0	0	0	0		
+golf_clean.exe	00405160	exitDtorSurfaces_405160	118	0	2	0	0		
 golf_clean.exe	0040c890	pointsPopup	118	3	3	3	0	course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/0040c890__pointsPopup__YAXHHHH_Z.match.csv
 golf_clean.exe	0042f2c0	markTileKind11	118	3	3	3	0	course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/0042f2c0__markKind11__YAXXZ.match.csv
 golf_clean.exe	0043d670	freeTable	118	1	3	3	0	championship:championship_setup	log/diff/0043d670__freeTable__YAXH_Z.match.csv
@@ -1505,9 +1505,9 @@ Terrain.dll	00017ad0	__CrtDumpMemoryLeaks	116	0	0	0	0
 Terrain.dll	0002a050	setSBCS	116	0	0	0	0		
 Terrain.dll	0002f860	_GetLcidFromLanguage	116	0	0	0	0		
 golf_clean.exe	004026a0	List402_clear	115	0	3	3	0		log/diff/004026a0_List402_clear.match.csv
-golf_clean.exe	00405450	FUN_00405450	115	0	0	0	0		
-golf_clean.exe	00405590	FUN_00405590	115	0	0	0	0		
-golf_clean.exe	004056d0	FUN_004056d0	115	0	0	0	0		
+golf_clean.exe	00405450	exitDtorSurfaces_405450	115	0	2	0	0		
+golf_clean.exe	00405590	exitDtorSurfaces_405590	115	0	2	0	0		
+golf_clean.exe	004056d0	exitDtorSurfaces_4056d0	115	0	2	0	0		
 golf_clean.exe	004532a0	appendRatingLabel	115	0	3	3	0		log/diff/004532a0__f4532a0__YAXH_Z.match.csv
 golf_clean.exe	004898d0	ListModel::indexOfId	115	0	3	3	0		log/diff/004898d0_R2C4898d0_select.match.csv
 golf_clean.exe	00493080	fillSpanUp	115	0	3	3	0		log/diff/00493080__f493080__YAXHH_Z.match.csv
@@ -1529,7 +1529,7 @@ golf_clean.exe	004a71d2	_tolower	111	0	0	0	0
 Terrain.dll	0000b470	std::list<Tile*>::erase	111	3	3	3	0	championship:championship_setup;course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	log/diff/0000b470_Terrain__erase___list_PAVTile__V__allocator_PAVTile___std___std__QAE_AViterator_12_V312_0_Z.match.csv
 Terrain.dll	000217b0	___DestructExceptionObject	111	0	0	0	0		
 golf_clean.exe	00479950	pixelBlue	110	0	3	3	0		log/diff/00479950_pixelBlue_ui_tour.scenario.csv
-golf_clean.exe	00484620	FUN_00484620	110	0	0	0	0		
+golf_clean.exe	00484620	Snd::setVolumeBase	110	0	2	0	0		
 golf_clean.exe	00488230	Reader::readLine	110	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00488230_H1Reader_readLine.match.csv
 golf_clean.exe	004ad9fa	___wtomb_environ	110	0	0	0	0		
 golf_clean.exe	004af2d0	request_virt_sarray	110	0	3	3	0		log/diff/004af2d0__request_virt_sarray.match.csv
@@ -1564,15 +1564,15 @@ Terrain.dll	00018850	?_CallCatchBlock2@@YAPAXPAUEHRegistrationNode@@PBU_s_FuncIn
 Terrain.dll	00018b32	__local_unwind2	104	0	0	0	0		
 Terrain.dll	00029930	__aulldiv	104	0	0	0	0		
 golf_clean.exe	0047ab50	View_toLocal	103	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/0047ab50__FUN_0047ab50_C_FUN_0047ab50_f_0047ab50__QAEXPAH0_Z.match.csv
-golf_clean.exe	004805a0	Base4805a0::dtor	103	0	3	3	0		log/diff/004805a0___1R2C4805a0__UAE_XZ.match.csv
+golf_clean.exe	004805a0	Window::dtor	103	0	3	3	0		log/diff/004805a0___1R2C4805a0__UAE_XZ.match.csv
 golf_clean.exe	00484b80	Snd::setName	103	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00484b80_Snd484_setName.match.csv
 golf_clean.exe	004adeef	_copy_environ	103	0	0	0	0		
 golf_clean.exe	004b50d0	grayscale_convert	103	0	3	3	0		log/diff/004b50d0__grayscale_convert.match.csv
 Terrain.dll	0002cb90	__handle_qnan2	103	0	0	0	0		
-golf_clean.exe	00406f20	FUN_00406f20	102	0	0	0	0		
+golf_clean.exe	00406f20	raiseCornerLevelsAround	102	0	2	0	0		
 golf_clean.exe	00473bf0	Surface_blit	102	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00473bf0_Surf473_f473bf0.match.csv
 golf_clean.exe	00482420	Image::step	102	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00482420_Image_step_championship.scenario.csv
-golf_clean.exe	00484f80	FUN_00484f80	102	0	0	0	0		
+golf_clean.exe	00484f80	Snd::setFlags	102	0	2	0	0		
 golf_clean.exe	00485140	Snd::setVolume	102	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00485140_Snd_setVolume_championship.scenario.csv
 golf_clean.exe	004967f0	setWidgetScalar	102	0	3	3	0		log/diff/004967f0__FUN_004967f0_C_FUN_004967f0_f_004967f0__QAEXH_Z.match.csv
 golf_clean.exe	004ae590	term_destination	102	0	3	3	0		log/diff/004ae590__term_destination.match.csv
@@ -1580,14 +1580,14 @@ golf_clean.exe	0047e450	rebuildDrawList	101	3	3	3	0	championship:boot;championsh
 golf_clean.exe	00495cb0	Timer_fire	101	0	3	3	0		log/diff/00495cb0__f495cb0__YGXPAUT495___Z.match.csv
 Terrain.dll	0002b3c0	___lc_lctostr	101	0	0	0	0		
 Terrain.dll	0002ff10	_GetPrimaryLen	101	0	0	0	0		
-golf_clean.exe	00406f90	FUN_00406f90	100	0	0	0	0		
+golf_clean.exe	00406f90	lowerCornerLevelsAround	100	0	2	0	0		
 golf_clean.exe	00473ae0	Surface_free	100	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00473ae0_f_00473ae0_FUN_00473ae0.match.csv
-golf_clean.exe	00483070	Cache483070::reset	100	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00483070_C483070_reset.match.csv
-golf_clean.exe	00485450	FUN_00485450	100	0	0	0	0		
+golf_clean.exe	00483070	PaletteCache::reset	100	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00483070_C483070_reset.match.csv
+golf_clean.exe	00485450	VoiceRx::start	100	0	2	0	0		
 golf_clean.exe	004a70b5	_rewind	100	0	3	3	0		log/diff/004a70b5__rewind.match.csv
-golf_clean.exe	00402720	FUN_00402720	99	0	0	0	0		
-golf_clean.exe	00402790	FUN_00402790	99	0	0	0	0		
-golf_clean.exe	00402800	FUN_00402800	99	0	0	0	0		
+golf_clean.exe	00402720	deletingDtor_adj1c_402720	99	0	2	0	0		
+golf_clean.exe	00402790	deletingDtor_adj1c_402790	99	0	2	0	0		
+golf_clean.exe	00402800	deletingDtor_adj1c_402800	99	0	2	0	0		
 golf_clean.exe	00474c40	Image_dtor	99	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00474c40___1R0C474c40__UAE_XZ.match.csv
 Terrain.dll	00015e00	FID_conflict:__realloc_dbg	99	0	0	0	0		
 Terrain.dll	000163e0	FID_conflict:__realloc_dbg	99	0	0	0	0		
@@ -1640,7 +1640,7 @@ golf_clean.exe	0044b690	gSurfaceDtor_44b690	92	0	3	3	0		log/diff/0044b690___1C44
 golf_clean.exe	0046e7b0	postEvent	92	0	3	3	0		log/diff/0046e7b0__post46e7b0__YAXHHH_Z.match.csv
 golf_clean.exe	004844e0	Snd::unlinkFromList	92	0	3	3	0		log/diff/004844e0_C4844e0_unlink.match.csv
 golf_clean.exe	00487390	NodeList::dtor	92	0	3	3	0		log/diff/00487390___1C487390__UAE_XZ.match.csv
-golf_clean.exe	00495bd0	FUN_00495bd0	92	0	0	0	0		
+golf_clean.exe	00495bd0	uiMousePress2	92	0	2	0	0		
 golf_clean.exe	004abb8a	__fltout2	92	0	0	0	0		
 golf_clean.exe	004ad452	_xtoa	92	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/004ad452__xtoa_championship.scenario.csv
 golf_clean.exe	004b4390	expand_right_edge	92	0	3	3	0		log/diff/004b4390__expand_right_edge.match.csv
@@ -1654,12 +1654,12 @@ Terrain.dll	000229c0	siglookup	91	0	0	0	0
 Terrain.dll	00027db0	?__CxxUnhandledExceptionFilter@@YGJPAU_EXCEPTION_POINTERS@@@Z	91	0	0	0	0		
 golf_clean.exe	004657e0	rootWin_onPress1b	90	0	3	3	0		log/diff/004657e0_H1RootWin_onPress1b.match.csv
 golf_clean.exe	00467560	appendEndearment	90	0	3	3	0		log/diff/00467560__append467560__YAXI_Z.match.csv
-golf_clean.exe	00474720	FUN_00474720	90	0	0	0	0		
-golf_clean.exe	00483b30	FUN_00483b30	90	0	0	0	0		
+golf_clean.exe	00474720	SpriteRef::scalarDtor	90	0	2	0	0		
+golf_clean.exe	00483b30	FontRef::scalarDtor	90	0	2	0	0		
 golf_clean.exe	00484c20	SndStream::open484c20	90	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00484c20_R0C484c20_open.match.csv
 golf_clean.exe	00491310	TextView::create	90	0	2	3	0		log/diff/00491310__create491310__YAPAUC48ce00__XZ.match.csv
 golf_clean.exe	00491c10	initSinTable	90	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00491c10__initSinTable__YAXXZ.match.csv
-golf_clean.exe	004927a0	FUN_004927a0	90	0	0	0	0		
+golf_clean.exe	004927a0	HotListEntry::deletingDtor	90	0	2	0	0		
 golf_clean.exe	004a7527	__forcdecpt	90	0	0	0	0		
 golf_clean.exe	004ae850	std_huff_tables	90	0	3	3	0		log/diff/004ae850__std_huff_tables.match.csv
 Terrain.dll	00020ba0	?_inconsistency@@YAXXZ	90	0	0	0	0		
@@ -1670,12 +1670,12 @@ Terrain.dll	0000ba40	std::_Construct	89	3	3	3	0	championship:championship_setup;
 Terrain.dll	000280a0	xcptlookup	89	0	0	0	0		
 Terrain.dll	00034240	sputc	89	0	0	0	0		
 golf_clean.exe	0042dba0	sampleHeight	88	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/0042dba0__sample42dba0__YAHHH_Z.match.csv
-golf_clean.exe	00449250	FUN_00449250	88	0	0	0	0		
-golf_clean.exe	0044acb0	FUN_0044acb0	88	0	0	0	0		
+golf_clean.exe	00449250	destroyList820f18	88	0	2	0	0		
+golf_clean.exe	0044acb0	fontRefsDtor_44acb0	88	0	2	0	0		
 golf_clean.exe	0044ae00	gSurfaceDtor_44ae00	88	0	3	3	0		log/diff/0044ae00___1C44ae00__QAE_XZ.match.csv
 golf_clean.exe	0045ae70	flushRedraw	88	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/0045ae70_flushRedraw_championship.scenario.csv
 golf_clean.exe	0047e2d0	clipAllWindows	88	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;course_season:sandbox;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/0047e2d0_clipAllWindows_championship.scenario.csv
-golf_clean.exe	00483850	Surface::createSized	88	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483850__FUN_00483850_C_FUN_00483850_f_00483850__QAEIHHIH_Z.match.csv
+golf_clean.exe	00483850	FontRef::createSized	88	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483850__FUN_00483850_C_FUN_00483850_f_00483850__QAEIHHIH_Z.match.csv
 golf_clean.exe	004979a0	scrollbarResetState	88	0	3	3	0		log/diff/004979a0_C4979a0_reset.match.csv
 golf_clean.exe	004ade97	_findenv	88	0	0	0	0		
 Terrain.dll	0000b210	std::list<Tile*>::clear	88	3	3	3	0	championship:championship_setup;course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	log/diff/0000b210_Terrain__clear___list_PAVTile__V__allocator_PAVTile___std___std__QAEXXZ.match.csv
@@ -1716,8 +1716,8 @@ golf_clean.exe	00492850	HotList::ctor	83	3	3	3	0	championship:boot;championship:
 golf_clean.exe	0049ec80	viewFieldDtor49ec80	83	0	3	3	0		log/diff/0049ec80___1C49ec80__UAE_XZ.match.csv
 golf_clean.exe	00482a80	Surface::copyRaw	82	0	3	3	0		log/diff/00482a80__copy482a80__YGHPADHPAUA482b___Z.match.csv
 golf_clean.exe	004b65d6	_sprintf	82	0	0	0	0		
-golf_clean.exe	00484450	FUN_00484450	81	0	0	0	0		
-golf_clean.exe	00497f60	FUN_00497f60	81	0	0	0	0		
+golf_clean.exe	00484450	Snd::linkIntoList	81	0	2	0	0		
+golf_clean.exe	00497f60	netMarkRecordCb	81	0	2	0	0		
 golf_clean.exe	004a5793	__ArrayUnwind	81	0	3	1	0		log/diff/004a5793___ArrayUnwind.path1.csv
 golf_clean.exe	004a78d7	__cfltcvt	81	0	0	0	0		
 golf_clean.exe	004481b0	playSound	80	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/004481b0__playSound__YAXHHHHH_Z.match.csv
@@ -1745,7 +1745,7 @@ golf_clean.exe	00405920	wobble	78	3	3	3	0	course_season:build_hole;course_season
 golf_clean.exe	0047b080	Node::contains	78	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0047b080_Node47b_contains.match.csv
 golf_clean.exe	0047b0d0	View::offsetRectToParent	78	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/0047b0d0_View47c_offsetRect.match.csv
 golf_clean.exe	0047b120	View::offsetRectToLocal	78	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;course_season:sandbox;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/0047b120_View47c_offsetRectLocal.match.csv
-golf_clean.exe	00483800	Surface::createFromId	78	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483800__FUN_00483800_C_FUN_00483800_f_00483800__QAEIHIH_Z.match.csv
+golf_clean.exe	00483800	FontRef::createFromId	78	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483800__FUN_00483800_C_FUN_00483800_f_00483800__QAEIHIH_Z.match.csv
 golf_clean.exe	00497c20	netBeginOp0	78	0	3	3	0		log/diff/00497c20__FUN_00497c20_C_FUN_00497c20_f_00497c20__QAEII_Z.match.csv
 golf_clean.exe	00497c70	netBeginOp1	78	0	3	3	0		log/diff/00497c70__FUN_00497c70_C_FUN_00497c70_f_00497c70__QAEII_Z.match.csv
 golf_clean.exe	004a7581	FUN_004a7581	78	0	0	0	0		
@@ -1780,14 +1780,14 @@ Terrain.dll	00029800	__isnan	73	0	0	0	0
 Terrain.dll	00033de0	attach	73	0	0	0	0		
 golf_clean.exe	00480870	Window::createFromRect	72	0	3	3	0		log/diff/00480870__FUN_00480870_C_FUN_00480870_f_00480870__QAEHPAHPADPAIH00_Z.match.csv
 golf_clean.exe	00483750	Cache482f60::scalarDtorAdj20	72	0	3	3	0		log/diff/00483750____GHXCache__UAEPAXI_Z.match.csv
-golf_clean.exe	00489ae0	FUN_00489ae0	72	0	0	0	0		
-golf_clean.exe	00495a50	FUN_00495a50	72	0	0	0	0		
+golf_clean.exe	00489ae0	ListModel::deletingDtor_adj28	72	0	2	0	0		
+golf_clean.exe	00495a50	uiScrollEvent	72	0	2	0	0		
 golf_clean.exe	004a0db0	viewDispatchSlot29	72	0	3	3	0		log/diff/004a0db0_M36View_slot29.match.csv
-golf_clean.exe	004a3390	FUN_004a3390	72	0	0	0	0		
+golf_clean.exe	004a3390	panelSubList_deletingDtor_adj28	72	0	2	0	0		
 Terrain.dll	00020580	__fassign	72	0	0	0	0		
 Terrain.dll	00022c80	__i64toa	72	0	0	0	0		
 Terrain.dll	00031230	FID_conflict:_store_str	72	0	0	0	0		
-golf_clean.exe	0046f180	FUN_0046f180	71	0	0	0	0		
+golf_clean.exe	0046f180	runBulletinBoardWithSound	71	0	2	0	0		
 golf_clean.exe	00483930	measureTextWidth	71	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/00483930_measureTextWidth_championship.scenario.csv
 golf_clean.exe	00486c40	EditBox::updateCaretDrag	71	0	3	3	0		log/diff/00486c40_H1EditBox_updateCaretDrag.match.csv
 golf_clean.exe	00487ee0	Reader::allocBuffers	71	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487ee0_Res487b_alloc2.match.csv
@@ -1834,9 +1834,9 @@ Terrain.dll	00037930	ios::unlock	67	3	3	3	0	championship:championship_setup;cour
 golf_clean.exe	0040c4b0	tileDistance	66	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/0040c4b0__tileDistance__YAHHHHH_Z.match.csv
 golf_clean.exe	0043d6f0	cellAt	66	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/0043d6f0__cellAt__YAPAUCell2c__HHH_Z.match.csv
 golf_clean.exe	0047ab00	EditBox_setCursorChar	66	0	3	3	0		log/diff/0047ab00__FUN_0047ab00_C_FUN_0047ab00_f_0047ab00__QAEIH_Z.match.csv
-golf_clean.exe	00486f40	FUN_00486f40	66	0	0	0	0		
+golf_clean.exe	00486f40	Timer::windowTimerProc	66	0	2	0	0		
 golf_clean.exe	00487a70	resourceLoadB	66	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487a70_C487c00_load2.match.csv
-golf_clean.exe	00491370	FUN_00491370	66	0	0	0	0		
+golf_clean.exe	00491370	TextView::onMouseDown	66	0	2	0	0		
 golf_clean.exe	004a1170	viewDispatchSlot7	66	0	3	3	0		log/diff/004a1170_M36View_slot7.match.csv
 Terrain.dll	0000a5c0	Terrain::elevateCorner	66	3	3	3	0	championship:championship_setup;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/0000a5c0_Terrain_Terrain_elevateCorner.match.csv
 Terrain.dll	0000a620	Terrain::lowerCorner	66	3	3	3	0	course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	log/diff/0000a620_Terrain_Terrain_lowerCorner.match.csv
@@ -1864,16 +1864,16 @@ golf_clean.exe	004b3380	finish_pass_phuff	64	0	3	3	0		log/diff/004b3380__finish_
 Terrain.dll	0000b690	std::allocator<Tile*>::construct	64	3	3	3	0	championship:championship_setup;course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	log/diff/0000b690_Terrain__construct___allocator_PAVTile___std__QAEXPAPAVTile__ABQAV3__Z.match.csv
 Terrain.dll	0000f7a0	WallInfo::clear	64	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/0000f7a0_Terrain_WallInfo_clear.match.csv
 Terrain.dll	000373c0	~type_info	64	0	0	0	0		
-golf_clean.exe	00402870	FUN_00402870	63	0	0	0	0		
-golf_clean.exe	004028b0	FUN_004028b0	63	0	0	0	0		
-golf_clean.exe	004028f0	FUN_004028f0	63	0	0	0	0		
+golf_clean.exe	00402870	deletingDtor_401c30_adj14_402870	63	0	2	0	0		
+golf_clean.exe	004028b0	deletingDtor_401c30_adj10_4028b0	63	0	2	0	0		
+golf_clean.exe	004028f0	deletingDtor_401c30_adj8_4028f0	63	0	2	0	0		
 golf_clean.exe	0040bf20	lineTo	63	3	3	3	0	course_season:season;golfer_events:golfer_panel;golfer_stories:build_holes;golfer_stories:season	log/diff/0040bf20__lineTo40bf20__YAXHHHHH_Z.match.csv
 golf_clean.exe	00475ba0	DC_call90	63	0	3	3	0		log/diff/00475ba0_C475b60_call90.match.csv
 golf_clean.exe	00475be0	DC_calla4	63	0	3	3	0		log/diff/00475be0_C475b60_calla4.match.csv
 golf_clean.exe	00475c20	DC_calla0	63	0	3	3	0		log/diff/00475c20_C475b60_calla0.match.csv
 golf_clean.exe	0047d020	Widget::setValue	63	0	3	3	0		log/diff/0047d020_C47d020_setValue.match.csv
 golf_clean.exe	0047d7d0	Window::isFocusChild	63	0	3	3	0		log/diff/0047d7d0_f_0047d7d0_FUN_0047d7d0.match.csv
-golf_clean.exe	00495c70	FUN_00495c70	63	0	0	0	0		
+golf_clean.exe	00495c70	uiActivateEvent	63	0	2	0	0		
 golf_clean.exe	0049d690	viewFieldCleanup49d690	63	0	3	3	0		log/diff/0049d690_R2C491680_cleanup.match.csv
 golf_clean.exe	004ad9bb	__mbsnbicoll	63	0	0	0	0		
 Terrain.dll	0000b750	std::list<Tile*>::iterator::iterator	63	3	3	3	0	championship:championship_setup;course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	log/diff/0000b750_Terrain___0iterator___list_PAVTile__V__allocator_PAVTile___std___std__QAE_PAU_Node_12__Z.match.csv
@@ -1887,8 +1887,8 @@ golf_clean.exe	00478af0	Win_fillRect	62	3	3	3	0	championship:boot;championship:c
 golf_clean.exe	00491900	viewDeletingDtor	62	0	3	3	0		log/diff/00491900____GM36View__UAEPAXI_Z.match.csv
 golf_clean.exe	00492570	trimTrailingSpace	62	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00492570__trimRight__YAXPAD_Z.match.csv
 golf_clean.exe	00493630	fill16	62	0	3	3	0		log/diff/00493630__fill16b__YAXPAGGH_Z.match.csv
-golf_clean.exe	00495b90	FUN_00495b90	62	0	0	0	0		
-golf_clean.exe	00495c30	FUN_00495c30	62	0	0	0	0		
+golf_clean.exe	00495b90	uiMouseRelease1	62	0	2	0	0		
+golf_clean.exe	00495c30	uiMouseRelease2	62	0	2	0	0		
 golf_clean.exe	004a3050	panelRowDeletingDtor	62	0	3	3	0		log/diff/004a3050____GM36PanelRow__UAEPAXI_Z.match.csv
 golf_clean.exe	004a4980	panelSubDeletingDtor	62	0	3	3	0		log/diff/004a4980____GM36PanelSub__UAEPAXI_Z.match.csv
 golf_clean.exe	004a4ed0	listRemoveHead	62	0	3	3	0		log/diff/004a4ed0_List4a4_removeHead.match.csv
@@ -1904,8 +1904,8 @@ Terrain.dll	00029010	__set_exp	62	0	0	0	0
 Terrain.dll	0002b790	___addl	62	0	0	0	0		
 Terrain.dll	0002f160	_strcspn	62	0	0	0	0		
 golf_clean.exe	004490d0	Terrain::tileAt	61	0	2	3	0		log/diff/004490d0_Terrain_tileAt.match.csv
-golf_clean.exe	00482ae0	Decoder482ae0::ctor	61	0	3	3	0		log/diff/00482ae0___0D482ae0__QAE_XZ.match.csv
-golf_clean.exe	00482b20	Decoder482b20::ctor	61	0	3	3	0		log/diff/00482b20___0D482b20__QAE_XZ.match.csv
+golf_clean.exe	00482ae0	S3ListNode::ctor	61	0	3	3	0		log/diff/00482ae0___0D482ae0__QAE_XZ.match.csv
+golf_clean.exe	00482b20	ListNode10::ctor	61	0	3	3	0		log/diff/00482b20___0D482b20__QAE_XZ.match.csv
 golf_clean.exe	00488930	Button::setColorNormal	61	0	3	3	0		log/diff/00488930__FUN_00488930_C_FUN_00488930_f_00488930__QAEXIIII_Z.match.csv
 golf_clean.exe	00488970	Button::setColorHover	61	0	3	3	0		log/diff/00488970__FUN_00488970_C_FUN_00488970_f_00488970__QAEXIIII_Z.match.csv
 golf_clean.exe	004889b0	Button::setColorPressed	61	0	3	3	0		log/diff/004889b0__FUN_004889b0_C_FUN_004889b0_f_004889b0__QAEXIIII_Z.match.csv
@@ -1971,7 +1971,7 @@ Terrain.dll	0000b280	std::reverse_bidirectional_iterator<std::list<Tile*>::itera
 Terrain.dll	0000f690	PathInfo::PathInfo	57	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0000f690_Terrain___0PathInfo__QAE_XZ.match.csv
 Terrain.dll	0000f750	WallInfo::WallInfo	57	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0000f750_Terrain___0WallInfo__QAE_XZ.match.csv
 Terrain.dll	000188c0	?CatchGuardHandler@@YA?AW4_EXCEPTION_DISPOSITION@@PAUEHExceptionRecord@@PAUCatchGuardRN@@PAX2@Z	57	0	0	0	0		
-golf_clean.exe	004850b0	FUN_004850b0	56	0	0	0	0		
+golf_clean.exe	004850b0	Snd::fwdDev49	56	0	2	0	0		
 golf_clean.exe	0048cba0	ListBox::deletingDtor	56	0	3	3	0		log/diff/0048cba0____GM36ListBox__UAEPAXI_Z.match.csv
 golf_clean.exe	00492470	shutdownBlitter	56	0	3	3	0		log/diff/00492470__close492470__YAXXZ.match.csv
 golf_clean.exe	0049ff60	optionDialogDeletingDtor	56	0	3	3	0		log/diff/0049ff60____GM36OptionDialog__UAEPAXI_Z.match.csv
@@ -2034,7 +2034,7 @@ Terrain.dll	000290c0	__set_bexp	52	0	0	0	0
 Terrain.dll	00033f60	CBlobProperty::CBlobProperty	52	0	0	0	0		
 golf_clean.exe	0040bf60	tileBlocked	51	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/0040bf60__tileBlocked__YAHHH_Z.match.csv
 golf_clean.exe	00482f20	atexitDtor_83aca8	51	0	3	1	0		log/diff/00482f20_atexitDtor_83aca8_clear.path1.csv
-golf_clean.exe	00482fd0	Cache482fd0::ctor	51	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00482fd0___0C482fd0__QAE_XZ.match.csv
+golf_clean.exe	00482fd0	PaletteCache::ctor	51	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00482fd0___0C482fd0__QAE_XZ.match.csv
 golf_clean.exe	004838f0	Stream4838f0::puts	51	0	3	3	0		log/diff/004838f0_C4838f0_puts.match.csv
 golf_clean.exe	00484e30	Snd::applyMode484e30	51	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00484e30__FUN_00484e30_C_FUN_00484e30_f_00484e30__QAEIII_Z.match.csv
 golf_clean.exe	00486b30	EditBox::setCaretActive	51	0	3	3	0		log/diff/00486b30_C486b30_setOn.match.csv
@@ -2053,7 +2053,7 @@ golf_clean.exe	0044ac60	initPanelState	50	3	3	3	0	championship:boot;course_seaso
 golf_clean.exe	0044faf0	bucketValue	50	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/0044faf0__bucket44faf0__YAHH_Z.match.csv
 golf_clean.exe	0047b290	View::toLocal	50	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;course_season:sandbox;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/0047b290_View47b_toLocal.match.csv
 golf_clean.exe	0047b2d0	View::toGlobal	50	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/0047b2d0_View47b_toGlobal.match.csv
-golf_clean.exe	004838b0	Surface::releaseBacking	50	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004838b0_f_004838b0_FUN_004838b0.match.csv
+golf_clean.exe	004838b0	FontRef::release	50	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004838b0_f_004838b0_FUN_004838b0.match.csv
 golf_clean.exe	00484550	Snd::stop484550	50	0	3	3	0		log/diff/00484550_C484550_stop.match.csv
 golf_clean.exe	004873f0	openHookA	50	0	3	3	0		log/diff/004873f0_H1Hook_openA.match.csv
 golf_clean.exe	004879b0	openHookB	50	0	3	3	0		log/diff/004879b0_H1Hook_openB.match.csv
@@ -2099,7 +2099,7 @@ Terrain.dll	00001e40	Tile::getCorner	47	0	3	3	0		log/diff/00001e40_Terrain_Tile_
 Terrain.dll	00015380	Tile::setRotation	47	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/00015380_Terrain_Tile_setRotation.match.csv
 Terrain.dll	00027540	__FillZeroMan	47	0	0	0	0		
 golf_clean.exe	0040c6f0	logTick	46	3	3	3	0	course_season:build_hole;golfer_events:build_hole;golfer_stories:build_holes	log/diff/0040c6f0__logTick__YAXHH_Z.match.csv
-golf_clean.exe	0040d760	FUN_0040d760	46	0	0	0	0		
+golf_clean.exe	0040d760	shotStyleButtonCode	46	0	2	0	0		
 golf_clean.exe	0045aed0	waitRedrawReady	46	0	3	3	0		log/diff/0045aed0_f_0045aed0_FUN_0045aed0.match.csv
 golf_clean.exe	00486d60	Timer::initStartMmPeriodic	46	0	3	3	0		log/diff/00486d60_C486d60_initA.match.csv
 golf_clean.exe	00486d90	Timer::initStartMmOneShot	46	0	3	3	0		log/diff/00486d90_C486d60_initB.match.csv
@@ -2119,7 +2119,7 @@ golf_clean.exe	004321d0	capsLockOff	45	3	3	3	0	championship:championship_setup;c
 golf_clean.exe	00456bb0	overlayCharAt	45	0	3	3	0		log/diff/00456bb0_f_00456bb0_FUN_00456bb0.match.csv
 golf_clean.exe	0046de70	scrollTextWindow	45	0	3	3	0		log/diff/0046de70_f_0046de70_FUN_0046de70.match.csv
 golf_clean.exe	004847f0	Snd::setPan	45	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/004847f0__FUN_004847f0_C_FUN_004847f0_f_004847f0__QAEXH_Z.match.csv
-golf_clean.exe	00488cc0	FUN_00488cc0	45	0	0	0	0		
+golf_clean.exe	00488cc0	Button::moveIfFocusedPressed	45	0	2	0	0		
 golf_clean.exe	00489ab0	ListModel::setClickHandler	45	0	3	3	0		log/diff/00489ab0__FUN_00489ab0_C_FUN_00489ab0_f_00489ab0__QAEIHII_Z.match.csv
 golf_clean.exe	0049fc30	optionDialogSlot38	45	0	3	3	0		log/diff/0049fc30_D49fc30_f.match.csv
 golf_clean.exe	004a51fb	?_JumpToContinuation@@YGXPAXPAUEHRegistrationNode@@@Z	45	0	0	0	0		
@@ -2150,7 +2150,7 @@ Terrain.dll	00018550	ArrayUnwindFilter	44	0	0	0	0
 Terrain.dll	000212a0	ArrayUnwindFilter	44	0	0	0	0		
 Terrain.dll	00029310	__chgsign	44	0	0	0	0		
 Terrain.dll	00037490	type_info::before	44	0	0	0	0		
-golf_clean.exe	0043d4a0	FUN_0043d4a0	43	0	0	0	0		
+golf_clean.exe	0043d4a0	exitDtorSurfaces_43d4a0	43	0	2	0	0		
 golf_clean.exe	00465650	rootWin_onUnpoint	43	0	3	3	0		log/diff/00465650_rootWin_onUnpoint_championship.scenario.csv
 golf_clean.exe	00486f10	Timer::reset	43	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00486f10_Timer_reset_championship.scenario.csv
 golf_clean.exe	00487060	BinkPlayer::close	43	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487060_BinkPlayer_close_course_season_spawn.scenario.csv
@@ -2182,24 +2182,24 @@ Terrain.dll	00015340	Tile::getVariation	42	3	3	3	0	championship:championship_set
 Terrain.dll	000153c0	Tile::getFaces	42	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/000153c0_Terrain_Tile_getFaces.match.csv
 Terrain.dll	000292e0	__copysign	42	0	0	0	0		
 Terrain.dll	00035000	bitalloc	42	0	0	0	0		
-golf_clean.exe	004321a0	FUN_004321a0	41	0	0	0	0		
+golf_clean.exe	004321a0	setPendingCourseInfo	41	0	2	0	0		
 golf_clean.exe	00449210	initList820f18	41	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00449210___E2.match.csv
 golf_clean.exe	004627d0	resetSpriteQueue	41	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/004627d0_resetSpriteQueue_championship.scenario.csv
-golf_clean.exe	00474ab0	FUN_00474ab0	41	0	0	0	0		
-golf_clean.exe	004851b0	FUN_004851b0	41	0	0	0	0		
-golf_clean.exe	00487890	FUN_00487890	41	0	0	0	0		
-golf_clean.exe	004878c0	FUN_004878c0	41	0	0	0	0		
+golf_clean.exe	00474ab0	gSurfaceDtor_474ab0	41	0	2	0	0		
+golf_clean.exe	004851b0	Snd::fwdDev54	41	0	2	0	0		
+golf_clean.exe	00487890	NodeList::fwdChild35	41	0	2	0	0		
+golf_clean.exe	004878c0	NodeList::fwdChild36	41	0	2	0	0		
 golf_clean.exe	0049c8b0	freeCacheField	41	0	3	3	0		log/diff/0049c8b0_f_0049c8b0_FUN_0049c8b0.match.csv
 golf_clean.exe	0049c8e0	serviceMovie	41	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/0049c8e0_serviceMovie_championship.scenario.csv
-golf_clean.exe	0049d180	FUN_0049d180	41	0	0	0	0		
-golf_clean.exe	0049d2c0	FUN_0049d2c0	41	0	0	0	0		
-golf_clean.exe	0049d320	FUN_0049d320	41	0	0	0	0		
-golf_clean.exe	0049d380	FUN_0049d380	41	0	0	0	0		
-golf_clean.exe	0049d4b0	FUN_0049d4b0	41	0	0	0	0		
-golf_clean.exe	0049d510	FUN_0049d510	41	0	0	0	0		
-golf_clean.exe	0049d570	FUN_0049d570	41	0	0	0	0		
-golf_clean.exe	0049eb20	FUN_0049eb20	41	0	0	0	0		
-golf_clean.exe	0049eb80	FUN_0049eb80	41	0	0	0	0		
+golf_clean.exe	0049d180	gSurfaceDtor_49d180	41	0	2	0	0		
+golf_clean.exe	0049d2c0	gSurfaceDtor_49d2c0	41	0	2	0	0		
+golf_clean.exe	0049d320	gSurfaceDtor_49d320	41	0	2	0	0		
+golf_clean.exe	0049d380	gSurfaceDtor_49d380	41	0	2	0	0		
+golf_clean.exe	0049d4b0	gSurfaceDtor_49d4b0	41	0	2	0	0		
+golf_clean.exe	0049d510	gSurfaceDtor_49d510	41	0	2	0	0		
+golf_clean.exe	0049d570	gSurfaceDtor_49d570	41	0	2	0	0		
+golf_clean.exe	0049eb20	gSurfaceDtor_49eb20	41	0	2	0	0		
+golf_clean.exe	0049eb80	gSurfaceDtor_49eb80	41	0	2	0	0		
 golf_clean.exe	004a56e4	FUN_004a56e4	41	0	0	0	0		
 golf_clean.exe	004ac140	__isatty	41	0	0	0	0		
 golf_clean.exe	004ac70e	_setSBCS	41	0	0	0	0		
@@ -2248,8 +2248,8 @@ golf_clean.exe	0040a130	setGrids	38	3	3	3	0	course_season:build_hole;golfer_even
 golf_clean.exe	00473ab0	Surface_ctor	38	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00473ab0___0C473ab0__QAE_XZ.match.csv
 golf_clean.exe	004801f0	Window::visible	38	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/004801f0_Win480_visible.match.csv
 golf_clean.exe	00482e40	Link482b::send	38	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00482e40_Link482b_send.match.csv
-golf_clean.exe	00484bf0	FUN_00484bf0	38	0	0	0	0		
-golf_clean.exe	004914d0	Dialog::subDtor	38	0	3	3	0		log/diff/004914d0___1C4914d0__QAE_XZ.match.csv
+golf_clean.exe	00484bf0	Snd::fwdVoiceF0	38	0	2	0	0		
+golf_clean.exe	004914d0	CompositeView::subDtor	38	0	3	3	0		log/diff/004914d0___1C4914d0__QAE_XZ.match.csv
 golf_clean.exe	004ae510	FUN_004ae510	38	0	0	0	0		
 Terrain.dll	000042a0	Terrain::drawCircle	38	0	2	3	0		log/diff/000042a0_Terrain_Terrain_drawCircle.match.csv
 Terrain.dll	00018820	___CxxLongjmpUnwind@4	38	0	0	0	0		
@@ -2258,7 +2258,7 @@ golf_clean.exe	0043d460	arrayStaticInit_43d460	37	3	3	3	0	championship:boot;cour
 golf_clean.exe	0045af00	drainAndRedraw	37	0	3	3	0		log/diff/0045af00_f_0045af00_FUN_0045af00.match.csv
 golf_clean.exe	00476310	Widget_setQuad	37	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/00476310_Widget_setQuad.match.csv
 golf_clean.exe	004846d0	Snd::setField38	37	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/004846d0__FUN_004846d0_C_FUN_004846d0_f_004846d0__QAEIH_Z.match.csv
-golf_clean.exe	00484700	FUN_00484700	37	0	0	0	0		
+golf_clean.exe	00484700	Snd::setField38Voice54	37	0	2	0	0		
 golf_clean.exe	0048e190	TextView::setSize	37	0	3	3	0		log/diff/0048e190__FUN_0048e190_C_FUN_0048e190_f_0048e190__QAEXHH_Z.match.csv
 golf_clean.exe	00492660	HotList::freeEntryTip	37	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00492660_Buf492_release.match.csv
 golf_clean.exe	004a0e60	viewDispatchSlot31	37	0	3	3	0		log/diff/004a0e60_M36View_slot31.match.csv
@@ -2282,15 +2282,15 @@ Terrain.dll	00015d40	_calloc	36	0	0	0	0
 Terrain.dll	00015dd0	FID_conflict:__expand	36	0	0	0	0		
 Terrain.dll	000163b0	FID_conflict:__expand	36	0	0	0	0		
 Terrain.dll	0002143b	FUN_1002143b	36	0	0	0	0		
-golf_clean.exe	00421b30	FUN_00421b30	35	0	0	0	0		
+golf_clean.exe	00421b30	Surface_createFull_fwd1	35	0	2	0	0		
 golf_clean.exe	004747e0	Buf_releaseData	35	0	3	3	0		log/diff/004747e0___1C4747e0__QAE_XZ.match.csv
 golf_clean.exe	00477580	Widget_value	35	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00477580_Widget_value477580.match.csv
 golf_clean.exe	00484090	callSoundHook74	35	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00484090__callHook83a__YAHHH_Z.match.csv
-golf_clean.exe	00487770	HashTable::bucketEmpty	35	0	3	3	0		log/diff/00487770_C487770_isEmpty.match.csv
-golf_clean.exe	004877a0	HashTable::bucketSet	35	0	3	3	0		log/diff/004877a0_C487770_isSet.match.csv
+golf_clean.exe	00487770	SndGroup_isDisabled	35	0	3	3	0		log/diff/00487770_C487770_isEmpty.match.csv
+golf_clean.exe	004877a0	SndGroup_isMuted	35	0	3	3	0		log/diff/004877a0_C487770_isSet.match.csv
 golf_clean.exe	004882a0	KeyTable::ctor	35	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004882a0_f_004882a0_FUN_004882a0.match.csv
 golf_clean.exe	0048c610	ListBox::forwardClick	35	0	3	3	0		log/diff/0048c610__FUN_0048c610_C_FUN_0048c610_f_0048c610__QAEXII_Z.match.csv
-golf_clean.exe	00490ae0	FUN_00490ae0	35	0	0	0	0		
+golf_clean.exe	00490ae0	TextView::hitTest	35	0	2	0	0		
 golf_clean.exe	00493670	TextView_layoutRun	35	0	3	3	0		log/diff/00493670__FUN_00493670_C_FUN_00493670_f_00493670__QAEXPAEHH0I_Z.match.csv
 golf_clean.exe	004a558e	__abnormal_termination	35	0	0	0	0		
 golf_clean.exe	004a695c	FUN_004a695c	35	0	0	0	0		
@@ -2299,10 +2299,10 @@ golf_clean.exe	004a98f5	FID_conflict:__lock_file2	35	0	0	0	0
 golf_clean.exe	004afa60	jpeg_abort	35	0	3	3	0		log/diff/004afa60__jpeg_abort.match.csv
 Terrain.dll	00018b9a	__abnormal_termination	35	0	0	0	0		
 golf_clean.exe	004675d0	thoughtFlag	34	3	3	3	0	course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/004675d0__thoughtFlag__YAHH_Z.match.csv
-golf_clean.exe	00483030	Cache483030::attach	34	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00483030_Cache483030_attach_championship.scenario.csv
-golf_clean.exe	004833f0	Table483::find	34	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004833f0_Table483_find.match.csv
-golf_clean.exe	004850f0	FUN_004850f0	34	0	0	0	0		
-golf_clean.exe	004877d0	FUN_004877d0	34	0	0	0	0		
+golf_clean.exe	00483030	PaletteCache::attach	34	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00483030_Cache483030_attach_championship.scenario.csv
+golf_clean.exe	004833f0	PaletteCache::findCycleSlot	34	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004833f0_Table483_find.match.csv
+golf_clean.exe	004850f0	Snd::setField60	34	0	2	0	0		
+golf_clean.exe	004877d0	NodeListBucket::ctor	34	0	2	0	0		
 golf_clean.exe	00487f80	Reader::closeFile	34	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487f80_File487_close.match.csv
 golf_clean.exe	004a01a0	freeLoggerBuf	34	0	3	3	0		log/diff/004a01a0_f_004a01a0_FUN_004a01a0.match.csv
 golf_clean.exe	004a5504	FUN_004a5504	34	0	0	0	0		
@@ -2317,7 +2317,7 @@ golf_clean.exe	00487460	releaseWithHookA	33	0	3	3	0		log/diff/00487460_f_0048746
 golf_clean.exe	00487ac0	releaseWithHookB	33	0	3	3	0		log/diff/00487ac0_f_00487ac0_FUN_00487ac0.match.csv
 golf_clean.exe	00487c40	releaseWithHookC	33	0	3	3	0		log/diff/00487c40_f_00487c40_FUN_00487c40.match.csv
 golf_clean.exe	0048c4f0	ListBox::fwdOnScroll	33	0	3	3	0		log/diff/0048c4f0_M36ListBox_fwdOnScroll.match.csv
-golf_clean.exe	004913c0	FUN_004913c0	33	0	0	0	0		
+golf_clean.exe	004913c0	TextView::setField14bcTriple	33	0	2	0	0		
 golf_clean.exe	004acb20	___addl	33	0	0	0	0		
 golf_clean.exe	004ad91d	_getenv	33	0	0	0	0		
 Terrain.dll	000158b0	iabs	33	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/000158b0_Terrain__iabs__YAHH_Z.match.csv
@@ -2325,11 +2325,11 @@ Terrain.dll	00035100	`vbase_destructor'	33	0	0	0	0
 Terrain.dll	00035a90	`vbase_destructor'	33	0	0	0	0		
 Terrain.dll	00036af0	`vbase_destructor'	33	0	0	0	0		
 Terrain.dll	00036e70	`vbase_destructor'	33	0	0	0	0		
-golf_clean.exe	004048d0	FUN_004048d0	32	0	0	0	0		
+golf_clean.exe	004048d0	Surface_createFull_fwd0	32	0	2	0	0		
 golf_clean.exe	0045c1e0	Random::range	32	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/0045c1e0_Random_range.match.csv
-golf_clean.exe	004875c0	FUN_004875c0	32	0	0	0	0		
+golf_clean.exe	004875c0	NodeList::callChild8	32	0	2	0	0		
 golf_clean.exe	00492830	HotList::releaseArray	32	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00492830___1C492830__QAE_XZ.match.csv
-golf_clean.exe	00495750	FUN_00495750	32	0	0	0	0		
+golf_clean.exe	00495750	uiEventForwardRootSlot3	32	0	2	0	0		
 golf_clean.exe	0049f030	bitTest	32	0	3	3	0		log/diff/0049f030_D49fc30_test.match.csv
 golf_clean.exe	004a0180	loggerCtor	32	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004a0180__FUN_004a0180_C_FUN_004a0180_f_004a0180__QAEPAIPAD_Z.match.csv
 golf_clean.exe	004a0ed0	viewDispatchOnScroll	32	0	3	3	0		log/diff/004a0ed0_M36View_onScroll.match.csv
@@ -2342,25 +2342,25 @@ Terrain.dll	00026c70	__clearfp	32	0	0	0	0
 Terrain.dll	000371c0	sputn	32	0	0	0	0		
 golf_clean.exe	00403f20	initGlobalArray_00403f20	31	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00403f20___E1.match.csv
 golf_clean.exe	004490b0	shutdownSoundSystem	31	0	3	3	0		log/diff/004490b0_f_004490b0_FUN_004490b0.match.csv
-golf_clean.exe	00473a90	FUN_00473a90	31	0	0	0	0		
-golf_clean.exe	00479a10	FUN_00479a10	31	0	0	0	0		
-golf_clean.exe	00479a60	FUN_00479a60	31	0	0	0	0		
+golf_clean.exe	00473a90	gLoadImageDtor_473a90	31	0	2	0	0		
+golf_clean.exe	00479a10	gImageDtor_479a10	31	0	2	0	0		
+golf_clean.exe	00479a60	gImageDtor_479a60	31	0	2	0	0		
 golf_clean.exe	00483d60	modalFocusClear483d60	31	3	3	3	0	championship:championship_setup;course_season:sandbox;course_season:season;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00483d60_f_00483d60_FUN_00483d60.match.csv
-golf_clean.exe	00484920	FUN_00484920	31	0	0	0	0		
-golf_clean.exe	004849e0	FUN_004849e0	31	0	0	0	0		
-golf_clean.exe	004851e0	FUN_004851e0	31	0	0	0	0		
-golf_clean.exe	00485200	FUN_00485200	31	0	0	0	0		
-golf_clean.exe	00485220	FUN_00485220	31	0	0	0	0		
-golf_clean.exe	00485550	FUN_00485550	31	0	0	0	0		
-golf_clean.exe	00486b70	FUN_00486b70	31	0	0	0	0		
-golf_clean.exe	00487810	FUN_00487810	31	0	0	0	0		
-golf_clean.exe	00487850	FUN_00487850	31	0	0	0	0		
-golf_clean.exe	004878f0	FUN_004878f0	31	0	0	0	0		
-golf_clean.exe	00487910	FUN_00487910	31	0	0	0	0		
-golf_clean.exe	00487930	FUN_00487930	31	0	0	0	0		
-golf_clean.exe	00487950	FUN_00487950	31	0	0	0	0		
-golf_clean.exe	00487970	FUN_00487970	31	0	0	0	0		
-golf_clean.exe	00487990	FUN_00487990	31	0	0	0	0		
+golf_clean.exe	00484920	Snd::fwdVoice98	31	0	2	0	0		
+golf_clean.exe	004849e0	Snd::fwdVoice94	31	0	2	0	0		
+golf_clean.exe	004851e0	Snd::fwdDev55	31	0	2	0	0		
+golf_clean.exe	00485200	Snd::fwdDev56	31	0	2	0	0		
+golf_clean.exe	00485220	Snd::fwdDev57	31	0	2	0	0		
+golf_clean.exe	00485550	VoiceRx::fwdDev35	31	0	2	0	0		
+golf_clean.exe	00486b70	EditBox::caretBlinkTick	31	0	2	0	0		
+golf_clean.exe	00487810	NodeList::fwdChild32	31	0	2	0	0		
+golf_clean.exe	00487850	NodeList::fwdChild33	31	0	2	0	0		
+golf_clean.exe	004878f0	NodeList::fwdChild37	31	0	2	0	0		
+golf_clean.exe	00487910	NodeList::fwdChild38	31	0	2	0	0		
+golf_clean.exe	00487930	NodeList::fwdChild39	31	0	2	0	0		
+golf_clean.exe	00487950	NodeList::fwdChild40	31	0	2	0	0		
+golf_clean.exe	00487970	NodeList::fwdChild41	31	0	2	0	0		
+golf_clean.exe	00487990	NodeList::fwdChild42	31	0	2	0	0		
 golf_clean.exe	004afa90	jpeg_destroy	31	0	3	3	0		log/diff/004afa90__jpeg_destroy.match.csv
 golf_clean.exe	004afab0	jpeg_alloc_quant_table	31	0	3	3	0		log/diff/004afab0__jpeg_alloc_quant_table.match.csv
 golf_clean.exe	004afad0	jpeg_alloc_huff_table	31	0	3	3	0		log/diff/004afad0__jpeg_alloc_huff_table.match.csv
@@ -2377,12 +2377,12 @@ golf_clean.exe	0043cbd0	editBoxTimer_deleteDtor	30	0	3	3	0		log/diff/0043cbd0__F
 golf_clean.exe	004747c0	Buf_deleteDtor	30	0	3	3	0		log/diff/004747c0__FUN_004747c0_C_FUN_004747c0_f_004747c0__QAEPAXE_Z.match.csv
 golf_clean.exe	00474c20	Image_deleteDtor	30	0	3	3	0		log/diff/00474c20__FUN_00474c20_C_FUN_00474c20_f_00474c20__QAEPAXE_Z.match.csv
 golf_clean.exe	00479f10	View_deleteDtor	30	0	3	3	0		log/diff/00479f10__FUN_00479f10_C_FUN_00479f10_f_00479f10__QAEPAXE_Z.match.csv
-golf_clean.exe	00480580	View4804a0::scalarDtor	30	0	3	3	0		log/diff/00480580__FUN_00480580_C_FUN_00480580_f_00480580__QAEPAXE_Z.match.csv
+golf_clean.exe	00480580	Window::scalarDtor	30	0	3	3	0		log/diff/00480580__FUN_00480580_C_FUN_00480580_f_00480580__QAEPAXE_Z.match.csv
 golf_clean.exe	00483320	resetScreenState	30	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483320_f_00483320_FUN_00483320.match.csv
 golf_clean.exe	00484110	releaseSoundObj	30	0	3	3	0		log/diff/00484110__call484110__YAHH_Z.match.csv
 golf_clean.exe	004841c0	Snd::scalarDtor4841c0	30	0	3	3	0		log/diff/004841c0__FUN_004841c0_C_FUN_004841c0_f_004841c0__QAEPAXE_Z.match.csv
 golf_clean.exe	00484750	Snd::applyField484750	30	3	3	3	0	championship:championship_setup;course_season:sandbox;course_season:season;golfer_events:sandbox;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00484750__FUN_00484750_C_FUN_00484750_f_00484750__QAEXI_Z.match.csv
-golf_clean.exe	00484790	FUN_00484790	30	0	0	0	0		
+golf_clean.exe	00484790	Snd::fwdVoice34	30	0	2	0	0		
 golf_clean.exe	004847b0	Snd::applyField4847b0	30	0	3	3	0		log/diff/004847b0__FUN_004847b0_C_FUN_004847b0_f_004847b0__QAEXI_Z.match.csv
 golf_clean.exe	00484880	SndMusic::scalarDtor	30	0	3	3	0		log/diff/00484880__FUN_00484880_C_FUN_00484880_f_00484880__QAEPAXE_Z.match.csv
 golf_clean.exe	004852b0	Snd::scalarDtor4852b0	30	0	3	3	0		log/diff/004852b0__FUN_004852b0_C_FUN_004852b0_f_004852b0__QAEPAXE_Z.match.csv
@@ -2397,7 +2397,7 @@ golf_clean.exe	004882d0	KeyTable::scalarDtor	30	0	3	3	0		log/diff/004882d0__FUN_
 golf_clean.exe	00488630	Button::scalarDtor	30	0	3	3	0		log/diff/00488630__FUN_00488630_C_FUN_00488630_f_00488630__QAEPAXE_Z.match.csv
 golf_clean.exe	00489350	ListModel::scalarDtor	30	0	3	3	0		log/diff/00489350__FUN_00489350_C_FUN_00489350_f_00489350__QAEPAXE_Z.match.csv
 golf_clean.exe	00491470	LabelButton::scalarDtor	30	0	3	3	0		log/diff/00491470__FUN_00491470_C_FUN_00491470_f_00491470__QAEPAHE_Z.match.csv
-golf_clean.exe	004916f0	Dialog::scalarDtor	30	0	3	3	0		log/diff/004916f0__FUN_004916f0_C_FUN_004916f0_f_004916f0__QAEPAXE_Z.match.csv
+golf_clean.exe	004916f0	TextView::scalarDtor	30	0	3	3	0		log/diff/004916f0__FUN_004916f0_C_FUN_004916f0_f_004916f0__QAEPAXE_Z.match.csv
 golf_clean.exe	004928b0	HotList::scalarDtor	30	0	3	3	0		log/diff/004928b0__FUN_004928b0_C_FUN_004928b0_f_004928b0__QAEPAXE_Z.match.csv
 golf_clean.exe	00492da0	MappedFile::scalarDtor	30	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00492da0____GObj492__UAEPAXI_Z.match.csv
 golf_clean.exe	00497a00	comboDeleteDtor	30	0	3	3	0		log/diff/00497a00__FUN_00497a00_C_FUN_00497a00_f_00497a00__QAEPAXE_Z.match.csv
@@ -2439,18 +2439,18 @@ golf_clean.exe	0043cc10	arrayStaticInit_43cc10	28	3	3	3	0	championship:boot;cour
 golf_clean.exe	00448160	arrayStaticInit_448160	28	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00448160___E26.match.csv
 golf_clean.exe	00448200	startSoundSlot	28	3	3	3	0	championship:championship_setup;course_season:sandbox;course_season:season;golfer_events:sandbox;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00448200__startSlot__YAXH_Z.match.csv
 golf_clean.exe	004493b0	tileFlag20	28	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/004493b0__tileFlag20__YAHHH_Z.match.csv
-golf_clean.exe	00474700	FUN_00474700	28	0	0	0	0		
+golf_clean.exe	00474700	recordFreeStr_474700	28	0	2	0	0		
 golf_clean.exe	00475b00	Widget_fillRectR	28	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/00475b00__FUN_00475b00_C_FUN_00475b00_f_00475b00__QAEII_Z.match.csv
 golf_clean.exe	00477560	Widget_get	28	0	3	3	0		log/diff/00477560_C477560_get.match.csv
 golf_clean.exe	00478a70	Widget_reset	28	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00478a70_Widget_reset478a70.match.csv
 golf_clean.exe	0047ba30	Window::fwdRange26c	28	0	3	3	0		log/diff/0047ba30__FUN_0047ba30_C_FUN_0047ba30_f_0047ba30__QAEXII_Z.match.csv
 golf_clean.exe	0047ba50	Window::fwdRange270	28	0	3	3	0		log/diff/0047ba50__FUN_0047ba50_C_FUN_0047ba50_f_0047ba50__QAEXII_Z.match.csv
-golf_clean.exe	00485040	FUN_00485040	28	0	0	0	0		
-golf_clean.exe	004874d0	FUN_004874d0	28	0	0	0	0		
-golf_clean.exe	00487680	FUN_00487680	28	0	0	0	0		
-golf_clean.exe	00487830	FUN_00487830	28	0	0	0	0		
-golf_clean.exe	00487c70	FUN_00487c70	28	0	0	0	0		
-golf_clean.exe	00487c90	FUN_00487c90	28	0	0	0	0		
+golf_clean.exe	00485040	Snd::fwdVoiceB8	28	0	2	0	0		
+golf_clean.exe	004874d0	NodeList::fwdChild28	28	0	2	0	0		
+golf_clean.exe	00487680	NodeList::fwdChild21	28	0	2	0	0		
+golf_clean.exe	00487830	NodeList::fwdChild31	28	0	2	0	0		
+golf_clean.exe	00487c70	NodeListC::fwdChild25	28	0	2	0	0		
+golf_clean.exe	00487c90	NodeListC::fwdChild26	28	0	2	0	0		
 golf_clean.exe	00487e10	initKeyTableArray	28	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487e10___E36.match.csv
 golf_clean.exe	004882f0	KeyTable::dtor	28	0	3	3	0		log/diff/004882f0_f_004882f0_FUN_004882f0.match.csv
 golf_clean.exe	004abed8	?_ValidateRead@@YAHPBXI@Z	28	0	0	0	0		
@@ -2482,12 +2482,12 @@ Terrain.dll	00024750	_strtol	27	0	0	0	0
 Terrain.dll	00024ab0	_strtoul	27	0	0	0	0		
 Terrain.dll	00025ae0	get_short_arg	27	0	0	0	0		
 Terrain.dll	000292c0	__frnd	27	0	0	0	0		
-golf_clean.exe	00403f50	FUN_00403f50	26	0	0	0	0		
+golf_clean.exe	00403f50	exitDtorArray_flicObjs_403f50	26	0	2	0	0		
 golf_clean.exe	004492f0	tileByte	26	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/004492f0__tileByte__YAHHH_Z.match.csv
 golf_clean.exe	00449310	tileQuery449310	26	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/00449310__f_449310__YAHHHH_Z.match.csv
 golf_clean.exe	0047e120	Panel::notify	26	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;course_season:sandbox;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/0047e120_Panel47e_notify.match.csv
 golf_clean.exe	00495770	redrawRegion	26	3	3	3	0	championship:boot;course_season:boot;course_season:season;golfer_events:boot;golfer_stories:boot;golfer_stories:build_holes;sandbox_basic:boot	log/diff/00495770__release495__YGXH_Z.match.csv
-golf_clean.exe	004a2980	FUN_004a2980	26	0	0	3	0		log/diff/004a2980__FUN_004a2980_C_FUN_004a2980_f_004a2980__QAEIH_Z.match.csv
+golf_clean.exe	004a2980	slotArrayFieldAt574	26	0	2	3	0		log/diff/004a2980__FUN_004a2980_C_FUN_004a2980_f_004a2980__QAEIH_Z.match.csv
 golf_clean.exe	004b70b8	__inc	26	0	0	0	0		
 golf_clean.exe	004b7fa0	Unwind@004b7fa0	26	0	0	0	0		
 golf_clean.exe	004b90d4	Unwind@004b90d4	26	0	0	0	0		
@@ -2517,9 +2517,9 @@ Terrain.dll	000414e0	Unwind@100414e0	26	0	0	0	0
 golf_clean.exe	0044ad20	arrayStaticInit_44ad20	25	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0044ad20___E31.match.csv
 golf_clean.exe	00467150	sign	25	3	3	3	0	course_season:build_hole;course_season:season;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/00467150__sign__YAHH_Z.match.csv
 golf_clean.exe	004672b0	absDiff	25	3	3	3	0	course_season:build_hole;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:season;golfer_stories:build_holes;golfer_stories:season	log/diff/004672b0__f_4672b0__YAHHH_Z.match.csv
-golf_clean.exe	004845b0	FUN_004845b0	25	0	0	0	0		
-golf_clean.exe	00484730	FUN_00484730	25	0	0	0	0		
-golf_clean.exe	00484770	FUN_00484770	25	0	0	0	0		
+golf_clean.exe	004845b0	Snd::fwdVoice18	25	0	2	0	0		
+golf_clean.exe	00484730	Snd::applyField38Voice28	25	0	2	0	0		
+golf_clean.exe	00484770	Snd::applyField38Voice30	25	0	2	0	0		
 golf_clean.exe	00489120	Button::detach	25	0	3	3	0		log/diff/00489120_H1Button_detach.match.csv
 golf_clean.exe	00491d80	cosScaled	25	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00491d80_f_00491d80_FUN_00491d80.match.csv
 golf_clean.exe	00497b00	gfxFlushA	25	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/00497b00__gfxFlushA__YAXXZ.match.csv
@@ -2535,7 +2535,7 @@ golf_clean.exe	00449520	refreshTerrain	24	3	3	3	0	championship:championship_setu
 golf_clean.exe	00467110	seedFromTime	24	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00467110__seedFromTime__YAXXZ.match.csv
 golf_clean.exe	00483c70	redrawAll	24	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00483c70__redrawAll__YAXXZ.match.csv
 golf_clean.exe	00483cd0	frameTick483cd0	24	3	3	3	0	championship:boot;championship:championship_setup;championship:menu;championship:tournament;course_season:boot;course_season:build_hole;course_season:menu;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:menu;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:menu;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:menu;sandbox_basic:sandbox	log/diff/00483cd0_f_00483cd0_FUN_00483cd0.match.csv
-golf_clean.exe	00485290	FUN_00485290	24	0	0	0	0		
+golf_clean.exe	00485290	SndBase::setField38	24	0	2	0	0		
 golf_clean.exe	00492d80	MappedFile::ctor	24	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00492d80___0C492d80__QAE_XZ.match.csv
 golf_clean.exe	004a55ba	FUN_004a55ba	24	0	0	0	0		
 golf_clean.exe	004a75cf	FUN_004a75cf	24	0	0	0	0		
@@ -2547,12 +2547,12 @@ golf_clean.exe	004b76a4	Unwind@004b76a4	24	0	0	0	0
 golf_clean.exe	004b772e	Unwind@004b772e	24	0	0	0	0		
 golf_clean.exe	004b777e	Unwind@004b777e	24	0	0	0	0		
 Terrain.dll	00018bc6	FUN_10018bc6	24	0	0	0	0		
-golf_clean.exe	00403fb0	FUN_00403fb0	23	0	0	0	0		
-golf_clean.exe	00404010	FUN_00404010	23	0	0	0	0		
-golf_clean.exe	00404070	FUN_00404070	23	0	0	0	0		
-golf_clean.exe	004048f0	FUN_004048f0	23	0	0	0	0		
-golf_clean.exe	0043cc40	FUN_0043cc40	23	0	0	0	0		
-golf_clean.exe	00448190	FUN_00448190	23	0	0	0	0		
+golf_clean.exe	00403fb0	exitDtorArray_flicStreams_403fb0	23	0	2	0	0		
+golf_clean.exe	00404010	exitDtorArray_animSprites_404010	23	0	2	0	0		
+golf_clean.exe	00404070	exitDtorArray_animPalettes_404070	23	0	2	0	0		
+golf_clean.exe	004048f0	Image_recreateSurface_fwd	23	0	2	0	0		
+golf_clean.exe	0043cc40	exitDtorArray_images_43cc40	23	0	2	0	0		
+golf_clean.exe	00448190	gSoundsDtor_448190	23	0	2	0	0		
 golf_clean.exe	00449110	Terrain::getElevation	23	0	2	3	0		log/diff/00449110_Terrain_getElevation.match.csv
 golf_clean.exe	004492d0	tileType	23	3	3	3	0	championship:championship_setup;course_season:build_hole;course_season:sandbox;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/004492d0__tileType__YAHHH_Z.match.csv
 golf_clean.exe	00465560	resetScrollText	23	0	3	3	0		log/diff/00465560_f_00465560_FUN_00465560.match.csv
@@ -2561,11 +2561,11 @@ golf_clean.exe	0047ba10	Window::fwdScroll270	23	0	3	3	0		log/diff/0047ba10__FUN_
 golf_clean.exe	0047ba70	Window::setField26c5a0	23	0	3	3	0		log/diff/0047ba70__FUN_0047ba70_C_FUN_0047ba70_f_0047ba70__QAEXI_Z.match.csv
 golf_clean.exe	0047ba90	Window::setField2705a0	23	0	3	3	0		log/diff/0047ba90__FUN_0047ba90_C_FUN_0047ba90_f_0047ba90__QAEXI_Z.match.csv
 golf_clean.exe	0047eff0	Window::fwdMouseEvent238	23	0	3	3	0		log/diff/0047eff0_Window_fwdMouseEvent238_championship.scenario.csv
-golf_clean.exe	00484690	FUN_00484690	23	0	0	0	0		
+golf_clean.exe	00484690	Snd::setLoop	23	0	2	0	0		
 golf_clean.exe	004846b0	Snd::setField34	23	3	3	3	0	championship:boot;championship:championship_setup;championship:tournament;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/004846b0__FUN_004846b0_C_FUN_004846b0_f_004846b0__QAEXI_Z.match.csv
-golf_clean.exe	00484a00	FUN_00484a00	23	0	0	0	0		
-golf_clean.exe	00484a20	FUN_00484a20	23	0	0	0	0		
-golf_clean.exe	00487e40	FUN_00487e40	23	0	0	0	0		
+golf_clean.exe	00484a00	Snd::fwdVoiceD0	23	0	2	0	0		
+golf_clean.exe	00484a20	Snd::fwdVoiceD4	23	0	2	0	0		
+golf_clean.exe	00487e40	atexitDtor_83b170	23	0	2	0	0		
 golf_clean.exe	00488490	Cursor::ctor	23	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00488490___0C488490__QAE_XZ.match.csv
 golf_clean.exe	004925d0	stripNewline	23	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004925d0__cutLastNewline__YAXPAD_Z.match.csv
 golf_clean.exe	0049e7b0	listPanelSlot60	23	0	3	3	0		log/diff/0049e7b0__FUN_0049e7b0_C_FUN_0049e7b0_f_0049e7b0__QAEXH_Z.match.csv
@@ -2603,37 +2603,37 @@ golf_clean.exe	0045ae50	setDirtyFlagB	21	3	3	3	0	championship:championship_setup
 golf_clean.exe	00461810	brightenComponent	21	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00461810__brighten__YAHH_Z.match.csv
 golf_clean.exe	00482e20	Link482::resolve	21	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00482e20_Link482_resolve.match.csv
 golf_clean.exe	00485590	showMessageBox	21	0	3	3	0		log/diff/00485590_f_00485590_FUN_00485590.match.csv
-golf_clean.exe	00486b00	FUN_00486b00	21	0	0	0	0		
+golf_clean.exe	00486b00	EditBox::fwdSlot57From58	21	0	2	0	0		
 golf_clean.exe	00487e70	readSectionGlobal	21	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487e70__mgrSet__YAXHH_Z.match.csv
 golf_clean.exe	00493ed0	comboListQuery	21	0	3	3	0		log/diff/00493ed0_f_00493ed0_FUN_00493ed0.match.csv
 Terrain.dll	0001e410	_exit	21	0	0	0	0		
 Terrain.dll	0001e430	__exit	21	0	0	0	0		
 Terrain.dll	00021da0	FUN_10021da0	21	0	0	0	0		
-golf_clean.exe	00404410	FUN_00404410	20	0	0	0	0		
-golf_clean.exe	00404460	FUN_00404460	20	0	0	0	0		
-golf_clean.exe	004044b0	FUN_004044b0	20	0	0	0	0		
-golf_clean.exe	00404500	FUN_00404500	20	0	0	0	0		
-golf_clean.exe	00404550	FUN_00404550	20	0	0	0	0		
-golf_clean.exe	004045a0	FUN_004045a0	20	0	0	0	0		
-golf_clean.exe	004045f0	FUN_004045f0	20	0	0	0	0		
-golf_clean.exe	00404640	FUN_00404640	20	0	0	0	0		
-golf_clean.exe	00404690	FUN_00404690	20	0	0	0	0		
-golf_clean.exe	00404720	FUN_00404720	20	0	0	0	0		
-golf_clean.exe	00404770	FUN_00404770	20	0	0	0	0		
-golf_clean.exe	004047c0	FUN_004047c0	20	0	0	0	0		
-golf_clean.exe	00404810	FUN_00404810	20	0	0	0	0		
-golf_clean.exe	00404860	FUN_00404860	20	0	0	0	0		
+golf_clean.exe	00404410	exitDtor_font519928_404410	20	0	2	0	0		
+golf_clean.exe	00404460	exitDtor_font519fd8_404460	20	0	2	0	0		
+golf_clean.exe	004044b0	exitDtor_font51b320_4044b0	20	0	2	0	0		
+golf_clean.exe	00404500	exitDtor_font51b360_404500	20	0	2	0	0		
+golf_clean.exe	00404550	exitDtor_font519948_404550	20	0	2	0	0		
+golf_clean.exe	004045a0	exitDtor_font519a40_4045a0	20	0	2	0	0		
+golf_clean.exe	004045f0	exitDtor_font51a028_4045f0	20	0	2	0	0		
+golf_clean.exe	00404640	exitDtor_font51b340_404640	20	0	2	0	0		
+golf_clean.exe	00404690	exitDtor_font519968_404690	20	0	2	0	0		
+golf_clean.exe	00404720	exitDtor_font519a20_404720	20	0	2	0	0		
+golf_clean.exe	00404770	exitDtor_font51a008_404770	20	0	2	0	0		
+golf_clean.exe	004047c0	exitDtor_font519988_4047c0	20	0	2	0	0		
+golf_clean.exe	00404810	exitDtor_font5199a8_404810	20	0	2	0	0		
+golf_clean.exe	00404860	exitDtor_font51a048_404860	20	0	2	0	0		
 golf_clean.exe	0040bf00	setLinePoint	20	3	3	3	0	course_season:season;golfer_events:golfer_panel;golfer_stories:build_holes;golfer_stories:season	log/diff/0040bf00__setPair__YAXHH_Z.match.csv
-golf_clean.exe	0043d500	FUN_0043d500	20	0	0	0	0		
-golf_clean.exe	004491e0	FUN_004491e0	20	0	0	0	0		
-golf_clean.exe	0044ad50	FUN_0044ad50	20	0	0	0	0		
-golf_clean.exe	0044ada0	FUN_0044ada0	20	0	0	0	0		
-golf_clean.exe	0045ba80	FUN_0045ba80	20	0	0	0	0		
-golf_clean.exe	0045bad0	FUN_0045bad0	20	0	0	0	0		
-golf_clean.exe	004837d0	FUN_004837d0	20	0	0	0	0		
-golf_clean.exe	004875e0	FUN_004875e0	20	0	0	0	0		
-golf_clean.exe	00487610	FUN_00487610	20	0	0	0	0		
-golf_clean.exe	00487da0	FUN_00487da0	20	0	0	0	0		
+golf_clean.exe	0043d500	exitDtor_surface820e90_43d500	20	0	2	0	0		
+golf_clean.exe	004491e0	gSurfaceDtor_4491e0	20	0	2	0	0		
+golf_clean.exe	0044ad50	spriteRefArrayDtor_44ad50	20	0	2	0	0		
+golf_clean.exe	0044ada0	gSurfaceDtor_44ada0	20	0	2	0	0		
+golf_clean.exe	0045ba80	gCursorDtor_45ba80	20	0	2	0	0		
+golf_clean.exe	0045bad0	gSurfaceDtor_45bad0	20	0	2	0	0		
+golf_clean.exe	004837d0	gFontRefDtor_4837d0	20	0	2	0	0		
+golf_clean.exe	004875e0	NodeList::fwdChild15	20	0	2	0	0		
+golf_clean.exe	00487610	NodeList::fwdChild9	20	0	2	0	0		
+golf_clean.exe	00487da0	atexitDtor_83b000	20	0	2	0	0		
 golf_clean.exe	00488e90	Button::onTipTimer	20	0	3	3	0		log/diff/00488e90_H1Button_onTipTimer.match.csv
 golf_clean.exe	0049ff30	freeFonts	20	0	3	3	0		log/diff/0049ff30_f_0049ff30_FUN_0049ff30.match.csv
 golf_clean.exe	004a9860	FUN_004a9860	20	0	0	0	0		
@@ -2649,12 +2649,12 @@ Terrain.dll	00019150	FUN_10019150	20	0	0	0	0
 Terrain.dll	00019200	FUN_10019200	20	0	0	0	0		
 Terrain.dll	000192b0	FUN_100192b0	20	0	0	0	0		
 Terrain.dll	000214cb	FUN_100214cb	20	0	0	0	0		
-golf_clean.exe	00449190	FUN_00449190	19	0	0	0	0		
-golf_clean.exe	004617f0	FUN_004617f0	19	0	0	0	0		
+golf_clean.exe	00449190	staticInit_820f04	19	0	2	0	0		
+golf_clean.exe	004617f0	staticInit_gColor16Lut	19	0	2	0	0		
 golf_clean.exe	004657b0	rootWin_onChar	19	0	3	3	0		log/diff/004657b0_rootWin_onChar_championship.scenario.csv
 golf_clean.exe	00483d40	modalPush483d40	19	3	3	3	0	championship:championship_setup;course_season:sandbox;course_season:season;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00483d40_f_00483d40_FUN_00483d40.match.csv
 golf_clean.exe	00483d80	leaveModal483d80	19	0	3	3	0		log/diff/00483d80_f_00483d80_FUN_00483d80.match.csv
-golf_clean.exe	00485060	FUN_00485060	19	0	0	0	0		
+golf_clean.exe	00485060	Snd::fwdVoiceBC	19	0	2	0	0		
 golf_clean.exe	00487260	StrList::dtor	19	0	3	3	0		log/diff/00487260_f_00487260_FUN_00487260.match.csv
 golf_clean.exe	00488fb0	Button::timerCallback	19	0	3	3	0		log/diff/00488fb0__buttonTimerCallback__YAXHPAUH1Button___Z.match.csv
 golf_clean.exe	00492bb0	HotList::tipTimerCallback	19	0	3	3	0		log/diff/00492bb0__hotListTipTimerCallback__YAXHPAUH1HotList___Z.match.csv
@@ -2675,21 +2675,21 @@ golf_clean.exe	00449130	Terrain::getWall	18	0	2	3	0		log/diff/00449130_Terrain_g
 golf_clean.exe	00474780	Buf_init	18	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00474780_f_00474780_FUN_00474780.match.csv
 golf_clean.exe	004747a0	Buf_ctor	18	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004747a0_f_004747a0_FUN_004747a0.match.csv
 golf_clean.exe	004840c0	callSoundHook94	18	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004840c0__call4840c0__YAHXZ.match.csv
-golf_clean.exe	00484590	FUN_00484590	18	0	0	0	0		
+golf_clean.exe	00484590	Snd::fwdVoice1c	18	0	2	0	0		
 golf_clean.exe	004845e0	Snd::status	18	3	3	3	0	championship:championship_setup;course_season:sandbox;golfer_events:sandbox;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/004845e0_C4845e0_get.match.csv
-golf_clean.exe	00484600	FUN_00484600	18	0	0	0	0		
-golf_clean.exe	00484b00	FUN_00484b00	18	0	0	0	0		
-golf_clean.exe	00485090	FUN_00485090	18	0	0	0	0		
-golf_clean.exe	00485240	FUN_00485240	18	0	0	0	0		
-golf_clean.exe	00485390	FUN_00485390	18	0	0	0	0		
-golf_clean.exe	00485500	FUN_00485500	18	0	0	0	0		
-golf_clean.exe	00485530	FUN_00485530	18	0	0	0	0		
-golf_clean.exe	00485570	FUN_00485570	18	0	0	0	0		
-golf_clean.exe	00487660	FUN_00487660	18	0	0	0	0		
-golf_clean.exe	004876a0	FUN_004876a0	18	0	0	0	0		
-golf_clean.exe	00487870	FUN_00487870	18	0	0	0	0		
+golf_clean.exe	00484600	Snd::fwdVoice38	18	0	2	0	0		
+golf_clean.exe	00484b00	Snd::fwdVoiceCC	18	0	2	0	0		
+golf_clean.exe	00485090	Snd::fwdDev48	18	0	2	0	0		
+golf_clean.exe	00485240	Snd::fwdDev58	18	0	2	0	0		
+golf_clean.exe	00485390	VoiceRx::fwdDev37	18	0	2	0	0		
+golf_clean.exe	00485500	VoiceRx::callDev34	18	0	2	0	0		
+golf_clean.exe	00485530	VoiceRx::fwdDev5	18	0	2	0	0		
+golf_clean.exe	00485570	VoiceRx::fwdDev36	18	0	2	0	0		
+golf_clean.exe	00487660	NodeList::fwdChild27	18	0	2	0	0		
+golf_clean.exe	004876a0	NodeList::fwdChild22	18	0	2	0	0		
+golf_clean.exe	00487870	NodeList::fwdChild34	18	0	2	0	0		
 golf_clean.exe	00487a20	NodeListB::ctor	18	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487a20_f_00487a20_FUN_00487a20.match.csv
-golf_clean.exe	00487b20	FUN_00487b20	18	0	0	0	0		
+golf_clean.exe	00487b20	NodeListB::fwdChild24	18	0	2	0	0		
 golf_clean.exe	00487b40	NodeListC::ctor	18	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487b40_f_00487b40_FUN_00487b40.match.csv
 golf_clean.exe	004967d0	scrollbarResetThumb	18	0	3	3	0		log/diff/004967d0__FUN_004967d0_C_FUN_004967d0_f_004967d0__QAEXI_Z.match.csv
 golf_clean.exe	004adc23	FUN_004adc23	18	0	0	0	0		
@@ -2697,14 +2697,14 @@ Terrain.dll	00034fc0	lockc	18	0	0	0	0
 Terrain.dll	00034fe0	lockc	18	0	0	0	0		
 golf_clean.exe	00402160	listIterValue	17	0	3	3	0		log/diff/00402160_f_00402160_FUN_00402160.match.csv
 golf_clean.exe	00484130	clearSoundPtrs	17	0	3	3	0		log/diff/00484130_f_00484130_FUN_00484130.match.csv
-golf_clean.exe	0048cd30	FUN_0048cd30	17	0	0	0	0		
-golf_clean.exe	00490ac0	FUN_00490ac0	17	0	0	0	0		
-golf_clean.exe	00490b10	FUN_00490b10	17	0	0	0	0		
-golf_clean.exe	00491a70	FUN_00491a70	17	0	0	0	0		
-golf_clean.exe	00491bc0	FUN_00491bc0	17	0	0	0	0		
-golf_clean.exe	004a0010	FUN_004a0010	17	0	0	0	0		
-golf_clean.exe	004a30c0	FUN_004a30c0	17	0	0	0	0		
-golf_clean.exe	004a4a80	FUN_004a4a80	17	0	0	0	0		
+golf_clean.exe	0048cd30	ListBox::deletingDtor_adj274	17	0	2	0	0		
+golf_clean.exe	00490ac0	TextView::isNotFlag4000	17	0	2	0	0		
+golf_clean.exe	00490b10	TextView::isNotFlag4000Arg1	17	0	2	0	0		
+golf_clean.exe	00491a70	viewDeletingDtor_adj274	17	0	2	0	0		
+golf_clean.exe	00491bc0	listPanelDeletingDtor_adj274	17	0	2	0	0		
+golf_clean.exe	004a0010	optionDialogDeletingDtor_adj274	17	0	2	0	0		
+golf_clean.exe	004a30c0	panelRowDeletingDtor_adj274	17	0	2	0	0		
+golf_clean.exe	004a4a80	panelSubDeletingDtor_adj274	17	0	2	0	0		
 golf_clean.exe	004a5108	_exit	17	0	0	0	0		
 golf_clean.exe	004a5119	__exit	17	0	0	0	0		
 golf_clean.exe	004abeba	FUN_004abeba	17	0	0	0	0		
@@ -2744,11 +2744,11 @@ Terrain.dll	00036560	eback	17	0	0	0	0
 Terrain.dll	000374c0	FUN_100374c0	17	0	0	0	0		
 golf_clean.exe	00463170	boundIndex	16	0	3	3	0		log/diff/00463170_f_00463170_FUN_00463170.match.csv
 golf_clean.exe	0047d010	screenTick47d010	16	0	3	3	0		log/diff/0047d010_f_0047d010_FUN_0047d010.match.csv
-golf_clean.exe	004837f0	C4837f0::ctor	16	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004837f0___0C4837f0__QAE_XZ.match.csv
+golf_clean.exe	004837f0	FontRef::ctor	16	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004837f0___0C4837f0__QAE_XZ.match.csv
 golf_clean.exe	00486b20	EditBox::cycleSelectionIfOwned	16	0	3	3	0		log/diff/00486b20_H1Container_cycleSelectionIfOwned.match.csv
 golf_clean.exe	00487d80	initGlobalReader	16	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487d80_f_00487d80_FUN_00487d80.match.csv
-golf_clean.exe	00492650	FUN_00492650	16	0	0	0	0		
-golf_clean.exe	00495d20	FUN_00495d20	16	0	0	0	0		
+golf_clean.exe	00492650	HotListEntry::ctor	16	0	2	0	0		
+golf_clean.exe	00495d20	uiIdleNetPoll	16	0	2	0	0		
 golf_clean.exe	004a0130	initLogFile	16	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004a0130_f_004a0130_FUN_004a0130.match.csv
 golf_clean.exe	004a8948	FUN_004a8948	16	0	0	0	0		
 golf_clean.exe	004aa584	_get_int64_arg	16	0	0	0	0		
@@ -2759,24 +2759,24 @@ Terrain.dll	00037500	FUN_10037500	16	0	0	0	0
 Terrain.dll	00037840	FUN_10037840	16	0	0	0	0		
 golf_clean.exe	004021a0	unwindCleanup_4021a0	15	0	3	3	0		log/diff/004021a0_f_004021a0_FUN_004021a0.match.csv
 golf_clean.exe	004657d0	rootWin_onChar0	15	0	3	3	0		log/diff/004657d0_rootWin_onChar0_championship.scenario.csv
-golf_clean.exe	00483060	Cache483060::detach	15	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483060_f_00483060_FUN_00483060.match.csv
+golf_clean.exe	00483060	PaletteCache::detach	15	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483060_f_00483060_FUN_00483060.match.csv
 golf_clean.exe	00483d30	enterModal483d30	15	3	3	3	0	championship:championship_setup;course_season:sandbox;course_season:season;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00483d30_enterModal483d30_championship.scenario.csv
 golf_clean.exe	004845d0	Snd::queryDevice4845d0	15	0	3	3	0		log/diff/004845d0_f_004845d0_FUN_004845d0.match.csv
-golf_clean.exe	004847d0	FUN_004847d0	15	0	0	0	0		
-golf_clean.exe	004847e0	FUN_004847e0	15	0	0	0	0		
-golf_clean.exe	00484870	FUN_00484870	15	0	0	0	0		
-golf_clean.exe	00485080	FUN_00485080	15	0	0	0	0		
-golf_clean.exe	00485520	FUN_00485520	15	0	0	0	0		
-golf_clean.exe	004874c0	FUN_004874c0	15	0	0	0	0		
-golf_clean.exe	004874f0	FUN_004874f0	15	0	0	0	0		
-golf_clean.exe	00487600	FUN_00487600	15	0	0	0	0		
+golf_clean.exe	004847d0	Snd::fwdVoice58	15	0	2	0	0		
+golf_clean.exe	004847e0	Snd::fwdVoice74	15	0	2	0	0		
+golf_clean.exe	00484870	Snd::fwdVoice60	15	0	2	0	0		
+golf_clean.exe	00485080	Snd::fwdVoice3c	15	0	2	0	0		
+golf_clean.exe	00485520	VoiceRx::callDev8	15	0	2	0	0		
+golf_clean.exe	004874c0	NodeList::fwdChild6	15	0	2	0	0		
+golf_clean.exe	004874f0	NodeList::fwdChild23	15	0	2	0	0		
+golf_clean.exe	00487600	NodeList::fwdChild16	15	0	2	0	0		
 golf_clean.exe	00487630	resourceQuery	15	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487630_f_00487630_FUN_00487630.match.csv
-golf_clean.exe	00487640	FUN_00487640	15	0	0	0	0		
-golf_clean.exe	00487650	FUN_00487650	15	0	0	0	0		
-golf_clean.exe	00487800	FUN_00487800	15	0	0	0	0		
-golf_clean.exe	00487b10	FUN_00487b10	15	0	0	0	0		
-golf_clean.exe	00487cc0	FUN_00487cc0	15	0	0	0	0		
-golf_clean.exe	00487cd0	FUN_00487cd0	15	0	0	0	0		
+golf_clean.exe	00487640	NodeList::callChild25	15	0	2	0	0		
+golf_clean.exe	00487650	NodeList::callChild26	15	0	2	0	0		
+golf_clean.exe	00487800	NodeList::fwdChild30	15	0	2	0	0		
+golf_clean.exe	00487b10	NodeListB::callChild22	15	0	2	0	0		
+golf_clean.exe	00487cc0	NodeListB::callChild23	15	0	2	0	0		
+golf_clean.exe	00487cd0	NodeListC::callChild24	15	0	2	0	0		
 golf_clean.exe	00492460	blitError	15	0	3	3	0		log/diff/00492460__get492460__YAHXZ.match.csv
 golf_clean.exe	004aac5a	FUN_004aac5a	15	0	0	0	0		
 Terrain.dll	0001e580	FID_conflict:__lockexit	15	0	0	0	0		
@@ -2790,20 +2790,20 @@ Terrain.dll	0004111e	Unwind@1004111e	15	0	0	0	0
 golf_clean.exe	00482e10	Link482::data	14	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00482e10_f_00482e10_FUN_00482e10.match.csv
 golf_clean.exe	00483ba0	screenFlip	14	0	3	3	0		log/diff/00483ba0_f_00483ba0_FUN_00483ba0.match.csv
 golf_clean.exe	00486fe0	Timer::lockInc	14	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00486fe0_f_00486fe0_FUN_00486fe0.match.csv
-golf_clean.exe	0048cd50	FUN_0048cd50	14	0	0	0	0		
-golf_clean.exe	0048cd70	FUN_0048cd70	14	0	0	0	0		
-golf_clean.exe	00490d50	FUN_00490d50	14	0	0	0	0		
-golf_clean.exe	00491a90	FUN_00491a90	14	0	0	0	0		
-golf_clean.exe	00491ab0	FUN_00491ab0	14	0	0	0	0		
-golf_clean.exe	00491be0	FUN_00491be0	14	0	0	0	0		
-golf_clean.exe	00491c00	FUN_00491c00	14	0	0	0	0		
-golf_clean.exe	00496020	FUN_00496020	14	0	0	0	0		
-golf_clean.exe	004a0030	FUN_004a0030	14	0	0	0	0		
-golf_clean.exe	004a0050	FUN_004a0050	14	0	0	0	0		
-golf_clean.exe	004a30e0	FUN_004a30e0	14	0	0	0	0		
+golf_clean.exe	0048cd50	ListBox::deletingDtor_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	0048cd70	ListBox::drawContents_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	00490d50	TextView::isGlobal83b8ecNull	14	0	2	0	0		
+golf_clean.exe	00491a90	viewDeletingDtor_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	00491ab0	viewDispatchDraw_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	00491be0	listPanelDeletingDtor_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	00491c00	listPanelDrawContents_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	00496020	initHscrollHeight	14	0	2	0	0		
+golf_clean.exe	004a0030	optionDialogDeletingDtor_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	004a0050	optionDialogDrawContents_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	004a30e0	panelRowDeletingDtor_vtordisp_adj578	14	0	2	0	0		
 golf_clean.exe	004a3100	panelDrawRow_vtordisp_adj578	14	0	3	3	0		log/diff/004a3100_PanelRowX_panelDrawRow.match.csv
-golf_clean.exe	004a4aa0	FUN_004a4aa0	14	0	0	0	0		
-golf_clean.exe	004a4ac0	FUN_004a4ac0	14	0	0	0	0		
+golf_clean.exe	004a4aa0	panelSubDeletingDtor_vtordisp_adj578	14	0	2	0	0		
+golf_clean.exe	004a4ac0	panelSubDrawContents_vtordisp_adj578	14	0	2	0	0		
 golf_clean.exe	004aa594	_get_short_arg	14	0	0	0	0		
 golf_clean.exe	004aad0e	FUN_004aad0e	14	0	0	0	0		
 golf_clean.exe	004adc92	FUN_004adc92	14	0	0	0	0		
@@ -2881,11 +2881,11 @@ golf_clean.exe	004b92fe	Unwind@004b92fe	14	0	0	0	0
 golf_clean.exe	004b93f0	Unwind@004b93f0	14	0	0	0	0		
 golf_clean.exe	00465740	rootWin_onUnpoint2	13	0	3	3	0		log/diff/00465740_rootWin_onUnpoint2_course_season.scenario.csv
 golf_clean.exe	00482f00	staticInit_g83ac88	13	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00482f00_f_00482f00_FUN_00482f00.match.csv
-golf_clean.exe	00487490	FUN_00487490	13	0	0	0	0		
-golf_clean.exe	004874a0	FUN_004874a0	13	0	0	0	0		
-golf_clean.exe	004874b0	FUN_004874b0	13	0	0	0	0		
-golf_clean.exe	004913f0	FUN_004913f0	13	0	0	0	0		
-golf_clean.exe	00491400	FUN_00491400	13	0	0	0	0		
+golf_clean.exe	00487490	NodeList::fwdChild19	13	0	2	0	0		
+golf_clean.exe	004874a0	NodeList::fwdChild20	13	0	2	0	0		
+golf_clean.exe	004874b0	NodeList::fwdChild14	13	0	2	0	0		
+golf_clean.exe	004913f0	TextView::setField14d0	13	0	2	0	0		
+golf_clean.exe	00491400	TextView::setField14d4	13	0	2	0	0		
 golf_clean.exe	004aa577	_get_int_arg	13	0	0	0	0		
 golf_clean.exe	004abecb	FUN_004abecb	13	0	0	0	0		
 Terrain.dll	00018526	FUN_10018526	13	0	0	0	0		
@@ -2993,32 +2993,32 @@ Terrain.dll	000412a0	Unwind@100412a0	12	0	0	0	0
 Terrain.dll	000412f0	Unwind@100412f0	12	0	0	0	0		
 golf_clean.exe	004041f0	unwindFree_4041f0	11	3	3	3	0	championship:championship_setup;course_season:sandbox;golfer_events:sandbox;golfer_stories:sandbox;sandbox_basic:sandbox	log/diff/004041f0_f_004041f0_FUN_004041f0.match.csv
 golf_clean.exe	00404950	deletingDtor_404380_adj274	11	0	3	3	0		log/diff/00404950____EdeletingDtor_404380__WCHE_AEPAXI_Z.match.csv
-golf_clean.exe	00404960	FUN_00404960	11	0	0	0	0		
+golf_clean.exe	00404960	thisIdentity_404940_adj274	11	0	2	0	0		
 golf_clean.exe	0043cbf0	editBoxTimer_deleteDtor_adj274	11	0	3	3	0		log/diff/0043cbf0____EeditBoxTimer_deleteDtor__WCHE_AEPAXI_Z.match.csv
-golf_clean.exe	00449170	FUN_00449170	11	0	0	0	0		
-golf_clean.exe	0045c190	FUN_0045c190	11	0	0	0	0		
+golf_clean.exe	00449170	staticInitGTerrain	11	0	2	0	0		
+golf_clean.exe	0045c190	staticInit_gRngZero	11	0	2	0	0		
 golf_clean.exe	00474810	Buf_dtor	11	0	3	3	0		log/diff/00474810_f_00474810_FUN_00474810.match.csv
 golf_clean.exe	004799d0	storeUiEventTable	11	0	3	3	0		log/diff/004799d0__storeUiEventTable__YAXXZ.match.csv
 golf_clean.exe	0047d7c0	widgetTableDtor	11	0	3	3	0		log/diff/0047d7c0_f_0047d7c0_FUN_0047d7c0.match.csv
-golf_clean.exe	00481b40	View4804a0::scalarDtor_adj274	11	0	3	3	0		log/diff/00481b40____EView4804a0__scalarDtor__WCHE_AEPAXI_Z.match.csv
-golf_clean.exe	00483010	Cache483010::dtor	11	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00483010_Cache483010_dtor_championship.scenario.csv
-golf_clean.exe	00483b90	Surface::ctorVtbl483b90	11	0	3	3	0		log/diff/00483b90_f_00483b90_FUN_00483b90.match.csv
-golf_clean.exe	00486af0	FUN_00486af0	11	0	0	0	0		
+golf_clean.exe	00481b40	Window::scalarDtor_adj274	11	0	3	3	0		log/diff/00481b40____EView4804a0__scalarDtor__WCHE_AEPAXI_Z.match.csv
+golf_clean.exe	00483010	PaletteCache::dtor	11	3	3	3	0	championship:championship_setup;championship:tournament;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:build_hole;golfer_events:golfer_panel;golfer_events:landmark_inject;golfer_events:sandbox;golfer_events:season;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:sandbox	log/diff/00483010_Cache483010_dtor_championship.scenario.csv
+golf_clean.exe	00483b90	FontRef::dtor	11	0	3	3	0		log/diff/00483b90_f_00483b90_FUN_00483b90.match.csv
+golf_clean.exe	00486af0	EditBox::relayoutSlot57	11	0	2	0	0		
 golf_clean.exe	00486ce0	Timer::dtor	11	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00486ce0_f_00486ce0_FUN_00486ce0.match.csv
 golf_clean.exe	00487040	BinkPlayer::dtor	11	0	3	3	0		log/diff/00487040_f_00487040_FUN_00487040.match.csv
 golf_clean.exe	00487a60	NodeListB::dtor	11	0	3	3	0		log/diff/00487a60_f_00487a60_FUN_00487a60.match.csv
 golf_clean.exe	00487b80	NodeListC::dtor	11	0	3	3	0		log/diff/00487b80_f_00487b80_FUN_00487b80.match.csv
-golf_clean.exe	00487dd0	FUN_00487dd0	11	0	0	0	0		
-golf_clean.exe	00487df0	FUN_00487df0	11	0	0	0	0		
-golf_clean.exe	00488fa0	FUN_00488fa0	11	0	0	0	0		
+golf_clean.exe	00487dd0	initCreditsPtr0_487dd0	11	0	2	0	0		
+golf_clean.exe	00487df0	initCreditsPtr1_487df0	11	0	2	0	0		
+golf_clean.exe	00488fa0	Button::relayoutSlot60	11	0	2	0	0		
 golf_clean.exe	00489140	Button::scalarDtor_adj274	11	0	3	3	0		log/diff/00489140____EButton__scalarDtor__WCHE_AEPAXI_Z.match.csv
-golf_clean.exe	004918d0	Dialog::scalarDtor_adj274	11	0	3	3	0		log/diff/004918d0____EDialog__scalarDtor__WCHE_AEPAXI_Z.match.csv
+golf_clean.exe	004918d0	TextView::scalarDtor_adj274	11	0	3	3	0		log/diff/004918d0____EDialog__scalarDtor__WCHE_AEPAXI_Z.match.csv
 golf_clean.exe	004918e0	LabelButton::scalarDtor_adj274	11	0	3	3	0		log/diff/004918e0____ELabelButton__scalarDtor__WCHE_AEPAXI_Z.match.csv
-golf_clean.exe	00492440	FUN_00492440	11	0	0	0	0		
-golf_clean.exe	00492d70	FUN_00492d70	11	0	0	0	0		
+golf_clean.exe	00492440	initClearGlobal83c314	11	0	2	0	0		
+golf_clean.exe	00492d70	HotListEntry::dtor	11	0	2	0	0		
 golf_clean.exe	00492dc0	MappedFile::dtor	11	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/00492dc0_f_00492dc0_FUN_00492dc0.match.csv
 golf_clean.exe	00497af0	comboDeleteDtor_adj274	11	0	3	3	0		log/diff/00497af0____EcomboDeleteDtor__WCHE_AEPAXI_Z.match.csv
-golf_clean.exe	0049c0a0	FUN_0049c0a0	11	0	0	3	0		log/diff/0049c0a0_f_0049c0a0_FUN_0049c0a0.match.csv
+golf_clean.exe	0049c0a0	DebugWindow::clearField594	11	0	2	3	0		log/diff/0049c0a0_f_0049c0a0_FUN_0049c0a0.match.csv
 golf_clean.exe	0049c820	globalObjDeleteDtor49c800_adj274	11	0	3	3	0		log/diff/0049c820____EglobalObjDeleteDtor49c800__WCHE_AEPAXI_Z.match.csv
 golf_clean.exe	004a4ffc	operatorDelete_4a4ffc	11	3	3	3	0	championship:boot;championship:championship_setup;course_season:boot;course_season:build_hole;course_season:sandbox;course_season:season;golfer_events:boot;golfer_events:build_hole;golfer_events:sandbox;golfer_stories:boot;golfer_stories:build_holes;golfer_stories:sandbox;golfer_stories:season;sandbox_basic:boot;sandbox_basic:sandbox	log/diff/004a4ffc_operatorDelete_4a4ffc_championship.scenario.csv
 golf_clean.exe	004a692c	FUN_004a692c	11	0	0	0	0		
@@ -3449,10 +3449,10 @@ golf_clean.exe	00403fd0	dynInit_initGlobalArray_00403fe0	10	0	3	3	0		log/diff/00
 golf_clean.exe	00404030	dynInit_initGlobalArray_00404040	10	0	3	3	0		log/diff/00404030___E20.match.csv
 golf_clean.exe	00404310	dynInit_staticInit_00404320	10	0	3	3	0		log/diff/00404310___E25.match.csv
 golf_clean.exe	00404320	staticInit_00404320	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00404320_f_00404320_FUN_00404320.match.csv
-golf_clean.exe	00404340	FUN_00404340	10	0	0	0	0		
+golf_clean.exe	00404340	exitDtor_rootWindow_404340	10	0	2	0	0		
 golf_clean.exe	004043a0	dynInit_staticInit_004043b0	10	0	3	3	0		log/diff/004043a0___E30.match.csv
 golf_clean.exe	004043b0	staticInit_004043b0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004043b0_f_004043b0_FUN_004043b0.match.csv
-golf_clean.exe	004043d0	FUN_004043d0	10	0	0	0	0		
+golf_clean.exe	004043d0	exitDtor_image51b068_4043d0	10	0	2	0	0		
 golf_clean.exe	004043e0	dynInit_staticInit_004043f0	10	0	3	3	0		log/diff/004043e0___E35.match.csv
 golf_clean.exe	004043f0	staticInit_004043f0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004043f0_f_004043f0_FUN_004043f0.match.csv
 golf_clean.exe	00404430	dynInit_staticInit_00404440	10	0	3	3	0		log/diff/00404430___E40.match.csv
@@ -3473,7 +3473,7 @@ golf_clean.exe	00404660	dynInit_staticInit_00404670	10	0	3	3	0		log/diff/0040466
 golf_clean.exe	00404670	staticInit_00404670	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00404670_f_00404670_FUN_00404670.match.csv
 golf_clean.exe	004046b0	dynInit_staticInit_004046c0	10	0	3	3	0		log/diff/004046b0___E80.match.csv
 golf_clean.exe	004046c0	staticInit_004046c0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004046c0_f_004046c0_FUN_004046c0.match.csv
-golf_clean.exe	004046e0	FUN_004046e0	10	0	0	0	0		
+golf_clean.exe	004046e0	exitDtor_palette5199c8_4046e0	10	0	2	0	0		
 golf_clean.exe	004046f0	dynInit_staticInit_00404700	10	0	3	3	0		log/diff/004046f0___E85.match.csv
 golf_clean.exe	00404700	staticInit_00404700	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00404700_f_00404700_FUN_00404700.match.csv
 golf_clean.exe	00404740	dynInit_staticInit_00404750	10	0	3	3	0		log/diff/00404740___E90.match.csv
@@ -3495,32 +3495,32 @@ golf_clean.exe	00405610	dynInit_initGlobalArray_00405620	10	0	3	3	0		log/diff/00
 golf_clean.exe	00405750	dynInit_initGlobalArray_00405760	10	0	3	3	0		log/diff/00405750___E150.match.csv
 golf_clean.exe	004058e0	dynInit_staticInit_004058f0	10	0	3	3	0		log/diff/004058e0___E155.match.csv
 golf_clean.exe	004058f0	staticInit_004058f0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004058f0_f_004058f0_FUN_004058f0.match.csv
-golf_clean.exe	00405910	FUN_00405910	10	0	0	0	0		
+golf_clean.exe	00405910	exitDtor_image5a7148_405910	10	0	2	0	0		
 golf_clean.exe	004061a0	dynInit_staticInit_004061b0	10	0	3	3	0		log/diff/004061a0___E160.match.csv
 golf_clean.exe	004061b0	staticInit_004061b0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004061b0_f_004061b0_FUN_004061b0.match.csv
-golf_clean.exe	004061d0	FUN_004061d0	10	0	0	0	0		
+golf_clean.exe	004061d0	exitDtor_image568d10_4061d0	10	0	2	0	0		
 golf_clean.exe	004061e0	dynInit_staticInit_004061f0	10	0	3	3	0		log/diff/004061e0___E165.match.csv
 golf_clean.exe	004061f0	staticInit_004061f0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004061f0_f_004061f0_FUN_004061f0.match.csv
-golf_clean.exe	00406210	FUN_00406210	10	0	0	0	0		
+golf_clean.exe	00406210	exitDtor_image587ae8_406210	10	0	2	0	0		
 golf_clean.exe	004378d0	dynInit_staticCtor_4378e0	10	0	3	3	0		log/diff/004378d0___E170.match.csv
 golf_clean.exe	004378e0	staticCtor_4378e0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004378e0_f_004378e0_FUN_004378e0.match.csv
-golf_clean.exe	00437900	FUN_00437900	10	0	0	0	0		
+golf_clean.exe	00437900	exitDtor_palette5aa560_437900	10	0	2	0	0		
 golf_clean.exe	00438590	dynInit_staticCtor_4385a0	10	0	3	3	0		log/diff/00438590___E175.match.csv
 golf_clean.exe	004385a0	staticCtor_4385a0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004385a0_f_004385a0_FUN_004385a0.match.csv
-golf_clean.exe	004385c0	FUN_004385c0	10	0	0	0	0		
+golf_clean.exe	004385c0	exitDtor_characterEditorEditBox_4385c0	10	0	2	0	0		
 golf_clean.exe	0043cc00	dynInit_arrayStaticInit_43cc10	10	0	3	3	0		log/diff/0043cc00___E180.match.csv
 golf_clean.exe	0043cc60	dynInit_staticCtor_43cc70	10	0	3	3	0		log/diff/0043cc60___E185.match.csv
 golf_clean.exe	0043cc70	staticCtor_43cc70	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0043cc70_f_0043cc70_FUN_0043cc70.match.csv
-golf_clean.exe	0043cc90	FUN_0043cc90	10	0	0	0	0		
+golf_clean.exe	0043cc90	exitDtor_palette5aa6f0_43cc90	10	0	2	0	0		
 golf_clean.exe	0043cca0	dynInit_staticCtor_43ccb0	10	0	3	3	0		log/diff/0043cca0___E190.match.csv
 golf_clean.exe	0043ccb0	staticCtor_43ccb0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0043ccb0_f_0043ccb0_FUN_0043ccb0.match.csv
-golf_clean.exe	0043ccd0	FUN_0043ccd0	10	0	0	0	0		
+golf_clean.exe	0043ccd0	exitDtor_bink_43ccd0	10	0	2	0	0		
 golf_clean.exe	0043d450	dynInit_arrayStaticInit_43d460	10	0	3	3	0		log/diff/0043d450___E195.match.csv
 golf_clean.exe	0043d4d0	dynInit_staticCtor_43d4e0	10	0	3	3	0		log/diff/0043d4d0___E200.match.csv
 golf_clean.exe	0043d4e0	staticCtor_43d4e0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0043d4e0_f_0043d4e0_FUN_0043d4e0.match.csv
 golf_clean.exe	0043d630	dynInit_staticCtor_43d640	10	0	3	3	0		log/diff/0043d630___E205.match.csv
 golf_clean.exe	0043d640	staticCtor_43d640	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0043d640_f_0043d640_FUN_0043d640.match.csv
-golf_clean.exe	0043d660	FUN_0043d660	10	0	0	0	0		
+golf_clean.exe	0043d660	exitDtor_image5aa778_43d660	10	0	2	0	0		
 golf_clean.exe	00448150	dynInit_arrayStaticInit_448160	10	0	3	3	0		log/diff/00448150___E210.match.csv
 golf_clean.exe	00449150	Terrain::getType	10	0	2	3	0		log/diff/00449150_Terrain_getType.match.csv
 golf_clean.exe	004491b0	dynInit_staticCtor_4491c0	10	0	3	3	0		log/diff/004491b0___E215.match.csv
@@ -3572,7 +3572,7 @@ golf_clean.exe	0045baa0	dynInit_staticCtor_45bab0	10	0	3	3	0		log/diff/0045baa0_
 golf_clean.exe	0045bab0	staticCtor_45bab0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0045bab0_f_0045bab0_FUN_0045bab0.match.csv
 golf_clean.exe	0046de30	dynInit_gImageCtor_838f98	10	0	3	3	0		log/diff/0046de30___E310.match.csv
 golf_clean.exe	0046de40	gImageCtor_838f98	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0046de40_f_0046de40_FUN_0046de40.match.csv
-golf_clean.exe	0046de60	FUN_0046de60	10	0	0	0	0		
+golf_clean.exe	0046de60	gImageDtor_46de60	10	0	2	0	0		
 golf_clean.exe	00473a60	dynInit_initGlobalImage	10	0	3	3	0		log/diff/00473a60___E315.match.csv
 golf_clean.exe	00473a70	initGlobalImage	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00473a70_f_00473a70_FUN_00473a70.match.csv
 golf_clean.exe	00474a80	dynInit_gSurfaceCtor_839a68	10	0	3	3	0		log/diff/00474a80___E320.match.csv
@@ -3584,23 +3584,23 @@ golf_clean.exe	00479a40	gImageCtor_83a7b8	10	3	3	3	0	championship:boot;course_se
 golf_clean.exe	0047d840	setDragTarget	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0047d840_f_0047d840_FUN_0047d840.match.csv
 golf_clean.exe	00482e70	dynInit_staticInit_g83acb0	10	0	3	3	0		log/diff/00482e70___E335.match.csv
 golf_clean.exe	00482e80	staticInit_g83acb0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00482e80_f_00482e80_FUN_00482e80.match.csv
-golf_clean.exe	00482ea0	FUN_00482ea0	10	0	0	0	0		
+golf_clean.exe	00482ea0	gScreenMgrADtor_482ea0	10	0	2	0	0		
 golf_clean.exe	00482eb0	dynInit_staticInit_g83ac30	10	0	3	3	0		log/diff/00482eb0___E340.match.csv
 golf_clean.exe	00482ec0	staticInit_g83ac30	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00482ec0_f_00482ec0_FUN_00482ec0.match.csv
-golf_clean.exe	00482ee0	FUN_00482ee0	10	0	0	0	0		
+golf_clean.exe	00482ee0	gScreenMgrBDtor_482ee0	10	0	2	0	0		
 golf_clean.exe	00482ef0	dynInit_staticInit_g83ac88	10	0	3	3	0		log/diff/00482ef0___E345.match.csv
 golf_clean.exe	004837a0	dynInit_screenMgrCtor4837b0	10	0	3	3	0		log/diff/004837a0___E350.match.csv
 golf_clean.exe	004837b0	screenMgrCtor4837b0	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/004837b0_f_004837b0_FUN_004837b0.match.csv
 golf_clean.exe	00483dd0	dynInit_staticInit_g83ad80	10	0	3	3	0		log/diff/00483dd0___E355.match.csv
 golf_clean.exe	00483de0	staticInit_g83ad80	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483de0_f_00483de0_FUN_00483de0.match.csv
-golf_clean.exe	00483e00	FUN_00483e00	10	0	0	0	0		
+golf_clean.exe	00483e00	gMusicDeviceDtor_483e00	10	0	2	0	0		
 golf_clean.exe	00483e10	dynInit_staticInit_g83ad58	10	0	3	3	0		log/diff/00483e10___E360.match.csv
 golf_clean.exe	00483e20	staticInit_g83ad58	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483e20_f_00483e20_FUN_00483e20.match.csv
-golf_clean.exe	00483e40	FUN_00483e40	10	0	0	0	0		
+golf_clean.exe	00483e40	gSfxDeviceDtor_483e40	10	0	2	0	0		
 golf_clean.exe	00483e50	dynInit_staticInit_g83af98	10	0	3	3	0		log/diff/00483e50___E365.match.csv
 golf_clean.exe	00483e60	staticInit_g83af98	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00483e60_f_00483e60_FUN_00483e60.match.csv
-golf_clean.exe	00483e80	FUN_00483e80	10	0	0	0	0		
-golf_clean.exe	00484440	FUN_00484440	10	0	0	0	0		
+golf_clean.exe	00483e80	gVoiceDeviceDtor_483e80	10	0	2	0	0		
+golf_clean.exe	00484440	Snd::isPlaying	10	0	2	0	0		
 golf_clean.exe	00487050	BinkPlayer::setTarget	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487050__FUN_00487050_C_FUN_00487050_f_00487050__QAEXI_Z.match.csv
 golf_clean.exe	00487d70	dynInit_initGlobalReader	10	0	3	3	0		log/diff/00487d70___E370.match.csv
 golf_clean.exe	00487e00	dynInit_initKeyTableArray	10	0	3	3	0		log/diff/00487e00___E375.match.csv
@@ -3608,10 +3608,10 @@ golf_clean.exe	00487e60	destroyGlobalReader	10	0	3	3	0		log/diff/00487e60_f_0048
 golf_clean.exe	00487e90	readLineGlobal	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/00487e90_f_00487e90_FUN_00487e90.match.csv
 golf_clean.exe	0049bfe0	dynInit_initGlobalObj_49c020	10	0	3	3	0		log/diff/0049bfe0___E380.match.csv
 golf_clean.exe	0049bff0	initGlobalObj_49c020	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0049bff0_f_0049bff0_FUN_0049bff0.match.csv
-golf_clean.exe	0049c010	FUN_0049c010	10	0	0	0	0		
+golf_clean.exe	0049c010	gDebugWindowDtor_49c010	10	0	2	0	0		
 golf_clean.exe	0049d000	dynInit_initPairArrayGlobal	10	0	3	3	0		log/diff/0049d000___E385.match.csv
 golf_clean.exe	0049d010	initPairArrayGlobal	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0049d010_f_0049d010_FUN_0049d010.match.csv
-golf_clean.exe	0049d030	FUN_0049d030	10	0	0	0	0		
+golf_clean.exe	0049d030	gPairArrayDtor_49d030	10	0	2	0	0		
 golf_clean.exe	0049d150	dynInit_initGfxGlobal_840710	10	0	3	3	0		log/diff/0049d150___E390.match.csv
 golf_clean.exe	0049d160	initGfxGlobal_840710	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0049d160_f_0049d160_FUN_0049d160.match.csv
 golf_clean.exe	0049d280	freeGfxGlobal_840710	10	0	3	3	0		log/diff/0049d280_f_0049d280_FUN_0049d280.match.csv
@@ -3632,7 +3632,7 @@ golf_clean.exe	0049eb00	initGfxGlobal_8408c8	10	3	3	3	0	championship:boot;course
 golf_clean.exe	0049eb50	dynInit_initGfxGlobal_8408f8	10	0	3	3	0		log/diff/0049eb50___E430.match.csv
 golf_clean.exe	0049eb60	initGfxGlobal_8408f8	10	3	3	3	0	championship:boot;course_season:boot;golfer_events:boot;golfer_stories:boot;sandbox_basic:boot	log/diff/0049eb60_f_0049eb60_FUN_0049eb60.match.csv
 golf_clean.exe	004a0120	dynInit_initLogFile	10	0	3	3	0		log/diff/004a0120___E435.match.csv
-golf_clean.exe	004a0150	FUN_004a0150	10	0	0	0	0		
+golf_clean.exe	004a0150	gLoggerDtor_4a0150	10	0	2	0	0		
 golf_clean.exe	004a57cf	FUN_004a57cf	10	0	0	0	0		
 golf_clean.exe	004a893e	FUN_004a893e	10	0	0	0	0		
 golf_clean.exe	004a8aab	FUN_004a8aab	10	0	0	0	0		
@@ -3775,11 +3775,11 @@ Terrain.dll	00041310	Unwind@10041310	9	0	0	0	0
 Terrain.dll	00041330	Unwind@10041330	9	0	0	0	0		
 Terrain.dll	000413b0	Unwind@100413b0	9	0	0	0	0		
 Terrain.dll	00041490	Unwind@10041490	9	0	0	0	0		
-golf_clean.exe	00404920	FUN_00404920	8	0	0	0	0		
-golf_clean.exe	00404930	FUN_00404930	8	0	0	0	0		
-golf_clean.exe	00484540	FUN_00484540	8	0	0	0	0		
-golf_clean.exe	00485130	FUN_00485130	8	0	0	0	0		
-golf_clean.exe	00485380	FUN_00485380	8	0	0	0	0		
+golf_clean.exe	00404920	Window::refreshFull_fwd0	8	0	2	0	0		
+golf_clean.exe	00404930	return1Pop8_404930	8	0	2	0	0		
+golf_clean.exe	00484540	returnB_484540	8	0	2	0	0		
+golf_clean.exe	00485130	returnBPop12_485130	8	0	2	0	0		
+golf_clean.exe	00485380	returnBPop4_485380	8	0	2	0	0		
 golf_clean.exe	0048cb90	ListBox::deletingDtor_vtordisp	8	0	3	3	0		log/diff/0048cb90____EListBoxT___4PPPPPPPM_A_AEPAXI_Z.match.csv
 golf_clean.exe	0048cbe0	ListBox::fwdInnerVfn20_vtordisp	8	0	3	3	0		log/diff/0048cbe0_ListBoxT_fwdInnerVfn20.match.csv
 golf_clean.exe	0048cc20	ListBox::fwdInnerVfn24_vtordisp	8	0	3	3	0		log/diff/0048cc20_ListBoxT_fwdInnerVfn24.match.csv
@@ -3904,8 +3904,8 @@ golf_clean.exe	004b9180	Unwind@004b9180	8	0	0	0	0
 golf_clean.exe	004b91a0	Unwind@004b91a0	8	0	0	0	0		
 Terrain.dll	00021792	FUN_10021792	8	0	0	0	0		
 Terrain.dll	0002181d	FUN_1002181d	8	0	0	0	0		
-golf_clean.exe	00404890	FUN_00404890	7	0	0	0	0		
-golf_clean.exe	004658a0	FUN_004658a0	7	0	0	0	0		
+golf_clean.exe	00404890	returnArg1Pop4_404890	7	0	2	0	0		
+golf_clean.exe	004658a0	RootWindow::exitProcess	7	0	2	0	0		
 golf_clean.exe	004852d0	Snd::setVtbl4852d0	7	0	3	3	0		log/diff/004852d0_f_004852d0_FUN_004852d0.match.csv
 golf_clean.exe	00486ff0	Timer::lockDec	7	0	3	3	0		log/diff/00486ff0_f_00486ff0_FUN_00486ff0.match.csv
 golf_clean.exe	004a522f	FID_conflict:_CallMemberFunction1	7	0	0	0	0		
@@ -3919,8 +3919,8 @@ Terrain.dll	00018770	FID_conflict:_CallMemberFunction1	7	0	0	0	0
 Terrain.dll	0002b200	FUN_1002b200	7	0	0	0	0		
 Terrain.dll	0002d780	__matherr	7	0	0	0	0		
 Terrain.dll	0002f150	FUN_1002f150	7	0	0	0	0		
-golf_clean.exe	004048c0	FUN_004048c0	6	0	0	0	0		
-golf_clean.exe	00485120	FUN_00485120	6	0	0	0	0		
+golf_clean.exe	004048c0	return1_4048c0	6	0	2	0	0		
+golf_clean.exe	00485120	returnB_485120	6	0	2	0	0		
 golf_clean.exe	004a4f5e	TERRAIN.DLL::Terrain::~Terrain	6	0	0	0	0		
 golf_clean.exe	004a4f64	TERRAIN.DLL::Terrain::closeSystem	6	0	0	0	0		
 golf_clean.exe	004a4f6a	TERRAIN.DLL::Terrain::pathUpdateRender	6	0	0	0	0		
@@ -3946,27 +3946,27 @@ Terrain.dll	00032bcf	FUN_10032bcf	6	0	0	0	0
 Terrain.dll	0003315f	FUN_1003315f	6	0	0	0	0		
 Terrain.dll	000331fd	FUN_100331fd	6	0	0	0	0		
 Terrain.dll	000371f2	KERNEL32.DLL::RtlUnwind	6	0	0	0	0		
-golf_clean.exe	00402180	FUN_00402180	5	0	0	0	0		
-golf_clean.exe	00404350	Base4805a0::dtor	5	0	0	0	0		
-golf_clean.exe	00404880	FUN_00404880	5	0	0	0	0		
-golf_clean.exe	004048a0	FUN_004048a0	5	0	0	0	0		
-golf_clean.exe	00404910	FUN_00404910	5	0	0	0	0		
-golf_clean.exe	00449160	FUN_00449160	5	0	0	0	0		
-golf_clean.exe	00449180	FUN_00449180	5	0	0	0	0		
-golf_clean.exe	004492b0	FUN_004492b0	5	0	0	0	0		
-golf_clean.exe	0045c180	FUN_0045c180	5	0	0	0	0		
-golf_clean.exe	004617e0	FUN_004617e0	5	0	0	0	0		
+golf_clean.exe	00402180	return0Pop4_402180	5	0	2	0	0		
+golf_clean.exe	00404350	Window::dtor	5	0	0	0	0		
+golf_clean.exe	00404880	return0Pop12_404880	5	0	2	0	0		
+golf_clean.exe	004048a0	return0Pop16_4048a0	5	0	2	0	0		
+golf_clean.exe	00404910	Image_releaseAll_fwd	5	0	1	0	0		
+golf_clean.exe	00449160	dynInit_staticInitGTerrain	5	0	1	0	0		
+golf_clean.exe	00449180	dynInit_staticInit_820f04	5	0	1	0	0		
+golf_clean.exe	004492b0	dynInit_emptyStaticInit_4492c0	5	0	1	0	0		
+golf_clean.exe	0045c180	dynInit_staticInit_gRngZero	5	0	1	0	0		
+golf_clean.exe	004617e0	dynInit_staticInit_gColor16Lut	5	0	1	0	0		
 golf_clean.exe	004799c0	storeUiEventTable_thunk	5	0	1	0	0		
-golf_clean.exe	0047e110	FUN_0047e110	5	0	0	0	0		
+golf_clean.exe	0047e110	return0Pop8_47e110	5	0	2	0	0		
 golf_clean.exe	004810c0	rebuildFramePieces	5	0	0	0	0		
-golf_clean.exe	00483020	FUN_00483020	5	0	0	0	0		
-golf_clean.exe	00487cb0	FUN_00487cb0	5	0	0	0	0		
-golf_clean.exe	00487dc0	FUN_00487dc0	5	0	0	0	0		
-golf_clean.exe	00487de0	FUN_00487de0	5	0	0	0	0		
-golf_clean.exe	00488cb0	FUN_00488cb0	5	0	0	0	0		
-golf_clean.exe	004916e0	FUN_004916e0	5	0	0	0	0		
-golf_clean.exe	00492430	FUN_00492430	5	0	0	0	0		
-golf_clean.exe	00496010	FUN_00496010	5	0	0	0	0		
+golf_clean.exe	00483020	returnThis_483020	5	0	2	0	0		
+golf_clean.exe	00487cb0	returnZeroPop12_487cb0	5	0	2	0	0		
+golf_clean.exe	00487dc0	dynInit_initCreditsPtr0_487dc0	5	0	1	0	0		
+golf_clean.exe	00487de0	dynInit_initCreditsPtr1_487de0	5	0	1	0	0		
+golf_clean.exe	00488cb0	returnZeroPop8_488cb0	5	0	2	0	0		
+golf_clean.exe	004916e0	TextView::alwaysFalse	5	0	2	0	0		
+golf_clean.exe	00492430	dynInit_clearGlobal83c314	5	0	1	0	0		
+golf_clean.exe	00496010	dynInit_hscrollHeight	5	0	1	0	0		
 golf_clean.exe	0049bfc0	Screen::dtor	5	0	0	0	0		
 golf_clean.exe	0049d040	Buf_dtor	5	0	0	0	0		
 golf_clean.exe	004b0480	jpeg_mem_available	5	0	3	3	0		log/diff/004b0480__jpeg_mem_available.match.csv
@@ -4004,10 +4004,10 @@ Terrain.dll	00001348	Faces::~Faces	5	0	0	0	0
 Terrain.dll	0000134d	Tile::drawCornerOverlays	5	0	0	0	0		
 Terrain.dll	00018370	FUN_10018370	5	0	0	0	0		
 Terrain.dll	00020b5e	_abort	5	0	0	0	0		
-golf_clean.exe	004844b0	FUN_004844b0	4	0	0	0	0		
-golf_clean.exe	004844c0	FUN_004844c0	4	0	0	0	0		
-golf_clean.exe	004844d0	FUN_004844d0	4	0	0	0	0		
-golf_clean.exe	00484b20	FUN_00484b20	4	0	0	0	0		
+golf_clean.exe	004844b0	Snd::getNext	4	0	2	0	0		
+golf_clean.exe	004844c0	Snd::getPrev	4	0	2	0	0		
+golf_clean.exe	004844d0	Snd::getMode	4	0	2	0	0		
+golf_clean.exe	00484b20	Snd::getLengthMs	4	0	2	0	0		
 golf_clean.exe	004a8d03	FUN_004a8d03	4	0	0	0	0		
 golf_clean.exe	004a8f02	FUN_004a8f02	4	0	0	0	0		
 golf_clean.exe	004a8f58	FUN_004a8f58	4	0	0	0	0		
@@ -4016,15 +4016,15 @@ golf_clean.exe	004aad0a	FUN_004aad0a	4	0	0	0	0
 golf_clean.exe	004ac452	FUN_004ac452	4	0	0	0	0		
 golf_clean.exe	004adc1f	FUN_004adc1f	4	0	0	0	0		
 golf_clean.exe	004adc8e	FUN_004adc8e	4	0	0	0	0		
-golf_clean.exe	004048b0	FUN_004048b0	3	0	0	0	0		
-golf_clean.exe	00404940	FUN_00404940	3	0	0	0	0		
-golf_clean.exe	0043cbc0	FUN_0043cbc0	3	0	0	0	0		
-golf_clean.exe	00479820	FUN_00479820	3	0	0	0	0		
+golf_clean.exe	004048b0	retPop12_4048b0	3	0	2	0	0		
+golf_clean.exe	00404940	thisIdentity_404940	3	0	2	0	0		
+golf_clean.exe	0043cbc0	retPop8_43cbc0	3	0	2	0	0		
+golf_clean.exe	00479820	return0_479820	3	0	2	0	0		
 golf_clean.exe	00487af0	ListBox::Slot60	3	0	2	0	0		
-golf_clean.exe	004a4340	FUN_004a4340	3	0	0	0	0		
+golf_clean.exe	004a4340	TextView::endPressNop	3	0	2	0	0		
 golf_clean.exe	004a57d9	FUN_004a57d9	3	0	0	0	0		
 golf_clean.exe	004a8f5c	FUN_004a8f5c	3	0	0	0	0		
-golf_clean.exe	004492c0	FUN_004492c0	1	0	0	0	0		
-golf_clean.exe	0047e5e0	FUN_0047e5e0	1	0	0	0	0		
+golf_clean.exe	004492c0	emptyStaticInit_4492c0	1	0	2	0	0		
+golf_clean.exe	0047e5e0	emptyVirtual_47e5e0	1	0	2	0	0		
 golf_clean.exe	004a4fc3	FUN_004a4fc3	1	0	0	0	0		
 golf_clean.exe	004b01e0	null_method	1	0	2	3	0		log/diff/004b01e0__null_method.match.csv

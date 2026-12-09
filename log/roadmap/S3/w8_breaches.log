@@ -37,3 +37,6 @@
 2026-11-10 10:56:24	lock taken by hand: '(no owner.txt)'	while P23C2 waited via w8_lock.py
 2026-11-10 13:41:29	lock taken by hand: '(no owner.txt)'	while P23F_checks waited via w8_lock.py
 2026-11-10 17:02:58	lock taken by hand: '(empty owner.txt)'	while P23F_v waited via w8_lock.py
+2026-11-11 22:15:41	lock taken by hand: '(no owner.txt)'	while P24G_smoke waited via w8_lock.py
+2026-11-13 13:10:54	lock taken by hand: '(no owner.txt)'	while P27C-lag waited via w8_lock.py
+2026-11-15 23:18:00	lock taken by hand: '(no owner.txt)'	while P32CL waited via w8_lock.py

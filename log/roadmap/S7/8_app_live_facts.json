@@ -1,44 +1,44 @@
 {
- "idle_cpu_pct": 2.19,
+ "idle_cpu_pct": 2.03,
  "normal": {
   "n": 354,
   "min": 87,
-  "max": 157,
-  "median": 91.0,
-  "mean": 92.48,
-  "within_quantum": 0.9548
+  "max": 95,
+  "median": 90.0,
+  "mean": 90.16,
+  "within_quantum": 1.0
  },
  "slow": {
   "n": 58,
   "min": 125,
   "max": 135,
   "median": 132.0,
-  "mean": 131.62,
+  "mean": 131.78,
   "within_quantum": 0.0
  },
  "work_ms": {
   "n": 421,
-  "min": 4,
-  "max": 328,
-  "median": 7,
-  "mean": 9.34,
-  "within_quantum": 0.9881
+  "min": 5,
+  "max": 153,
+  "median": 6,
+  "mean": 6.56,
+  "within_quantum": 0.9976
  },
  "wait_end_ms": {
   "n": 421,
   "min": 87,
-  "max": 328,
-  "median": 91,
-  "mean": 98.33,
-  "within_quantum": 0.8266
+  "max": 153,
+  "median": 90,
+  "mean": 96.25,
+  "within_quantum": 0.8551
  },
  "kinds": {
-  "r": 384,
+  "r": 431,
   "m": 0,
   "w": 0,
   "p": 0
  },
- "shown": 384,
+ "shown": 431,
  "hover_new_presents": [
   1,
   1,
@@ -52,65 +52,119 @@
   "violations": 0,
   "first_violation": -1,
   "first_violation_what": "",
-  "asks": 1433,
+  "asks": 1457,
   "reasks": 0,
   "dispatches": 4,
-  "clocks": 4133805,
-  "cursors": 1357,
+  "clocks": 5315378,
+  "cursors": 1404,
   "asyncs": 0,
   "body_calls": 842,
-  "modal_calls": 591,
+  "modal_calls": 615,
   "paced_calls": 0,
-  "idle_declines": 81,
+  "idle_declines": 105,
   "inflated": 0,
-  "marks": 384,
-  "presents": 384,
-  "idle_passes": 81,
+  "marks": 431,
+  "close_prompt": 0,
+  "close_flag_writes": 0,
+  "close_at_menu": 0,
+  "close_cancelled": 0,
+  "close_exit": {
+   "title_exits": 0,
+   "esc_posted": 0,
+   "fallback_stops": 0
+  },
+  "loading_overlay": 0,
+  "loads": [
+   {
+    "start_ms": 230,
+    "dur_ms": 1441,
+    "pumps": 386,
+    "from_input_ms": 0,
+    "decode_ms": 989,
+    "decode_calls": 386,
+    "frame": 0
+   },
+   {
+    "start_ms": 18238,
+    "dur_ms": 1584,
+    "pumps": 120,
+    "from_input_ms": 24,
+    "decode_ms": 903,
+    "decode_calls": 120,
+    "frame": 1
+   }
+  ],
+  "edge_guard": 0,
+  "guarded_cursor_reads": 0,
+  "presents": 431,
+  "idle_passes": 105,
   "presents_by_kind": {
-   "r": 384,
+   "r": 431,
    "w": 0,
    "m": 0,
    "p": 0
   },
   "present_points": {
-   "r": 510,
+   "r": 534,
    "w": 0,
-   "m": 85,
+   "m": 109,
    "p": 0
   },
-  "r_superseded": 376,
+  "r_superseded": 423,
   "w_skipped": 421,
+  "presents_band": {
+   "extend": 10,
+   "black": 421
+  },
+  "p8b": {
+   "world": 0,
+   "wide_edge": 0,
+   "presents_world": 0,
+   "presents_layered": 0,
+   "edge_reads": 0,
+   "edge_clamped": 0,
+   "wide": 0,
+   "view_writes": 0,
+   "world_resizes": 0,
+   "view_width": -1,
+   "hud_remapped": 0
+  },
+  "p9c": {
+   "text_native": 0,
+   "presents_text": 0,
+   "runs": 0
+  },
   "memory": {
    "start": {
     "frame": 0,
-    "working_set": 38006784,
-    "peak_working_set": 38006784,
-    "private_bytes": 31911936,
+    "working_set": 43958272,
+    "peak_working_set": 43958272,
+    "private_bytes": 35692544,
     "terrain_log": 0
    },
    "end": {
     "frame": 421,
-    "working_set": 71688192,
-    "peak_working_set": 376332288,
-    "private_bytes": 63606784,
+    "working_set": 182317056,
+    "peak_working_set": 678195200,
+    "private_bytes": 168865792,
     "terrain_log": 0
    },
    "samples": 3
   },
   "terrain_log": {
-   "calls": 27601,
-   "max_len": 27600,
+   "calls": 26129,
+   "max_len": 1,
    "len_end": 0,
    "kept": false
   },
-  "waits": 81,
-  "wait_ms": 16061,
+  "waits": 105,
+  "wait_ms": 15877,
   "deliveries": 4,
   "delivered_commands": 6,
   "stalls": 0,
-  "trace_bytes": 115838160,
+  "trace_bytes": 148923628,
   "trace_streamed": true,
-  "spilled_events": 4133587,
-  "held_events": 3325
+  "spilled_events": 5315231,
+  "held_events": 3372
  }
 }

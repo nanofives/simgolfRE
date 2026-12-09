@@ -50,3 +50,10 @@ gate: <numbers>   controls: <red>/<total> RED, <blind> blind
 notes: log/roadmap/S<n>/<k>_notes.md   files: log/roadmap/S<n>/<k>_files.txt   merge: <path or none>
 open: <one line each>
 ```
+
+## Rule added 2026-11-18 (after a loss of shared files)
+Your tree port/build/<ID> holds JUNCTIONS into the shared repo (extracted, log, original, port/corpus, re/replay, re/versions,
+shim/build, tests/fixtures, tests/golden, tools/*). Never run on it a tool that deletes or mirrors a folder: no
+scripts/lan_release/sync_build_tree.py, no rm -rf of the tree, no robocopy /MIR, no git clean. Bring the tree to a commit with
+log/roadmap/FAST/fast_tree.py <ID> <commit> or by writing the changed files. To remove a tree, remove its junctions first
+(`cmd /c rmdir <junction>`), then the folder. Everything under log/ except log/diff is untracked and has no backup.

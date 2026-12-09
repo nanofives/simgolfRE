@@ -5,9 +5,16 @@ Open questions the orchestrator batches (AskUserQuestion, four per call). Each h
 
 ## Open
 
-(none; G34 and G35 were answered on 2026-12-01, round P42)
+(none; G36 was answered on 2026-12-09)
 
 ## Answered
+
+- **G36, the sweep of every postponed decision, 2026-12-09.** (1) Next round: housekeeping, then the hole advisor P37C. (2) Bink
+  movies (D2): keep skipping, no decoder. (3) A non-Windows host (D1): Windows only. (4) Recordings of the original's audio output
+  (D3): dropped; the audio engine stays judged by the emulated original (G1). (5) The 355 folders under port/build: measure first,
+  he decides after the size report. (6) The roadmap wrap-up report (G29): write it. (7) The token-holder search (G28): closed
+  without a run (LIVING-PC changed board on 2026-11-30); reopen only if the Memory watch task flags it. (8) The Deco port forward
+  8088 (G33-8): not needed, players update on the LAN or from the GitHub releases.
 
 - **G35, the open P33 / P41 items and the log/ backup, 2026-12-01 (round P42).** (1) Speed button place: B, full size in the i / pause /
   wrench line. (2) Speed button look: lit at 2x / 4x and a hover state (new drawings for him to judge). (3) The terrain palette's tree

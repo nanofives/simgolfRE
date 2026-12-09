@@ -1,0 +1,54 @@
+{
+  "title": "SimGolf RE + port",
+  "updatedAt": "2026-12-09T15:00:00Z",
+  "sections": [
+    {
+      "heading": "Port",
+      "fields": [
+        {
+          "label": "Last LAN release",
+          "value": "c9f33e7e (2026-12-01, P42 follow-up: clean photo files, camera margin 192), GitHub release port-2026-12-01-c9f33e7e",
+          "kind": "text"
+        },
+        {
+          "label": "Status",
+          "value": "Round P42 closed 2 Dec: every G34 / G35 answer shipped. 9 Dec: G36 answered (movies stay skipped, Windows only, no audio recordings). In progress: hole advisor P37C (problem spots on the map). x64 only (Win32 skipped since 27 Nov)",
+          "kind": "text"
+        },
+        {
+          "label": "Waiting on Mariano",
+          "value": [
+            "port/build cleanup: decide after the size report (355 old folders)"
+          ],
+          "kind": "list"
+        }
+      ]
+    },
+    {
+      "heading": "RE ladder",
+      "fields": [
+        {
+          "label": "C4 / C3 held / C1",
+          "value": "2,930 / 3 / 11",
+          "kind": "text"
+        },
+        {
+          "label": "C2 still open",
+          "value": 1661,
+          "kind": "number"
+        },
+        {
+          "label": "Not done",
+          "value": [
+            "G29 roadmap wrap-up report: being written (asked 9 Dec)",
+            "Hole advisor P37D (price of each fix) and P37E (challenges)",
+            "P40 UI leftovers: crown icon, Spanish 'Comprar tierra (2)' wrap, buy-land lot lines in English",
+            "UNCERTAINTIES.md: 731 rows open after the 1 Dec semantics pass",
+            "1,661 C2 rows open: 1,077 library code, 584 already matched 100%; promote only on need"
+          ],
+          "kind": "list"
+        }
+      ]
+    }
+  ]
+}

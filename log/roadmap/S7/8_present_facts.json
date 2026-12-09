@@ -2,47 +2,47 @@
  "present_point": {
   "sandbox_basic": {
    "presents_by_kind": {
-    "r": 333,
+    "r": 448,
     "w": 0,
     "m": 0,
     "p": 0
    },
    "r_superseded": 3,
    "records": 439,
-   "presents": 333
+   "presents": 448
   },
   "course_season": {
    "presents_by_kind": {
-    "r": 3005,
+    "r": 6305,
     "w": 0,
     "m": 0,
     "p": 0
    },
-   "r_superseded": 7,
+   "r_superseded": 8,
    "records": 6296,
-   "presents": 3005
+   "presents": 6305
   },
   "cov_a_keys": {
    "presents_by_kind": {
-    "r": 1378,
+    "r": 2117,
     "w": 0,
     "m": 0,
     "p": 0
    },
-   "r_superseded": 36,
+   "r_superseded": 39,
    "records": 2103,
-   "presents": 1378
+   "presents": 2117
   },
   "cov_k1_routing": {
    "presents_by_kind": {
-    "r": 318,
+    "r": 431,
     "w": 0,
     "m": 0,
     "p": 0
    },
-   "r_superseded": 13,
+   "r_superseded": 16,
    "records": 422,
-   "presents": 318
+   "presents": 431
   }
  },
  "long_memory": {
