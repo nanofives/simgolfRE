@@ -5551,10 +5551,52 @@ void P39C2_GreenFill() {
     q.clear();
 }
 
+// P37C (holeadvice.h problem_spots_quads, re/analysis/course/TILE_MOOD.md; app option --problem-spots, RENDER-ONLY): the selected
+// hole's problem spots filled on the course ground through P39C2's fill body ("P39C.greenFill"), in one drop with a colour and an
+// alpha per quad (gfx.h gfx_fill_quad_styles): the bad-thought tiles in four reds, then the balls at rest in the rough in yellow
+// (the tile's middle half). Same place as P39C2's fill: after the frame's terrain picture, before the sprites, so trees, golfers and
+// every HUD panel are drawn over it. Without a graphics backend (the tests, the segments) or with the option or its toggle off
+// nothing is called; nothing here writes the GameState.
+void P37C_ProblemSpots() {
+    if (!problem_spots_active() || g_gfx_attached.load(std::memory_order_relaxed) == 0) return;
+    // development (P37C's cost): SG_P37C_LOG=<file> appends the build and drop times every 60 drawn frames
+    static FILE *const dev_log = std::getenv("SG_P37C_LOG") ? std::fopen(std::getenv("SG_P37C_LOG"), "a") : nullptr;
+    const int64_t t0 = dev_log ? perf_now_ns() : 0;
+    std::vector<int32_t> &q = gfx_green_fill_quads();
+    std::vector<uint32_t> &st = gfx_fill_quad_styles();
+    q.clear();
+    st.clear();
+    const int32_t n = problem_spots_quads(ctx, [](void *, int32_t kind, const int32_t *xs, const int32_t *ys) {
+        std::vector<int32_t> &v = gfx_green_fill_quads();
+        v.insert(v.end(), xs, xs + 4);
+        v.insert(v.end(), ys, ys + 4);
+        gfx_fill_quad_styles().push_back(problem_spots_colour(kind));
+        gfx_fill_quad_styles().push_back(static_cast<uint32_t>(problem_spots_alpha(kind)));
+    }, nullptr);
+    const int64_t t1 = dev_log ? perf_now_ns() : 0;
+    if (n > 0) {
+        const uint32_t a[3] = {static_cast<uint32_t>(q.size() / 8), problem_spots_colour(0), static_cast<uint32_t>(problem_spots_alpha(0))};
+        gfx_drop(ctx, "P39C.greenFill", a, 3);
+    }
+    q.clear();
+    st.clear();
+    if (dev_log) {
+        static int64_t sb = 0, sd = 0, k = 0;
+        const int64_t t2 = perf_now_ns();
+        sb += t1 - t0;
+        sd += t2 - t1;
+        if (++k % 60 == 0) {
+            std::fprintf(dev_log, "spots frames %lld build_us %.1f drop_us %.1f quads %d\n", (long long)k, sb / 1000.0 / k, sd / 1000.0 / k, n);
+            std::fflush(dev_log);
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // entry: ML+0x6287..ML+0x8032, the phases in the original's order; falls through to ML+0x8032.
 void Ph_00415847(u32 F) {
     P39C2_GreenFill();          // P39C2 (--green-highlight): the player's green lit on the ground, under every sprite (no original code)
+    P37C_ProblemSpots();        // P37C (--problem-spots): the selected hole's problem spots on the ground, under every sprite (no original code)
     { GfxGroundScope ground_scope(ctx); P4_records5736b8(F); }   // ML+0x6287..ML+0x63ae (P23D fix 6: the ground marks)
     P4_flyingBall(F);           // ML+0x63ae..ML+0x6437
     P4_selectedSprite(F);       // ML+0x6437..ML+0x6484
@@ -6806,6 +6848,19 @@ int Ph_00418bc7(u32 F) {
     P6_Panels(F);       // ML+0xa1ba..ML+0xa37e
     P6_PauseLabel(F);   // ML+0xa37e..ML+0xa3f4
     if (gfx_photo_banner(ctx)) gfx_drop(ctx, "photo.banner", nullptr, 0);  // P32A item 9 (gfx.h gfx_set_photo_banner): drawing only, outside the panels' layers (centred)
+    if (problem_spots_active()) {  // P37C (holeadvice.h): the problem spots' legend, drawing only, outside the panels' layers (centred)
+        static FILE *const dev_log = std::getenv("SG_P37C_LOG") ? std::fopen(std::getenv("SG_P37C_LOG"), "a") : nullptr;
+        const int64_t t0 = dev_log ? perf_now_ns() : 0;
+        gfx_drop(ctx, "p37.spots", nullptr, 0);
+        if (dev_log) {   // development (P37C's cost, SG_P37C_LOG): the legend's time every 60 frames
+            static int64_t sum = 0, k = 0;
+            sum += perf_now_ns() - t0;
+            if (++k % 60 == 0) {
+                std::fprintf(dev_log, "legend frames %lld us %.1f\n", (long long)k, sum / 1000.0 / k);
+                std::fflush(dev_log);
+            }
+        }
+    }
     int eax = P6_Cursor(F);         // ML+0xa3f4..ML+0xa657
     if (gfx_hover_help(ctx)) {      // P11C (gfx.h gfx_set_hover_help): the app's hover help, drawing only; inert without it
         const uint32_t hp[2] = {static_cast<uint32_t>(FD(0x68)), static_cast<uint32_t>(FD(0x58))};

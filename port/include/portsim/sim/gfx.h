@@ -42,6 +42,8 @@ bool gfx_drop(Ctx &ctx, const char *name, const uint32_t *a, int n);
 // P39C2: the frame's green highlight quads for the one "P39C.greenFill" drop (8 words each: x1..x4, y1..y4 in 1 / 16 px of the 800
 // frame); filled by tick on the frame's thread just before the drop, read by the body (terrain_overlay.cpp), which runs inside it
 std::vector<int32_t> &gfx_green_fill_quads();
+// P37C: per-quad colour word and alpha / 100 for that drop (2 words a quad, in the quads' order); empty (P39C2) = the drop's own
+std::vector<uint32_t> &gfx_fill_quad_styles();
 // tick.cpp: after gfx_drop, the value the body computed for the frame code (roadmap S3.7: Text_put's width); false when the
 // body set none (the frame keeps the drop's result)
 bool gfx_take_value(Ctx &ctx, int32_t &v);
@@ -92,6 +94,16 @@ bool gfx_explain_tips(Ctx &ctx);
 // Off: nothing.
 void gfx_set_hole_advice(Ctx &ctx, bool on);
 bool gfx_hole_advice(Ctx &ctx);
+// P37C (re/roadmap/P37_HOLE_ADVISOR.md "P37C", re/analysis/course/TILE_MOOD.md): the problem spots on the course view (holeadvice.cpp).
+// Process-wide: the app option (--problem-spots on, the default in the app; off under SG_APP_P37=off; off in the library) and the
+// in-play toggle (the app's M key; starts off, and every
+// loadGame sets it off again: Mariano, 2026-12-09, P37C round 2). Drawn only while both are on. Drawing only: the GameState is never written.
+void problem_spots_set(bool on);
+bool problem_spots_option();
+void problem_spots_set_shown(bool on);
+bool problem_spots_shown();
+bool problem_spots_toggle();   // flips the toggle; returns the new state
+bool problem_spots_active();   // option && toggle
 // P35G item 9 (Mariano's play-test 17: "when hovering i want a text box saying what i should do to increase each of these";
 // log/roadmap/P35/P35G_notes.md), set by the app's host (--criteria-tips on, the default; SG_APP_P35=off: off). On the
 // association's grading page (showCourseReport mode 1, the one-button loop) a hovered selection criteria row shows a tip box

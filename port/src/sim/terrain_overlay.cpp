@@ -38,6 +38,11 @@ std::vector<int32_t> &gfx_green_fill_quads() {
   thread_local std::vector<int32_t> q;
   return q;
 }
+// P37C (gfx.h): per-quad colour and alpha for the same drop (2 words a quad); empty = the drop's own (P39C2)
+std::vector<uint32_t> &gfx_fill_quad_styles() {
+  thread_local std::vector<uint32_t> s;
+  return s;
+}
 
 namespace overlay {
 namespace {
@@ -615,8 +620,13 @@ void green_fill_body(Gfx &g, Ctx &ctx, const uint32_t *a, int n) {
   if (!gl.context) return;
   LiveTerrain *lt = live(g, ctx, "P39C.greenFill");
   if (!lt) return;
-  const uint32_t colour = a[1];
-  const int32_t a100 = static_cast<int32_t>(a[2]);
+  // P37C: gfx_fill_quad_styles() gives each quad its own colour and alpha when it holds 2 words a quad (else the drop's)
+  const std::vector<uint32_t> &styles = gfx_fill_quad_styles();
+  const bool styled = styles.size() >= 2 * count;
+  const uint32_t colour0 = a[1];
+  const int32_t alpha0 = static_cast<int32_t>(a[2]);
+  auto colour_of = [&](size_t i) { return styled ? styles[2 * i] : colour0; };
+  auto alpha_of = [&](size_t i) { return styled ? static_cast<int32_t>(styles[2 * i + 1]) : alpha0; };
   auto corners = [&](size_t i, double *xs, double *ys) {
     for (int k = 0; k < 4; ++k) {
       xs[k] = q[8 * i + k] / 16.0;
@@ -657,7 +667,7 @@ void green_fill_body(Gfx &g, Ctx &ctx, const uint32_t *a, int n) {
   for (size_t i = 0; i < count; ++i) {
     double xs[4], ys[4];
     corners(i, xs, ys);
-    drawn = quad_px_body(g.root.px.data(), g.root.w, g.root.h, g.root.w, 0, gl, xs, ys, colour, a100, 0, 0, g.root.w, g.root.h,
+    drawn = quad_px_body(g.root.px.data(), g.root.w, g.root.h, g.root.w, 0, gl, xs, ys, colour_of(i), alpha_of(i), 0, 0, g.root.w, g.root.h,
                          nullptr) || drawn;
   }
   if (!drawn || !mirror) return;
@@ -670,17 +680,17 @@ void green_fill_body(Gfx &g, Ctx &ctx, const uint32_t *a, int n) {
   for (size_t i = 0; i < count; ++i) {
     double xs[4], ys[4];
     corners(i, xs, ys);
-    quad_px_body(px.data(), w.pw, w.ph, w.fw, w.ox, gl, xs, ys, colour, a100, 0, 0, w.pw, w.ph, nullptr);
+    quad_px_body(px.data(), w.pw, w.ph, w.fw, w.ox, gl, xs, ys, colour_of(i), alpha_of(i), 0, 0, w.pw, w.ph, nullptr);
     if (!w.rec) continue;
-    if (sample) quad_px_body(sample->data(), w.pw, w.ph, w.fw, w.ox, gl, xs, ys, colour, a100, 0, 0, w.pw, w.ph, nullptr);
+    if (sample) quad_px_body(sample->data(), w.pw, w.ph, w.fw, w.ox, gl, xs, ys, colour_of(i), alpha_of(i), 0, 0, w.pw, w.ph, nullptr);
     GfxWorldLine l;
     l.quad = true;
     for (int k = 0; k < 4; ++k) {
       l.qx[k] = xs[k];
       l.qy[k] = ys[k];
     }
-    l.colour = colour;
-    l.alpha = a100;
+    l.colour = colour_of(i);
+    l.alpha = alpha_of(i);
     l.flip_y = gl.flip_y;
     l.screen_h = gl.screen_h;
     l.pw = w.pw;

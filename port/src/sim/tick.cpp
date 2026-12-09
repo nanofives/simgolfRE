@@ -53,6 +53,7 @@
 #include "portsim/sim/greenline.h"  // P39C (tick_frame.inc P1_flag80 / P39C_GreenOutline: the green outline while aiming)
 #include "worldsizes.h"   // P38W (tick_menu.inc, the new course)
 #include "crossings.h"    // P39A1 (tick_frame.inc: the two-tile bridge's build, redo, preview and art)
+#include "holeadvice.h"   // P37C (tick_frame.inc P37C_ProblemSpots and the legend drop: the problem spots)
 
 namespace portsim {
 extern int g_defect_corner_level_clamp;  // terrain_course.cpp (D21)

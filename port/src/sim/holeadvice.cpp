@@ -6,12 +6,16 @@
 #include "holeadvice.h"
 
 #include <algorithm>
+#include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <memory>
 
 #include "commands_internal.h"
+#include "portsim/sim/bridge.h"     // P37C: world_to_screen, world_to_screen_exact, wide_view_margin_w2s
 #include "portsim/sim/lang.h"
 #include "portsim/sim/util.h"
+#include "portsim/sim/world.h"      // P37C: world_n, grid_va
 
 namespace portsim {
 
@@ -445,6 +449,184 @@ std::vector<AdviceLine> course_overview_lines(Ctx &ctx) {
   return out;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------
+// P37C: problem spots (holeadvice.h; re/analysis/course/TILE_MOOD.md)
+namespace {
+std::atomic<bool> g_spots_option{false}, g_spots_shown{false};   // round 2 (Mariano 2026-12-09): hidden until M
+// the kinds' look: the bad thoughts in the comments' complaint red (the Hole Stats screen's 0x80007d08), four strengths; the balls
+// in the rough in the advisor's warning yellow (0x80007fe0)
+constexpr uint32_t kSpotsRed = 0x80007d08u, kSpotsYellow = 0x80007fe0u;
+constexpr int32_t kSpotsAlpha[5] = {30, 42, 54, 66, 70};
+
+// squared distance (world units) from (px, py) to the segment (ax, ay) - (bx, by), in doubles (drawing only)
+double seg_dist2(double px, double py, double ax, double ay, double bx, double by) {
+  const double dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  double t = l2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0.0;
+  t = std::max(0.0, std::min(1.0, t));
+  const double ex = ax + t * dx - px, ey = ay + t * dy - py;
+  return ex * ex + ey * ey;
+}
+// hole h's course line in world units (tile centres for the tee and the cup): tee, fairway points 2, 1, 0 when set, cup
+int32_t hole_line(Ctx &ctx, int32_t h, double *xs, double *ys) {
+  const uint32_t rec = GS(g_holes) + static_cast<uint32_t>(h) * kRec;
+  int32_t n = 0;
+  xs[n] = (G<int32_t>(ctx, rec + 0x08) << 10) + 0x200;
+  ys[n++] = (G<int32_t>(ctx, rec + 0x0c) << 10) + 0x200;
+  const uint32_t pts = GS(g_holePoints) + 0x18u * static_cast<uint32_t>(h);
+  for (int j = 2; j >= 0; --j) {
+    const int32_t px = G<int32_t>(ctx, pts + 8u * static_cast<uint32_t>(j)), py = G<int32_t>(ctx, pts + 8u * static_cast<uint32_t>(j) + 4);
+    if (px == -1) continue;
+    xs[n] = px;
+    ys[n++] = py;
+  }
+  xs[n] = (G<int32_t>(ctx, rec + 0x18) << 10) + 0x200;
+  ys[n++] = (G<int32_t>(ctx, rec + 0x1c) << 10) + 0x200;
+  return n;
+}
+int32_t nearest_open_hole(Ctx &ctx, double wx, double wy) {
+  int32_t best_h = 0;
+  double best = 0;
+  for (int32_t h = 1; h <= 18; ++h) {
+    if (G<int8_t>(ctx, GS(g_holes) + static_cast<uint32_t>(h) * kRec) == 0) continue;
+    double xs[5], ys[5];
+    const int32_t n = hole_line(ctx, h, xs, ys);
+    double d = seg_dist2(wx, wy, xs[0], ys[0], xs[0], ys[0]);
+    for (int32_t k = 0; k + 1 < n; ++k) d = std::min(d, seg_dist2(wx, wy, xs[k], ys[k], xs[k + 1], ys[k + 1]));
+    if (best_h == 0 || d < best) {
+      best = d;
+      best_h = h;
+    }
+  }
+  return best_h;
+}
+}  // namespace
+
+void problem_spots_set(bool on) { g_spots_option.store(on); }
+bool problem_spots_option() { return g_spots_option.load(); }
+void problem_spots_set_shown(bool on) { g_spots_shown.store(on); }
+bool problem_spots_shown() { return g_spots_shown.load(); }
+bool problem_spots_toggle() {
+  const bool now = !g_spots_shown.load();
+  g_spots_shown.store(now);
+  return now;
+}
+bool problem_spots_active() { return g_spots_option.load() && g_spots_shown.load(); }
+
+int32_t problem_spots_tile_hole(Ctx &ctx, int32_t x, int32_t y) {
+  return nearest_open_hole(ctx, (x << 10) + 0x200, (y << 10) + 0x200);
+}
+
+int32_t problem_spots_hole(Ctx &ctx) {
+  // the view's centre only: the player's golfer +0x21 hole is not preferred, because a save with the player's golfer out keeps
+  // g_panelMode at 3 while the camera looks at other holes (the P37C smoke on jurassic_auto1.sve)
+  const GameState &gs = ctx.gs();
+  return problem_spots_tile_hole(ctx, gs.gCameraTileX, gs.gCameraTileY);
+}
+
+int32_t problem_spots_level(int32_t count) {
+  if (count <= 0) return 0;
+  if (count == 1) return 1;
+  if (count <= 3) return 2;
+  if (count <= 7) return 3;
+  return 4;
+}
+
+ProblemSpots problem_spots(Ctx &ctx, int32_t hole) {
+  ProblemSpots s;
+  s.hole = hole;
+  if (hole < 1 || hole > 18 || G<int8_t>(ctx, GS(g_holes) + static_cast<uint32_t>(hole) * kRec) == 0) return s;
+  const int32_t N = world_n(ctx);
+  const uint32_t down = grid_va(ctx, &GameState::g_tileMoodDown), stops = grid_va(ctx, &GameState::g_ballStopCount);
+  const uint32_t types = grid_va(ctx, &GameState::g_tileType);
+  // the result kept per thread while everything it reads is unchanged (the frame asks twice: the fill and the legend): FNV-1a over
+  // the three grids, the hole records' first 0x20 bytes and g_holePoints
+  uint64_t key = 1469598103934665603ull;
+  auto mix = [&](uint32_t va, uint32_t n) {
+    for (uint32_t i = 0; i < n; ++i) key = (key ^ ctx.mem.load<uint8_t>(va + i)) * 1099511628211ull;
+  };
+  const uint32_t tiles = static_cast<uint32_t>(world_tiles(ctx));
+  mix(down, tiles);
+  mix(stops, tiles);
+  mix(types, tiles);
+  for (uint32_t h = 1; h <= 18; ++h) mix(GS(g_holes) + h * kRec, 0x20);
+  mix(GS(g_holePoints), 0x18u * 19u);
+  key = (key ^ static_cast<uint32_t>(N)) * 1099511628211ull;
+  key = (key ^ static_cast<uint32_t>(hole)) * 1099511628211ull;
+  struct Cache {
+    bool ok = false;
+    uint64_t key = 0;
+    ProblemSpots s;
+  };
+  thread_local Cache cache;
+  if (cache.ok && cache.key == key) return cache.s;
+  for (int32_t t = 0; t < world_tiles(ctx); ++t) {
+    const int32_t bad = ctx.mem.load<uint8_t>(down + static_cast<uint32_t>(t));
+    const int32_t st = ctx.mem.load<uint8_t>(stops + static_cast<uint32_t>(t));
+    const int8_t ty = ctx.mem.load<int8_t>(types + static_cast<uint32_t>(t));
+    const bool rough = st > 0 && (ty == 4 || ty == 5);
+    if (bad == 0 && !rough) continue;
+    if (problem_spots_tile_hole(ctx, t / N, t % N) != hole) continue;
+    if (bad > 0) s.bad.push_back(ProblemSpot{t, bad, problem_spots_level(bad)});
+    if (rough) s.rough.push_back(ProblemSpot{t, st, 1});
+  }
+  cache.ok = true;
+  cache.key = key;
+  cache.s = s;
+  return s;
+}
+
+uint32_t problem_spots_colour(int32_t kind) { return kind >= 4 ? kSpotsYellow : kSpotsRed; }
+int32_t problem_spots_alpha(int32_t kind) { return kSpotsAlpha[std::max(0, std::min(4, kind))]; }
+
+int32_t problem_spots_quads(Ctx &ctx, ProblemQuadSink sink, void *user) {
+  if (!problem_spots_active()) return 0;
+  const int32_t hole = problem_spots_hole(ctx);
+  if (hole <= 0) return 0;
+  const ProblemSpots s = problem_spots(ctx, hole);
+  const GameState &gs = ctx.gs();
+  const int32_t N = world_n(ctx), kFar = 1 << 24;
+  const int32_t E = wide_view_margin_w2s(ctx), W = gs.g_screenWidth, H = gs.g_screenHeight, pad = 16;
+  // the P39C2 fill's projection (greenline.cpp green_fill_quads): worldToScreen with the far margin, then its exact form
+  auto proj = [&](int32_t wx, int32_t wy, int32_t &sx16, int32_t &sy16) {
+    int32_t a = 0, b = 0;
+    world_to_screen(ctx, wx, wy, a, b, kFar);
+    double ex = a, ey = b;
+    world_to_screen_exact(wx, wy, a, b, ex, ey);
+    sx16 = static_cast<int32_t>(std::lround(ex * 16.0));
+    sy16 = static_cast<int32_t>(std::lround(ey * 16.0));
+  };
+  int32_t n = 0;
+  auto quad = [&](int32_t kind, int32_t tile, int32_t inset) {
+    const int32_t x0 = ((tile / N) << 10) + inset, y0 = ((tile % N) << 10) + inset, x1 = ((tile / N + 1) << 10) - inset,
+                  y1 = ((tile % N + 1) << 10) - inset;
+    const int32_t wx[4] = {x0, x1, x1, x0}, wy[4] = {y0, y0, y1, y1};
+    int32_t xs[4], ys[4];
+    for (int k = 0; k < 4; ++k) proj(wx[k], wy[k], xs[k], ys[k]);
+    bool left = true, right = true, above = true, below = true;
+    for (int k = 0; k < 4; ++k) {
+      left = left && xs[k] < (-E - pad) * 16;
+      right = right && xs[k] >= (W + E + pad) * 16;
+      above = above && ys[k] < -pad * 16;
+      below = below && ys[k] >= (H + pad) * 16;
+    }
+    if (left || right || above || below) return;
+    if (sink) sink(user, kind, xs, ys);
+    ++n;
+  };
+  for (const ProblemSpot &p : s.bad) quad(p.level - 1, p.tile, 0);
+  for (const ProblemSpot &p : s.rough) quad(4, p.tile, 0x100);
+  return n;
+}
+
+std::vector<AdviceLine> problem_spots_legend(Ctx &ctx, int32_t hole) {
+  std::vector<AdviceLine> v;
+  const ProblemSpots s = problem_spots(ctx, hole);
+  v.push_back({fmt("Hole {1} problem spots (M: show / hide)", std::to_string(hole)), kWhite});
+  v.push_back({fmt("Bad thoughts here ({1} spots, darker = more)", std::to_string(s.bad.size())), kSpotsRed});
+  v.push_back({fmt("Balls stopped in the rough ({1} spots)", std::to_string(s.rough.size())), kSpotsYellow});
+  return v;
+}
+
 namespace {
 // ---- test entries (port/test/test_p37_hole_advice.py) ----
 // holeAdvice.analyze(hole, out): 32 dwords at out: open, par, n, strokes, judged, too_hard, too_easy, has_delta x3, delta x3,
@@ -489,8 +671,75 @@ void a_course(Ctx &c, const uint32_t *a, Ret &r) {
   c.mem.store<uint8_t>(a[0] + static_cast<uint32_t>(n), 0);
   r.set_u32(static_cast<uint32_t>(n));
 }
+// ---- P37C test entries (port/test/test_p37c_problem_spots.py) ----
+// problemSpots.select(hole, out, cap): the hole's spots as 3 dwords each (kind 0 bad / 1 rough, tile, count), at most cap;
+// returns the number of spots
+void a_spots_select(Ctx &c, const uint32_t *a, Ret &r) {
+  const ProblemSpots s = problem_spots(c, static_cast<int32_t>(a[0]));
+  uint32_t k = 0;
+  auto put = [&](int32_t kind, const ProblemSpot &p) {
+    if (k < a[2]) {
+      c.mem.store<int32_t>(a[1] + 12 * k, kind);
+      c.mem.store<int32_t>(a[1] + 12 * k + 4, p.tile);
+      c.mem.store<int32_t>(a[1] + 12 * k + 8, p.count);
+    }
+    ++k;
+  };
+  for (const ProblemSpot &p : s.bad) put(0, p);
+  for (const ProblemSpot &p : s.rough) put(1, p);
+  r.set_u32(k);
+}
+// problemSpots.hole(): the selected hole; problemSpots.tileHole(x, y): the hole tile (x, y) belongs to
+void a_spots_hole(Ctx &c, const uint32_t *, Ret &r) { r.set_i32(problem_spots_hole(c)); }
+void a_spots_tile_hole(Ctx &c, const uint32_t *a, Ret &r) {
+  r.set_i32(problem_spots_tile_hole(c, static_cast<int32_t>(a[0]), static_cast<int32_t>(a[1])));
+}
+// problemSpots.option(on, shown): sets the app option and the toggle; returns the previous option | shown << 1
+void a_spots_option(Ctx &, const uint32_t *a, Ret &r) {
+  r.set_i32((problem_spots_option() ? 1 : 0) | (problem_spots_shown() ? 2 : 0));
+  problem_spots_set(a[0] != 0);
+  problem_spots_set_shown(a[1] != 0);
+}
+// problemSpots.quads(out, cap): the frame's quads as the frame code hands them to the fill: 9 dwords each (kind, x1..x4, y1..y4),
+// at most cap; returns the number of quads (0 when the option or the toggle is off)
+struct QuadOut {
+  Ctx *c;
+  uint32_t out, cap, k;
+};
+void quad_out(void *u, int32_t kind, const int32_t *xs, const int32_t *ys) {
+  QuadOut &q = *static_cast<QuadOut *>(u);
+  if (q.k < q.cap) {
+    const uint32_t b = q.out + 36 * q.k;
+    q.c->mem.store<int32_t>(b, kind);
+    for (uint32_t j = 0; j < 4; ++j) {
+      q.c->mem.store<int32_t>(b + 4 + 4 * j, xs[j]);
+      q.c->mem.store<int32_t>(b + 20 + 4 * j, ys[j]);
+    }
+  }
+  ++q.k;
+}
+void a_spots_quads(Ctx &c, const uint32_t *a, Ret &r) {
+  QuadOut q{&c, a[0], a[1], 0};
+  r.set_i32(problem_spots_quads(c, quad_out, &q));
+}
+// problemSpots.legend(hole, out, cap): the legend's lines joined by '\n'; returns the length
+void a_spots_legend(Ctx &c, const uint32_t *a, Ret &r) {
+  std::string s;
+  for (const AdviceLine &l : problem_spots_legend(c, static_cast<int32_t>(a[0]))) s += l.text + "\n";
+  if (a[2] == 0) return;
+  const size_t n = std::min<size_t>(s.size(), a[2] - 1);
+  for (size_t i = 0; i < n; ++i) c.mem.store<uint8_t>(a[1] + static_cast<uint32_t>(i), static_cast<uint8_t>(s[i]));
+  c.mem.store<uint8_t>(a[1] + static_cast<uint32_t>(n), 0);
+  r.set_u32(static_cast<uint32_t>(n));
+}
 int g_negctl_holeadvice = 0;
 const FuncDef kFuncs[] = {
+    {"problemSpots.select", "default", "int", 3, 0, a_spots_select, &g_negctl_holeadvice},
+    {"problemSpots.hole", "default", "int", 0, 0, a_spots_hole, &g_negctl_holeadvice},
+    {"problemSpots.tileHole", "default", "int", 2, 0, a_spots_tile_hole, &g_negctl_holeadvice},
+    {"problemSpots.option", "default", "int", 2, 0, a_spots_option, &g_negctl_holeadvice},
+    {"problemSpots.quads", "default", "int", 2, 0, a_spots_quads, &g_negctl_holeadvice},
+    {"problemSpots.legend", "default", "int", 3, 0, a_spots_legend, &g_negctl_holeadvice},
     {"holeAdvice.course", "default", "int", 2, 0, a_course, &g_negctl_holeadvice},
     {"holeAdvice.analyze", "default", "void", 2, 0, a_analyze, &g_negctl_holeadvice},
     {"holeAdvice.lines", "default", "int", 3, 0, a_lines, &g_negctl_holeadvice},

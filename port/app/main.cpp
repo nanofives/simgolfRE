@@ -143,6 +143,11 @@
 //   P37A: --hole-advice on|off (default on; SG_APP_P37=off: off) the Hole Stats screen gets the hole advisor panel under its art:
 //   the magazine awards' progress, the score band, the skills and hole type, fun and complaints, variety, money (holeadvice.h,
 //   gfx.h gfx_set_hole_advice; drawing only; re/roadmap/P37_HOLE_ADVISOR.md)
+//   P37C: --problem-spots on|off (default on; SG_APP_P37=off: off) with a hole selected (the hole nearest the view's centre: the hole
+//   keys centre the camera on a hole) the course view marks the tiles of that hole where golfers had bad thoughts (reds, stronger for
+//   more) and its rough tiles where balls came to rest (yellow), with a legend at the top; hidden at the start and after every load, the M key shows / hides them in play
+//   (M is a key no case of mainLoop's key switch takes, so the game never saw it; the app keeps its messages from the game).
+//   gfx.h problem_spots_set; holeadvice.h; drawing only; re/analysis/course/TILE_MOOD.md
 //   P40: --ui-pilot off|game|slate (default off; `on` = game) the Hole Stats screen's frame, title plate, pills, value boxes,
 //   connectors, score ovals, comment box and close button drawn as vector shapes (gfx_ui.h) instead of the HoleSTAT / OkStates art;
 //   with --text-res native the presenter draws them again at the window's resolution. game = the colours measured from the art,
@@ -724,6 +729,7 @@ struct Options {
   bool hole_jump = true;           // P36A: --hole-jump on|off (SG_APP_P36=off: off)
   bool wait_reasons = true;        // P36B part 2: --wait-reasons on|off (SG_APP_P36=off: off)
   bool hole_advice = true;         // P37A: --hole-advice on|off (SG_APP_P37=off: off)
+  bool problem_spots = true;       // P37C: --problem-spots on|off (SG_APP_P37=off: off)
   int ui_pilot = 0;                // P40: the theme's index (gfx_ui.h ui_theme_index; 0 = off), resolved from ui_theme_name
   std::string ui_theme_name = "game";  // P40B: --ui-theme off|game|slate|<name> (alias --ui-pilot; on = game); default game
                                        // (Mariano 2026-11-21), off under SG_APP_P40=off (port/test/conftest.py)
@@ -1814,6 +1820,7 @@ LiveOut live_run(const Options &o, AppFiles &files, LiveSession &session, const 
   if (const char *cr = std::getenv("SG_P38E_CREDITS")) ctx->dev_land_credits = std::atoi(cr);  // P38E development: land credits
   portsim::shot_margin_set(o.shot_spread);  // P32D item 7: the shot's margin of error (shots.h; drawing only)
   portsim::green_highlight_set(o.green_highlight);  // P39C: the green's outline while aiming (greenline.h; drawing only)
+  portsim::problem_spots_set(o.problem_spots);  // P37C: the selected hole's problem spots on the course view (gfx.h; drawing only)
   // P39C2 development (Mariano's pick of the fill's intensity): SG_P39C2_FILL=<0..100> sets the fill's opacity in percent
   if (const char *fa = std::getenv("SG_P39C2_FILL")) portsim::green_fill_set_alpha(std::atoi(fa));
   if (o.photo_banner) portsim::gfx_set_photo_banner(*ctx, true);  // P32A item 9: the pending photo's banner (gfx.h; drawing only)
@@ -2066,6 +2073,12 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
     wo.caps_context = [&session]() { return session.in_frame_body(); };
   if (o.speed_button)  // P33A fix 2: the keys 1 / 2 / 3 set the speed in the frame body (the original's hole 1..3 keys there)
     wo.on_speed_key = [&session](int n) { return session.speed_key(n); };
+  if (o.problem_spots)  // P37C: M shows / hides the problem spots in the frame body (a key no case of mainLoop's key switch takes)
+    wo.on_spots_key = [&session]() {
+      if (!session.in_frame_body() || session.at_title()) return false;
+      portsim::problem_spots_toggle();
+      return true;
+    };
   if (lang_ui().available.load())  // P24D: the title menu's language selector takes its own clicks (lang_ui.h)
     wo.on_mouse = [&session](uint32_t msg, int32_t x, int32_t y) { return session.at_title() && lang_ui().mouse(msg, x, y); };
   // P27C fix 2 (window thread: the presenter's frame); negative control --negctl p27c-band-clicks: the side bands answer as before
@@ -2761,6 +2774,8 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
        std::to_string(o.sharp_notes ? 1 : 0) + "}";  // P35G items 9 and 11
   s += ",\"p36b\":{\"wait_reasons\":" + std::to_string(o.wait_reasons ? 1 : 0) + "}";  // P36B part 2
   s += ",\"p37a\":{\"hole_advice\":" + std::to_string(o.hole_advice ? 1 : 0) + "}";  // P37A
+  s += ",\"p37c\":{\"problem_spots\":" + std::to_string(o.problem_spots ? 1 : 0) + ",\"shown\":" +
+       std::to_string(portsim::problem_spots_shown() ? 1 : 0) + "}";  // P37C
   s += ",\"p40\":{\"ui_pilot\":" + std::to_string(o.ui_pilot) + ",\"ui_theme\":\"" + o.ui_theme_name + "\"}";  // P40, P40B
   s += ",\"p39c\":{\"green_highlight\":" + std::to_string(o.green_highlight ? 1 : 0) + "}";  // P39C
   s += ",\"p33a\":{\"speed_button\":" + std::to_string(o.speed_button ? 1 : 0) + ",\"game_speed\":" + std::to_string(o.game_speed) +
@@ -4218,6 +4233,11 @@ bool parse(int argc, char **argv, Options &o) {
       o.hole_advice = v == "on";
       continue;
     }
+    if (a == "--problem-spots") {  // P37C (before the chain too)
+      if (!val(v) || (v != "on" && v != "off")) return false;
+      o.problem_spots = v == "on";
+      continue;
+    }
     if (a == "--edge-backdrop") {  // P35D fix 2 (before the chain too)
       if (!val(v) || (v != "on" && v != "off")) return false;
       o.edge_backdrop = v == "on";
@@ -4850,7 +4870,7 @@ int main(int argc, char **argv) {
   if (const char *ep = std::getenv("SG_APP_P36"))  // P36: the eighteenth play-test's app changes off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.hole_jump = o.wait_reasons = false;  // P36A, P36B part 2
   if (const char *ep = std::getenv("SG_APP_P37"))  // P37: the hole advisor off (port/test/conftest.py); flags win
-    if (!std::strcmp(ep, "off")) o.hole_advice = false;  // P37A
+    if (!std::strcmp(ep, "off")) o.hole_advice = o.problem_spots = false;  // P37A, P37C
   if (const char *ep = std::getenv("SG_APP_P39"))  // P39: the course building and play features off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.green_highlight = false;  // P39C
   if (const char *ep = std::getenv("SG_APP_P40"))  // P40B: the vector UI theme off (port/test/conftest.py); flags win

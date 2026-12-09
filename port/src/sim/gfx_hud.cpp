@@ -2535,6 +2535,16 @@ void b_hole_advice(Gfx &g, Ctx &ctx, const uint32_t *a, int n) {
   const int32_t y0 = static_cast<int32_t>(a[1]);
   gfxt::advice_panel(g, ctx, v, 0x70, y0, 0x220, 598 - y0);
 }
+// P37C (holeadvice.h problem_spots_legend): "p37.spots" from mainLoop's HUD pass after P6_PauseLabel (no panel layer: centred, as the
+// photo banner), while the option and its toggle are on: the selected hole's legend under the photo banner's row. Drawing only.
+void b_problem_spots(Gfx &g, Ctx &ctx, const uint32_t *, int) {
+  if (!problem_spots_active()) return;
+  const int32_t hole = problem_spots_hole(ctx);
+  if (hole <= 0) return;
+  std::vector<std::pair<std::string, uint32_t>> v;
+  for (const AdviceLine &l : problem_spots_legend(ctx, hole)) v.emplace_back(l.text, l.colour);
+  gfxt::spots_legend(g, ctx, v, 400, kPhotoBannerY + 0x14);
+}
 // P37B: "p37.course" (y_top) from showCourseReport's hole page: the course overview (holeadvice.h course_overview_lines) under
 // the report, its summary lines across and the holes in two columns. Drawing only.
 void b_course_advice(Gfx &g, Ctx &ctx, const uint32_t *a, int n) {
@@ -3126,6 +3136,7 @@ const GfxBodyDef kBodies[] = {
     {"p32c.untip", b_modal_untip},     // P32C FIX 3
     {"p37.advice", b_hole_advice},     // P37A
     {"p37.course", b_course_advice},   // P37B
+    {"p37.spots", b_problem_spots},    // P37C
     {"p35g.tip", b_criteria_tip},      // P35G item 9
     {"p35g.untip", b_criteria_untip},  // P35G item 9
     {"drawEmployeeDetailPanel.draw", b_detail_panel},

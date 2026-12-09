@@ -1502,6 +1502,31 @@ void photo_banner_tip(Gfx &g, Ctx &ctx, int32_t x, int32_t y) {
   backdrop(g, ctx, lang::tr("Taking a photo for the bulletin board"), x, y);
 }
 
+// P37C (gfx_text.h spots_legend): drawPanelBackdrop's look line by line (its bar: drawMapLine(x - 3 n, y, x + 3 n, y, 0x80000000,
+// 10, 5) with n the text's bytes; its text centred at y - 5 in the palette tip's font g_fontRef_519fd8), each line's text in its
+// own colour word; the bars' half width is held inside the 800 frame as drawPanelBackdrop holds it. Drawing only.
+void spots_legend(Gfx &g, Ctx &ctx, const std::vector<std::pair<std::string, uint32_t>> &lines, int32_t x, int32_t y) {
+  g.ensure_root(ctx);
+  uint32_t keep_fonts[4];
+  std::memcpy(keep_fonts, g.fonts, sizeof keep_fonts);
+  const uint32_t font = state_va(ctx, &GameState::g_fontRef_519fd8);
+  if (ctx.mem.load<uint32_t>(font + 4) != 0) g.fonts[0] = font;
+  g.fonts[1] = g.fonts[2] = g.fonts[3] = 0;
+  int32_t w = 0;
+  for (const auto &l : lines) w = std::max(w, mul32(static_cast<int32_t>(l.first.size()), 3));
+  const int32_t cx = std::max(w, std::min(x, 0x320 - w));
+  with_saved_state(ctx, [&]() {   // one save for every line (the whole GameState is copied twice a call)
+    const uint32_t buf = state_va(ctx, &GameState::g_textBuffer);
+    for (size_t k = 0; k < lines.size(); ++k) {
+      const int32_t yk = y + 12 * static_cast<int32_t>(k);
+      map_bar(g, ctx, cx - w, cx + w, yk);
+      put_str(ctx, buf, lines[k].first);
+      call(g, ctx, "drawCenteredText", {buf, u(cx), u(yk - 5), lines[k].second});
+    }
+  });
+  std::memcpy(g.fonts, keep_fonts, sizeof keep_fonts);
+}
+
 // drawEmployeeViewPanel's tip (c3fb.cpp DrawEmployeeViewPanel_re): -4 f_strpool_4c80d0 + 0x1f8, -3 the golfer type record 0's
 // text (g_golferTypes + 0x10), -2 f_strpool_4c5d20 + 0xa8, else empty; n = 3 strlen: the bar drawMapLine(x - n, y - 5, x + n,
 // y - 5) and drawCenteredText(text, x, y - 10, 0x80007fff)

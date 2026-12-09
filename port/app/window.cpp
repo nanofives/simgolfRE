@@ -418,6 +418,28 @@ intptr_t AppWindow::on_message(uint32_t msg, uintptr_t wp, intptr_t lp) {
       return 0;
     }
   }
+  // P37C (WindowOptions::on_spots_key): M shows / hides the problem spots (hidden at the start). mainLoop's key switch (H1, the byte table of
+  // tick.cpp sw_h1_key) has no case for 'm' (0x6d) or 'M' (0x4d), and no other app key uses it; the key is the app's while the game
+  // runs its frame body, so its key-down, auto-repeat, character and key-up never reach the game or the recording
+  if (opt_.on_spots_key) {
+    const auto down = [this](int vk) {
+      const int32_t s = opt_.key_state ? opt_.key_state(static_cast<uint32_t>(vk), false) : -1;
+      return s >= 0 ? (s & 0x8000) != 0 : (GetKeyState(vk) & 0x8000) != 0;
+    };
+    if (msg == WM_KEYDOWN && wp == 'M') {
+      if (spots_vk_) return 0;  // auto-repeat of the taken key
+      if (!down(VK_SHIFT) && !down(VK_CONTROL) && !down(VK_MENU) && opt_.on_spots_key()) {
+        spots_vk_ = true;
+        InvalidateRect(h, nullptr, FALSE);
+        return 0;
+      }
+    }
+    if (spots_vk_ && msg == WM_CHAR && (wp == 'm' || wp == 'M')) return 0;
+    if (spots_vk_ && msg == WM_KEYUP && wp == 'M') {
+      spots_vk_ = false;
+      return 0;
+    }
+  }
   // P13B item 1: a double-click on the title bar maximizes (or restores) the window on its second press (WM_NCLBUTTONDBLCLK ->
   // SC_MAXIMIZE); the window then lies under the cursor, so that press's release arrives as a client WM_LBUTTONUP, which the
   // translator turns into the game's press handler: a click on whatever title-menu item was now under the cursor. A button-up

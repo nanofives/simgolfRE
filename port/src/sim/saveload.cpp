@@ -460,6 +460,7 @@ int32_t load_game(Ctx &ctx, uint32_t name, int32_t finish, int32_t header_only, 
   course_undo_reset(ctx);  // P11D: the loaded course's tiles are not the journal's (mainLoop.courseUndo = 0 only)
   if (championship == 0) crossings_after_load(ctx, path);   // P39A1: the sidecar of `<name>` (.sve or world file alike)
   else crossings_clear(ctx);
+  problem_spots_set_shown(false);   // P37C round 2 (gfx.h): every loaded game starts with the problem spots hidden (drawing only)
   gs.g_flags = (((gs.g_flags & 0xFFFFFFF3u) | (mode == 1 ? 0u : (flags0 & 4u))) | (mode == 2 ? 0u : 0x40000000u));
   if (!SG_DEFECT(g_defect_cheat_mark_kept)) gs.g_flags &= ~(1u << 29);  // P35E item 10: the file's cash mark is not kept
   gs.g_panelMode = 0;
