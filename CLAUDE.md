@@ -310,7 +310,7 @@ used the wrong back end), the SP2 debug CRT in tools/vc6sp2 (jgld / Terrain link
 MSVC6-decomp (decompiled Microsoft compiler; nothing here uses it). Their claims are hypotheses: a source counts when our match.py
 gives 100% against our anchors (C4 match evidence), a name or field meaning when our disassembly supports it.
 ## Where things stand (2026-11-04)
-- RE ladder (2026-11-14): C4 2,930, C3 3 held, C1 11. Of 2,277 C2 rows, 616 have an end state (`dead` / `trivial` / held) and
+- RE ladder (2026-12-09): C4 2,932, C3 1 held (fillSpanUp: the 8-bit path never runs), C1 11. Of 2,277 C2 rows, 616 have an end state (`dead` / `trivial` / held) and
   1,661 are open, each triaged in `re/roadmap/S11_c2_triage.tsv` (reach, port module, match status; 584 hold a 100% match).
   Counts: `py -3.12 scripts/re_classify.py status --summary`.
 - Port (`port/`, plan `re/PORT_PLAN.md`, conventions `port/CORE.md`, harness `port/test/README.md`): segments 205 / 205

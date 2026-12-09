@@ -1,0 +1,9 @@
+checkpoint,off,on,match
+menu T=3434,state=162ce36b499ecb35 frame=b1e9c3e7ac5a01d9,state=162ce36b499ecb35 frame=b1e9c3e7ac5a01d9,True
+trees T=39491,state=7eef486d7bec5170 frame=e41453ebd2a23350,state=7eef486d7bec5170 frame=e41453ebd2a23350,True
+routing T=43632,state=a7b9ea7e3a85ff0f frame=6244140fcacfea0d,state=a7b9ea7e3a85ff0f frame=6244140fcacfea0d,True
+end T=49187,state=82045835a1957c7d frame=1a5e06e0194dd09a,state=82045835a1957c7d frame=1a5e06e0194dd09a,True
+install_witness,0xe9,0xe9,True
+meta,scenario=cov_k1_routing hooks_on=3 tag=p43d,reach_on=1 other_threads=0 (armed) reach_off=1 other_threads=0 (armed) off_byte=0x55,2026-12-09T11:44:42
+meta,off=log/roadmap/P43/P43D_runs/cov_k1_routing/ab_p43d_off,on=log/roadmap/P43/P43D_runs/cov_k1_routing/ab_p43d_on,clock=virtual step 1 ms poll 100 ms
+VERDICT,GREEN,4,

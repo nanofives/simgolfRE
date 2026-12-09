@@ -1,0 +1,17 @@
+checkpoint,off,on,match
+sandbox T=8585,state=f68a19303950f1eb frame=1f452984adbca487,state=f68a19303950f1eb frame=1f452984adbca487,True
+held_sub0 T=18786,state=4977f06023b93fc2 frame=65f84757d6e4af82,state=4977f06023b93fc2 frame=65f84757d6e4af82,True
+held_sub1 T=25856,state=2d0bb8fa1816c3d4 frame=5afd2ddeb37228d8,state=2d0bb8fa1816c3d4 frame=5afd2ddeb37228d8,True
+held_sub2 T=32926,state=ffe22ad3557b770a frame=1f09b1a97d0a892f,state=ffe22ad3557b770a frame=1f09b1a97d0a892f,True
+held_sub3 T=39996,state=9d9a39edccf9d0a6 frame=a32ccd39bf36ccac,state=9d9a39edccf9d0a6 frame=a32ccd39bf36ccac,True
+held_sub4 T=47066,state=9335f6a7bf948ec6 frame=ae3baa701805ea49,state=9335f6a7bf948ec6 frame=ae3baa701805ea49,True
+held_bldg T=57570,state=ef1539a8e0c8320c frame=674bbfea9db92218,state=ef1539a8e0c8320c frame=674bbfea9db92218,True
+homesites10 T=63125,state=a86e8c135474b8e6 frame=7d72b39bbe1e7d89,state=a86e8c135474b8e6 frame=7d72b39bbe1e7d89,True
+green19 T=86860,state=896f6cc1c23fac91 frame=0b58951fb59fbb5a,state=896f6cc1c23fac91 frame=0b58951fb59fbb5a,True
+tee19 T=96859,state=bc067c9f5a356500 frame=ec2c145da635a2d3,state=bc067c9f5a356500 frame=ec2c145da635a2d3,True
+restored T=100394,state=dcda68ef7ad26794 frame=3fae861b62aa7f44,state=dcda68ef7ad26794 frame=3fae861b62aa7f44,True
+end T=103525,state=e85da406d99776b2 frame=da6ccfd2fdf8bb7c,state=e85da406d99776b2 frame=da6ccfd2fdf8bb7c,True
+install_witness,0xe9,0xe9,True
+meta,scenario=cov_k3_build hooks_on=3 tag=p43d,reach_on=38 other_threads=0 (armed) reach_off=38 other_threads=0 (armed) off_byte=0x83,2026-12-09T11:47:27
+meta,off=log/roadmap/P43/P43D_runs/cov_k3_build/ab_p43d_off,on=log/roadmap/P43/P43D_runs/cov_k3_build/ab_p43d_on,clock=virtual step 1 ms poll 100 ms
+VERDICT,GREEN,12,

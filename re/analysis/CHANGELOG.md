@@ -4,6 +4,8 @@ One line per confidence change, written only by `scripts/re_classify.py`. Never 
 add a correcting entry instead.
 
 <!-- ENTRIES -->
+2026-12-09  00493000  fillSpanDown  C3->C4  log/diff/00493000_fillSpanDown_cov_k1_routing.scenario.csv
+2026-12-09  00434cf0  drawAmenitiesPanel  C3->C4  log/diff/00434cf0_drawAmenitiesPanel_cov_k3_build.scenario.csv
 2026-11-03  004a0eb0  viewDispatchOnRightClick  name viewDispatchSlot32->viewDispatchOnRightClick  log/roadmap/S11/4_retag.tsv
 2026-11-03  004a0e90  viewDispatchOnRightUp  name viewDispatchSlot34->viewDispatchOnRightUp  log/roadmap/S11/4_retag.tsv
 2026-11-03  004a0e60  viewDispatchOnLeftUp  name viewDispatchSlot31->viewDispatchOnLeftUp  log/roadmap/S11/4_retag.tsv
