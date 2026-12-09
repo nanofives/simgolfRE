@@ -2487,3 +2487,18 @@ Three workers on base 48cefbf0 (P42A camera and photos, P42B speed button and UI
   constant `kCameraBoundMargin` in camera_range.h. Candidate sheet log/roadmap/P42/P42A_6_margin_candidates_1920x1080.png
   (32 / 96 / 192 / 288); he picked "Keep 192" (2026-12-02). Published c9f33e7e: fast check x64 0 errors, test_static 7, segments
   205 / 205, SMOKE OK, test_camera_bound_p31a 29, test_p19d_bulletin_photos 5; LAN + GitHub release.
+
+## G36 and P37C (2026-12-09; brief log/roadmap/P37/P37C_BRIEF.md, notes log/roadmap/P37/P37C_notes.md)
+- G36: every postponed decision swept with Mariano (re/roadmap/DECISIONS_PENDING.md): movies stay skipped, Windows only, no audio
+  recordings, G28 closed, the Deco forward dropped. The G29 wrap-up report written: re/roadmap/FINAL_REPORT.md.
+- port/build cleaned: 35.0 GB in 353 folders measured, 346 closed-round trees removed (2,115 junctions unlinked first, the shared
+  folders' file counts identical before and after); kept lan_build, lan_release, x64, Win32, P19Z, P37C, I25, 38f_run.
+- P37C, problem spots on the map: a read-only overlay for the hole nearest the view's centre, red for the tiles of g_tileMoodDown
+  (one count per mood-lowering thought, on the tile where the golfer stood; an eighth lost per game year; saved in the .sve;
+  re/analysis/course/TILE_MOOD.md) and yellow for g_ballStopCount on rough (the game keeps no landing points). Key M, a three-line
+  legend (Spanish in the pack), `--problem-spots on|off`, off under SG_APP_P37=off. Mariano's answers: publish as built, hidden
+  after every load until M, every bad-thought tile kept. P39C2's ground fill takes a colour and opacity per tile.
+  Published 28265e25: fast check x64 0 errors 0 warnings, test_static 7, segments 205 / 205 identical to I25, SMOKE OK;
+  test_p37c_problem_spots 5, test_p37_hole_advice 7, test_holestats 10 + 3 skipped; LAN + GitHub release.
+- The LAN deploy now writes to the second mini-server (td5re-files moved there on 2026-12-06; the first relays port 8088).
+  Next in the plan: P37D the price of each fix, P37E challenges.

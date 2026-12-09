@@ -12,7 +12,9 @@
 # names a file not uploaded yet). Then every server file the new manifest no longer lists is deleted (no old copies kept).
 set -euo pipefail
 
-PI_HOST="${PI_HOST:-mariano@mariano-server.local}"
+# The td5re-files nginx moved to the second mini-server on 2026-12-06 (the first one only relays port 8088 to it, so the
+# public URL below still works); the files are written over SSH on the host that serves them.
+PI_HOST="${PI_HOST:-mariano@mariano-server2.local}"
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519_rpi}"
 REMOTE_DIR="${REMOTE_DIR:-/home/mariano/td5re-release/simgolf}"
 FILES_PORT="${FILES_PORT:-8088}"

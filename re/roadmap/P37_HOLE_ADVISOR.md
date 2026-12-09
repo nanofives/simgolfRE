@@ -38,7 +38,7 @@ A port-only screen (a key from the Hole Stats screen and from the course report)
 status, type, fun, takings vs 200 / 400, skill vs 200 / 300, awards won, sameness. Sorted by "closest to an award". Course
 totals: fun and skill ratings, the types collected so far (mask 0x5685f8), awards won.
 
-### P37C  Problem spots on the map
+### P37C  Problem spots on the map (built and published 2026-12-09, 28265e25: key M, hidden after every load)
 With a hole selected, mark the tiles where golfers had bad thoughts (per-tile good / bad counters g_tileMoodUp / g_tileMoodDown;
 their meaning checked first) and the landing areas on rough. Drawn on the course view, toggled by a key.
 
