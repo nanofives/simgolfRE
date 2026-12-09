@@ -542,6 +542,11 @@ void set_language(int id) {
 }
 int language() { return g_lang.load(); }
 
+// P43B (set_wrap_whole): a wrapped text block translated whole before it wraps
+std::atomic<bool> g_wrap_whole{true};
+void set_wrap_whole(bool on) { g_wrap_whole.store(on); }
+bool wrap_whole() { return g_wrap_whole.load(); }
+
 void note(const char *where, const std::string &s, bool hit) {
   FILE *f = dump_file();
   if (!f || s.empty()) return;

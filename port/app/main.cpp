@@ -148,6 +148,9 @@
 //   more) and its rough tiles where balls came to rest (yellow), with a legend at the top; hidden at the start and after every load, the M key shows / hides them in play
 //   (M is a key no case of mainLoop's key switch takes, so the game never saw it; the app keeps its messages from the game).
 //   gfx.h problem_spots_set; holeadvice.h; drawing only; re/analysis/course/TILE_MOOD.md
+//   P43B: --lang-wrap on|off (default on) in a language other than English a wrapped text block (the TRACTS FOR SALE lot lines,
+//   the routing map's Buy land label) is translated whole before it wraps, in a smaller font of its face when it would take more
+//   lines than the English (lang.h set_wrap_whole; drawing only; log/roadmap/P43/P43B_notes.md); off = the lot lines stay English
 //   P40: --ui-pilot off|game|slate (default off; `on` = game) the Hole Stats screen's frame, title plate, pills, value boxes,
 //   connectors, score ovals, comment box and close button drawn as vector shapes (gfx_ui.h) instead of the HoleSTAT / OkStates art;
 //   with --text-res native the presenter draws them again at the window's resolution. game = the colours measured from the art,
@@ -730,6 +733,7 @@ struct Options {
   bool wait_reasons = true;        // P36B part 2: --wait-reasons on|off (SG_APP_P36=off: off)
   bool hole_advice = true;         // P37A: --hole-advice on|off (SG_APP_P37=off: off)
   bool problem_spots = true;       // P37C: --problem-spots on|off (SG_APP_P37=off: off)
+  bool lang_wrap = true;           // P43B: --lang-wrap on|off
   int ui_pilot = 0;                // P40: the theme's index (gfx_ui.h ui_theme_index; 0 = off), resolved from ui_theme_name
   std::string ui_theme_name = "game";  // P40B: --ui-theme off|game|slate|<name> (alias --ui-pilot; on = game); default game
                                        // (Mariano 2026-11-21), off under SG_APP_P40=off (port/test/conftest.py)
@@ -1820,6 +1824,7 @@ LiveOut live_run(const Options &o, AppFiles &files, LiveSession &session, const 
   if (const char *cr = std::getenv("SG_P38E_CREDITS")) ctx->dev_land_credits = std::atoi(cr);  // P38E development: land credits
   portsim::shot_margin_set(o.shot_spread);  // P32D item 7: the shot's margin of error (shots.h; drawing only)
   portsim::green_highlight_set(o.green_highlight);  // P39C: the green's outline while aiming (greenline.h; drawing only)
+  portsim::lang::set_wrap_whole(o.lang_wrap);  // P43B: wrapped text blocks translated whole (lang.h; drawing only)
   portsim::problem_spots_set(o.problem_spots);  // P37C: the selected hole's problem spots on the course view (gfx.h; drawing only)
   // P39C2 development (Mariano's pick of the fill's intensity): SG_P39C2_FILL=<0..100> sets the fill's opacity in percent
   if (const char *fa = std::getenv("SG_P39C2_FILL")) portsim::green_fill_set_alpha(std::atoi(fa));
@@ -2776,6 +2781,7 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
   s += ",\"p37a\":{\"hole_advice\":" + std::to_string(o.hole_advice ? 1 : 0) + "}";  // P37A
   s += ",\"p37c\":{\"problem_spots\":" + std::to_string(o.problem_spots ? 1 : 0) + ",\"shown\":" +
        std::to_string(portsim::problem_spots_shown() ? 1 : 0) + "}";  // P37C
+  s += ",\"p43b\":{\"lang_wrap\":" + std::to_string(o.lang_wrap ? 1 : 0) + "}";  // P43B
   s += ",\"p40\":{\"ui_pilot\":" + std::to_string(o.ui_pilot) + ",\"ui_theme\":\"" + o.ui_theme_name + "\"}";  // P40, P40B
   s += ",\"p39c\":{\"green_highlight\":" + std::to_string(o.green_highlight ? 1 : 0) + "}";  // P39C
   s += ",\"p33a\":{\"speed_button\":" + std::to_string(o.speed_button ? 1 : 0) + ",\"game_speed\":" + std::to_string(o.game_speed) +
@@ -4231,6 +4237,11 @@ bool parse(int argc, char **argv, Options &o) {
     if (a == "--hole-advice") {  // P37A (before the chain too)
       if (!val(v) || (v != "on" && v != "off")) return false;
       o.hole_advice = v == "on";
+      continue;
+    }
+    if (a == "--lang-wrap") {  // P43B (before the chain too)
+      if (!val(v) || (v != "on" && v != "off")) return false;
+      o.lang_wrap = v == "on";
       continue;
     }
     if (a == "--problem-spots") {  // P37C (before the chain too)

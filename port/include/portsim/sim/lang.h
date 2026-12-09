@@ -47,6 +47,13 @@ void set_leading_blanks(bool on);
 // P24L: a %s part may match an empty run (an optional clause the sim left out); off only for the tools' checks
 void set_empty_captures(bool on);
 int language();
+// P43B (log/roadmap/P43/P43B_notes.md): a wrapped text block (drawTextLinesAt: the TRACTS FOR SALE lot lines, the routing map's
+// Buy land label) is translated as one text before it is wrapped, and drawn in a smaller game font of the same face when the
+// translation wraps onto more lines than its English did. Off = before P43B: each wrapped line looked up by itself (a lot line
+// is never a whole key, so it stayed English) and the label translated by its caller (it wrapped onto a second line). Default on;
+// the app's --lang-wrap off|on.
+void set_wrap_whole(bool on);
+bool wrap_whole();
 // The translation of `s` (code page 1252 bytes) in the current language; `s` when there is none (always in English)
 std::string tr(const std::string &s);
 // `va`'s text translated: the address of its translation in the kLangVa block, or `va` itself (no translation, English, 0)

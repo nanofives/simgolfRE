@@ -22,13 +22,22 @@
 //       w = 0x80000000: the pen x is then x - run + 2^31, which GDI's TextOutA (the original's text output and the GDI text
 //       provider's) takes as x - run (U-1291).
 //
+// P43B (lang::wrap_whole, default on): in a language other than English the whole text is redirected to its translation before it
+// is wrapped (each line alone is never a key of the pack, so the TRACTS FOR SALE lot lines stayed English), and drawn in the largest
+// smaller game font of its face that keeps the English's line count when the translation wraps onto more lines.
+//
 // Negative controls (g_negctl_gfx_buyland, sg_negctl_set "gfx.family.buyland"):
 //   1 drawTextLinesAt's lines 1 pixel further apart        2 wrapTextToWidth breaks after the word that did not fit
 //   3 drawRight ends 1 pixel left of x - run
+#include <algorithm>
 #include <cstdint>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "gfx_body.h"
+#include "portsim/sim/gditext.h"   // P43B: game_font, the font ladder
+#include "portsim/sim/lang.h"      // P43B: wrap_whole
 #include "portsim/arith.h"
 #include "portsim/ptr.h"
 #include "portsim/sim/commands.h"
@@ -96,8 +105,59 @@ bool wrap_to_width(Ctx &ctx, TextMetrics *tm, uint32_t font, uint32_t s, int32_t
   return true;
 }
 
+// P43B: the lines drawTextLinesAt makes of [s, s + strlen) at `width` in `font` (the indent narrows every line after the first);
+// -1 when the provider cannot measure
+int32_t count_lines(Ctx &ctx, TextMetrics *tm, uint32_t font, uint32_t s, int32_t width, int32_t indent) {
+  int32_t n = 0;
+  for (uint32_t cur = s;;) {
+    uint32_t brk = 0;
+    if (!wrap_to_width(ctx, tm, font, cur, width, static_cast<int32_t>(vstrlen(ctx.mem, cur)), brk)) return -1;
+    ++n;
+    if (indent != 0) {
+      width = sub32(width, indent);
+      indent = 0;
+    }
+    if (brk == 0 || n > 64) return n;
+    cur = brk;
+  }
+}
+
+// P43B (lang::wrap_whole): the font a translation tv of `en` is wrapped in: `font` when tv takes no more lines than the English
+// did in it, else the largest smaller FontRef of the game with the same face and style (size >= 9) that keeps the English line
+// count, or the smallest of them
+uint32_t wrap_fit_font(Ctx &ctx, TextMetrics *tm, uint32_t font, uint32_t en, uint32_t tv, int32_t width, int32_t indent) {
+  const int32_t want = count_lines(ctx, tm, font, en, width, indent);
+  const int32_t have = count_lines(ctx, tm, font, tv, width, indent);
+  if (want <= 0 || have <= want) return font;
+  GameFont me;
+  try {
+    me = game_font(ctx, font);
+  } catch (...) {
+    return font;
+  }
+  std::vector<std::pair<int32_t, uint32_t>> ladder;
+  for (size_t i = 0; i < game_font_count(); ++i) {
+    try {
+      const uint32_t r = game_font_ref(ctx, i);
+      if (r == font || ctx.mem.load<uint32_t>(r + 4) == 0) continue;
+      const GameFont f = game_font(ctx, r);
+      if (f.face == me.face && f.style == me.style && f.size < me.size && f.size >= 9) ladder.emplace_back(f.size, r);
+    } catch (...) {
+    }
+  }
+  std::sort(ladder.begin(), ladder.end(), [](const auto &p, const auto &q) { return p.first > q.first; });
+  uint32_t pick = font;
+  for (const auto &l : ladder) {
+    pick = l.second;
+    const int32_t k = count_lines(ctx, tm, pick, tv, width, indent);
+    if (k > 0 && k <= want) break;
+  }
+  return pick;
+}
+
 void b_draw_text_lines_at(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
-  const uint32_t self = a[0], text = a[1];
+  const uint32_t self = a[0];
+  uint32_t text = a[1];
   int32_t x = static_cast<int32_t>(a[2]), y = static_cast<int32_t>(a[3]), width = static_cast<int32_t>(a[4]);
   if (text == 0 || width == 0) return;
   g.ensure_root(ctx);
@@ -109,7 +169,7 @@ void b_draw_text_lines_at(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
     g.unsup("drawTextLinesAt: the markup scanner (+0x40 set) is not modelled");
     return;
   }
-  const uint32_t font = g.fonts[0];
+  uint32_t font = g.fonts[0];
   TextMetrics *tm = text_metrics(ctx);
   if (font == 0 || !tm) {
     g.unsup("drawTextLinesAt: no base font or no text provider");
@@ -117,6 +177,21 @@ void b_draw_text_lines_at(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
   }
   const GfxBody draw_text = gfxb::find_body("drawText");
   int32_t indent = ctx.mem.load<int32_t>(self + 0x14);
+  struct FontBack {  // P43B: the backend's font put back after a fitted draw
+    Gfx &g;
+    uint32_t f;
+    ~FontBack() { g.fonts[0] = f; }
+  } font_back{g, font};
+  // P43B (lang::wrap_whole, lang.h): the whole text in the current language before it is wrapped (each line drawn below is a part
+  // of it, never a key of the pack), in a smaller font of its face when the translation needs more lines than the English
+  if (lang::language() != lang::kEnglish && lang::wrap_whole()) {
+    const uint32_t tv = lang::redirect(ctx, text);
+    if (tv != text) {
+      font = wrap_fit_font(ctx, tm, font, text, tv, width, indent);
+      g.fonts[0] = font;
+      text = tv;
+    }
+  }
   uint32_t cur = text;
   for (;;) {
     uint32_t brk = 0;

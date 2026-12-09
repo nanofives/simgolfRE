@@ -101,6 +101,9 @@ int32_t route_hit(int32_t mode, int32_t x, int32_t y, int32_t count) {
 // (0x3b x 0x3d) and the label from kLandTextX, kLandTextW wide; the box covers both
 constexpr int32_t kLandButton = 11;
 constexpr int32_t kLandBallX = 0x12, kLandBallY = 8, kLandTextX = 0x52, kLandTextY = 0x10, kLandTextW = 0x6a;
+// P43B (lang::wrap_whole, a language other than English): the label from kLandTextX2 to the box's right edge kLandX1 (5 px more
+// than kLandTextW: the translation keeps one line in the face's smaller font); the ball's drawn disc ends near x 70, 9 px left of it
+constexpr int32_t kLandTextX2 = 0x4f, kLandTextW2 = 0xbe - 0x4f;
 constexpr int32_t kLandX0 = 0x10, kLandX1 = 0xbe, kLandY0 = 6, kLandY1 = 0x47;
 bool land_button_hit(Ctx &ctx, int32_t x, int32_t y) {
   return x >= kLandX0 && x < kLandX1 && y >= kLandY0 && y < kLandY1 && land_offer_credits(ctx) > 0;
@@ -401,7 +404,11 @@ struct MapDraw {
     gx("Widget_setQuad", {root, hover ? 0x80000136u : kBlack, 0xffffffffu, 2, 2});
     char b[64];
     std::snprintf(b, sizeof b, "Buy land (%d)", static_cast<int>(n));   // filled first: the pack's line is a %d pattern
-    with_text(lang::tr(b), [&](uint32_t s) { gx("drawTextLinesAt", {root, s, u32(kLandTextX), u32(kLandTextY), u32(kLandTextW)}); });
+    // P43B (lang::wrap_whole): the English label, translated by drawTextLinesAt, which keeps it on the English's one line (a
+    // smaller font of the face, in the box's full width); off = translated here and wrapped as it comes (the Spanish took two lines)
+    const bool wide = lang::wrap_whole() && lang::language() != lang::kEnglish;
+    const int32_t tx = wide ? kLandTextX2 : kLandTextX, tw = wide ? kLandTextW2 : kLandTextW;
+    with_text(lang::wrap_whole() ? std::string(b) : lang::tr(b), [&](uint32_t s) { gx("drawTextLinesAt", {root, s, u32(tx), u32(kLandTextY), u32(tw)}); });
   }
 };
 
