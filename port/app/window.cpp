@@ -440,6 +440,47 @@ intptr_t AppWindow::on_message(uint32_t msg, uintptr_t wp, intptr_t lp) {
       return 0;
     }
   }
+  // P37E (WindowOptions::on_goals_key / on_goals_cap): O shows / hides the course goals (hidden at the start); while they show, Page Up and
+  // Page Down step the budget cap up / down and U (round 2) restarts the spending count. mainLoop's key switch (tick.cpp sw_h1_key)
+  // has no case for 'u' (0x75) or 'U' (0x55) either. mainLoop's key switch has no case for 'o' (0x6f) or 'O' (0x4f); the taken keys never reach the game or the
+  // recording while it runs its frame body
+  if (opt_.on_goals_key) {
+    const auto down = [this](int vk) {
+      const int32_t s = opt_.key_state ? opt_.key_state(static_cast<uint32_t>(vk), false) : -1;
+      return s >= 0 ? (s & 0x8000) != 0 : (GetKeyState(vk) & 0x8000) != 0;
+    };
+    if (msg == WM_KEYDOWN && (wp == 'O' || wp == 'U' || wp == VK_PRIOR || wp == VK_NEXT)) {
+      if (goals_vk_ == wp) {   // auto-repeat of a taken key: the cap keys step again, O does nothing more
+        if (wp != 'O' && wp != 'U' && opt_.on_goals_cap) opt_.on_goals_cap(wp == VK_NEXT ? -1 : 1);
+        return 0;
+      }
+      if (!down(VK_SHIFT) && !down(VK_CONTROL) && !down(VK_MENU)) {
+        bool took = false;
+        if (wp == 'O') {
+          took = opt_.on_goals_key();
+        } else if (wp == 'U') {   // P43A round 2: the reset of the spending count, only while the goals show
+          if (opt_.goals_open && opt_.goals_open() && opt_.on_goals_reset) {
+            opt_.on_goals_reset();
+            took = true;
+          }
+        } else if (opt_.goals_open && opt_.goals_open() && opt_.on_goals_cap) {
+          opt_.on_goals_cap(wp == VK_NEXT ? -1 : 1);
+          took = true;
+        }
+        if (took) {
+          goals_vk_ = static_cast<uint32_t>(wp);
+          InvalidateRect(h, nullptr, FALSE);
+          return 0;
+        }
+      }
+    }
+    if (goals_vk_ == 'O' && msg == WM_CHAR && (wp == 'o' || wp == 'O')) return 0;
+    if (goals_vk_ == 'U' && msg == WM_CHAR && (wp == 'u' || wp == 'U')) return 0;
+    if (goals_vk_ && msg == WM_KEYUP && wp == goals_vk_) {
+      goals_vk_ = 0;
+      return 0;
+    }
+  }
   // P13B item 1: a double-click on the title bar maximizes (or restores) the window on its second press (WM_NCLBUTTONDBLCLK ->
   // SC_MAXIMIZE); the window then lies under the cursor, so that press's release arrives as a client WM_LBUTTONUP, which the
   // translator turns into the game's press handler: a click on whatever title-menu item was now under the cursor. A button-up

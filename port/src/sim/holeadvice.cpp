@@ -9,7 +9,9 @@
 #include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <map>
 #include <memory>
+#include <mutex>
 
 #include "commands_internal.h"
 #include "portsim/sim/bridge.h"     // P37C: world_to_screen, world_to_screen_exact, wide_view_margin_w2s
@@ -866,6 +868,192 @@ FixCost fix_cost(Ctx &ctx, int32_t hole, int32_t kind, uint32_t word, const FixT
   return c;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------
+// P37E: challenges (holeadvice.h, gfx.h)
+namespace {
+std::atomic<bool> g_goals_option{false}, g_goals_shown{false};
+std::atomic<int> g_goals_cap_steps{0};
+std::atomic<bool> g_goals_reset{false};   // P43A round 2: U pressed, applied by the next challenge_lines
+std::atomic<bool> g_hud_panel{false};     // P43A round 2: --overlay-panel
+std::mutex g_goals_mu;
+ChallengeLoad g_goals_load = nullptr;
+ChallengeSave g_goals_save = nullptr;
+std::string g_goals_key;
+bool g_goals_have = false;
+ChallengeRecord g_goals_rec;
+std::map<std::string, ChallengeRecord> g_goals_mem;   // the library's store (no app store installed)
+constexpr int32_t kCapStep = 50, kCapMin = 50, kCapMax = 5000;
+
+// rateCourseHoles' band test at difficulty d on the hole's recorded plays (n >= 10 judged)
+bool band_ok(const HoleAnalysis &a, int32_t d) {
+  const bool hard = ((6 - d) * a.n) / 3 + a.par * a.n < a.strokes;
+  const bool easy = a.strokes < a.par * a.n - ((3 - d) * a.n) / 6;
+  return !hard && !easy;
+}
+std::string hole_list(const std::vector<int32_t> &h) {   // at most 8 holes named, then "..."
+  std::string s;
+  for (size_t k = 0; k < h.size() && k < 8; ++k) s += (s.empty() ? "" : ", ") + std::to_string(h[k]);
+  if (h.size() > 8) s += ", ...";
+  return s;
+}
+}  // namespace
+
+void challenges_set(bool on) { g_goals_option.store(on); }
+bool challenges_option() { return g_goals_option.load(); }
+void challenges_set_shown(bool on) { g_goals_shown.store(on); }
+bool challenges_shown() { return g_goals_shown.load(); }
+bool challenges_toggle() {
+  const bool now = !g_goals_shown.load();
+  g_goals_shown.store(now);
+  return now;
+}
+bool challenges_active() { return g_goals_option.load() && g_goals_shown.load(); }
+void challenges_set_store(ChallengeLoad load, ChallengeSave save) {
+  std::lock_guard<std::mutex> g(g_goals_mu);
+  g_goals_load = load;
+  g_goals_save = save;
+  g_goals_have = false;
+  g_goals_key.clear();
+}
+void challenges_cap_step(int dir) { g_goals_cap_steps.fetch_add(dir < 0 ? -1 : 1); }
+void challenges_reset_spend() { g_goals_reset.store(true); }
+void hud_panel_set(bool on) { g_hud_panel.store(on); }
+bool hud_panel_on() { return g_hud_panel.load(); }
+
+// the course's own name (name pool slot 0, the name appendCourseTitle shows first); a course without one is keyed as
+// appendCourseTitle names it, by its location's text, plus the course slot g_courseIndex
+std::string challenge_course_key(Ctx &ctx) {
+  const int16_t off = G<int16_t>(ctx, GS(g_namePoolOffset));
+  if (off >= 0 && off < 0x1002) {
+    std::string s = vstr(ctx, GS(g_namePool) + static_cast<uint32_t>(off), static_cast<uint32_t>(0x1002 - off));
+    if (!s.empty()) return s;
+  }
+  const int32_t index = ctx.gs().g_courseIndex;
+  const int8_t site = (state_arr(ctx, &GameState::g_courseTable) + index).field(&CourseRecord::location_id).get();
+  const std::string place = vstr(ctx, (state_arr(ctx, &GameState::f_tab_locations_4c1e90) + int32_t(site)).field(&F_Location::text).va(), 32);
+  return place + "#" + std::to_string(index);
+}
+
+ChallengeStatus challenge_status(Ctx &ctx, const ChallengeRecord &rec) {
+  ChallengeStatus st;
+  ChallengeGoal &best = st.goal[0], &top = st.goal[1], &types = st.goal[2], &band = st.goal[3], &same = st.goal[4],
+                &budget = st.goal[5];
+  for (int32_t h = 1; h <= 18; ++h) {
+    const HoleAnalysis a = analyze_hole(ctx, h);
+    if (!a.open) continue;
+    ++st.open;
+    if (a.best100) ++best.have; else best.holes.push_back(h);
+    if (a.top18) ++top.have; else top.holes.push_back(h);
+    if (a.judged && band_ok(a, 2) && band_ok(a, 3)) ++band.have;
+    else if (a.judged) band.holes.push_back(h);
+    else ++st.judged_missing;
+    if (a.sameness == 0) ++same.have; else same.holes.push_back(h);
+    const int32_t spent = a.spent - (rec.has_base ? rec.base[h] : a.spent);
+    if (spent > 0) {
+      ++budget.need;
+      if (spent <= rec.cap) ++budget.have; else budget.holes.push_back(h);
+    }
+  }
+  best.need = top.need = band.need = same.need = st.open;
+  best.met = st.open > 0 && best.have == st.open;
+  top.met = st.open > 0 && top.have == st.open;
+  band.met = st.open > 0 && band.have == st.open;
+  same.met = st.open > 0 && same.have == st.open;
+  budget.met = budget.need > 0 && budget.have == budget.need;
+  st.types_mask = G<uint32_t>(ctx, GS(g_holeNoticeMask));
+  types.need = 7;
+  for (int32_t k = 1; k <= 7; ++k)
+    if (st.types_mask & (1u << k)) ++types.have; else types.holes.push_back(k);
+  types.met = types.have == 7;
+  return st;
+}
+
+std::vector<AdviceLine> challenge_lines(Ctx &ctx) {
+  std::vector<AdviceLine> v;
+  std::lock_guard<std::mutex> g(g_goals_mu);
+  std::string key = challenge_course_key(ctx);
+  if (key.empty()) key = "-";
+  bool dirty = false;
+  if (!g_goals_have || key != g_goals_key) {
+    g_goals_key = key;
+    g_goals_have = true;
+    g_goals_rec = ChallengeRecord();
+    bool found = false;
+    if (g_goals_load) {
+      found = g_goals_load(key, g_goals_rec);
+    } else {
+      const auto it = g_goals_mem.find(key);
+      if (it != g_goals_mem.end()) {
+        g_goals_rec = it->second;
+        found = true;
+      }
+    }
+    dirty = !found;
+  }
+  ChallengeRecord &rec = g_goals_rec;
+  if (g_goals_reset.exchange(false)) rec.has_base = false;   // P43A round 2: U restarts the count from the spending now
+  if (!rec.has_base) {   // the spend baseline: each hole's building spend now
+    for (int32_t h = 1; h <= 18; ++h) rec.base[h] = G<int32_t>(ctx, GS(g_holes) + static_cast<uint32_t>(h) * kRec + 0x1f0);
+    rec.has_base = true;
+    dirty = true;
+  }
+  if (const int steps = g_goals_cap_steps.exchange(0)) {
+    rec.cap = std::max(kCapMin, std::min(kCapMax, rec.cap + steps * kCapStep));
+    dirty = true;
+  }
+  const ChallengeStatus st = challenge_status(ctx, rec);
+  for (int k = 0; k < kChallengeGoals; ++k)
+    if (st.goal[k].met && !(rec.reached & (1u << k))) {
+      rec.reached |= 1u << k;
+      dirty = true;
+    }
+  if (dirty) {
+    if (g_goals_save) g_goals_save(key, rec);
+    else g_goals_mem[key] = rec;
+  }
+
+  v.push_back({lang::tr("Course goals (O: show / hide)"), kHead});
+  auto line = [&](int k, std::string s, const std::string &open_list, const char *open_word) {
+    const ChallengeGoal &goal = st.goal[k];
+    if (!goal.met && !open_list.empty()) s += fmt(open_word, open_list);
+    uint32_t col = kWhite;
+    if (goal.met) {
+      s += lang::tr(" - done");
+      col = kGood;
+    } else if (rec.reached & (1u << k)) {
+      s += lang::tr(" - reached before");
+      col = kWarn;
+    }
+    v.push_back({s, col});
+  };
+  const std::string open = std::to_string(st.open);
+  line(0, fmt("Best 100 on every hole: {1} of {2}", std::to_string(st.goal[0].have), open), hole_list(st.goal[0].holes), ", open: {1}");
+  line(1, fmt("Top 18 on every hole: {1} of {2}", std::to_string(st.goal[1].have), open), hole_list(st.goal[1].holes), ", open: {1}");
+  {
+    std::string miss;
+    for (int32_t k : st.goal[2].holes) miss += (miss.empty() ? "" : ", ") + lang::tr(kTypeName[k & 7]);
+    line(2, fmt("All seven hole types: {1} of 7", std::to_string(st.goal[2].have)), miss, ", missing: {1}");
+  }
+  {
+    std::string s = fmt("No hole too hard or too easy at Difficult and Impossible: {1} of {2}", std::to_string(st.goal[3].have), open);
+    std::string extra = hole_list(st.goal[3].holes);
+    if (!st.goal[3].met && st.judged_missing > 0)
+      s += fmt(" ({1} not judged yet)", std::to_string(st.judged_missing));
+    line(3, s, extra, ", off the band: {1}");
+  }
+  line(4, fmt("No sameness: {1} of {2} holes", std::to_string(st.goal[4].have), open), hole_list(st.goal[4].holes), ", alike: {1}");
+  if (st.goal[5].need == 0)
+    line(5, fmt("Budget cap {1} per rebuilt hole: no hole rebuilt yet", money(rec.cap)), "", "");
+  else
+    line(5, fmt("Budget cap {1} per rebuilt hole: {2} of {3} within", money(rec.cap), std::to_string(st.goal[5].have),
+                std::to_string(st.goal[5].need)),
+         hole_list(st.goal[5].holes), ", over: {1}");
+  int reached = 0;
+  for (int k = 0; k < kChallengeGoals; ++k) reached += (rec.reached >> k) & 1u;
+  v.push_back({fmt("Reached: {1} of 6   Page Up / Page Down: budget cap   U: restart the spending count", std::to_string(reached)), kGrey});
+  return v;
+}
+
 namespace {
 // ---- test entries (port/test/test_p37_hole_advice.py) ----
 // holeAdvice.analyze(hole, out): 32 dwords at out: open, par, n, strokes, judged, too_hard, too_easy, has_delta x3, delta x3,
@@ -996,6 +1184,68 @@ void a_fc_option(Ctx &, const uint32_t *a, Ret &r) {
   r.set_i32(fix_costs_on() ? 1 : 0);
   fix_costs_set(a[0] != 0);
 }
+// ---- P37E test entries (port/test/test_p37e_challenges.py) ----
+// challenges.status(out): per goal met, have, need (18 dwords), then open, judged_missing, types_mask; the record in use is the
+// course's current one (as challenge_lines keeps it) or, before any page, a fresh one
+void a_ch_status(Ctx &c, const uint32_t *a, Ret &) {
+  ChallengeRecord rec;
+  {
+    std::lock_guard<std::mutex> g(g_goals_mu);
+    if (g_goals_have) rec = g_goals_rec;
+  }
+  const ChallengeStatus st = challenge_status(c, rec);
+  uint32_t k = 0;
+  for (int i = 0; i < kChallengeGoals; ++i) {
+    c.mem.store<int32_t>(a[0] + 4 * k++, st.goal[i].met ? 1 : 0);
+    c.mem.store<int32_t>(a[0] + 4 * k++, st.goal[i].have);
+    c.mem.store<int32_t>(a[0] + 4 * k++, st.goal[i].need);
+  }
+  c.mem.store<int32_t>(a[0] + 4 * k++, st.open);
+  c.mem.store<int32_t>(a[0] + 4 * k++, st.judged_missing);
+  c.mem.store<uint32_t>(a[0] + 4 * k++, st.types_mask);
+}
+// challenges.lines(out, cap): the page's lines joined by '\n'; returns the length
+void a_ch_lines(Ctx &c, const uint32_t *a, Ret &r) {
+  std::string s;
+  for (const AdviceLine &l : challenge_lines(c)) s += l.text + "\n";
+  if (a[1] == 0) return;
+  const size_t n = std::min<size_t>(s.size(), a[1] - 1);
+  for (size_t i = 0; i < n; ++i) c.mem.store<uint8_t>(a[0] + static_cast<uint32_t>(i), static_cast<uint8_t>(s[i]));
+  c.mem.store<uint8_t>(a[0] + static_cast<uint32_t>(n), 0);
+  r.set_u32(static_cast<uint32_t>(n));
+}
+// challenges.option(on, shown): sets the option and the toggle; returns the previous option | shown << 1
+void a_ch_option(Ctx &, const uint32_t *a, Ret &r) {
+  r.set_i32((challenges_option() ? 1 : 0) | (challenges_shown() ? 2 : 0));
+  challenges_set(a[0] != 0);
+  challenges_set_shown(a[1] != 0);
+}
+// challenges.reset(): forgets the in-memory records and the course in use (test isolation); challenges.capStep(dir)
+void a_ch_reset(Ctx &, const uint32_t *, Ret &) {
+  std::lock_guard<std::mutex> g(g_goals_mu);
+  g_goals_mem.clear();
+  g_goals_have = false;
+  g_goals_key.clear();
+  g_goals_cap_steps.store(0);
+  g_goals_reset.store(false);
+}
+void a_ch_cap(Ctx &, const uint32_t *a, Ret &) { challenges_cap_step(static_cast<int32_t>(a[0])); }
+// challenges.resetSpend(): U on the goals page (applied by the next challenges.lines)
+void a_ch_reset_spend(Ctx &, const uint32_t *, Ret &) { challenges_reset_spend(); }
+// challenges.panel(on): sets the overlay panel option (gfx.h hud_panel_set); returns the previous value
+void a_ch_panel(Ctx &, const uint32_t *a, Ret &r) {
+  r.set_i32(hud_panel_on() ? 1 : 0);
+  hud_panel_set(a[0] != 0);
+}
+// challenges.record(out): the course's record in use: has, cap, reached, has_base, base[1..18] (22 dwords)
+void a_ch_record(Ctx &c, const uint32_t *a, Ret &) {
+  std::lock_guard<std::mutex> g(g_goals_mu);
+  c.mem.store<int32_t>(a[0], g_goals_have ? 1 : 0);
+  c.mem.store<int32_t>(a[0] + 4, g_goals_rec.cap);
+  c.mem.store<uint32_t>(a[0] + 8, g_goals_rec.reached);
+  c.mem.store<int32_t>(a[0] + 12, g_goals_rec.has_base ? 1 : 0);
+  for (uint32_t h = 1; h <= 18; ++h) c.mem.store<int32_t>(a[0] + 12 + 4 * h, g_goals_rec.base[h]);
+}
 int g_negctl_holeadvice = 0;
 const FuncDef kFuncs[] = {
     {"fixCost.paint", "default", "int", 3, 0, a_fc_paint, &g_negctl_holeadvice},
@@ -1004,6 +1254,14 @@ const FuncDef kFuncs[] = {
     {"fixCost.wage", "default", "int", 1, 0, a_fc_wage, &g_negctl_holeadvice},
     {"fixCost.fix", "default", "int", 5, 0, a_fc_fix, &g_negctl_holeadvice},
     {"fixCost.option", "default", "int", 1, 0, a_fc_option, &g_negctl_holeadvice},
+    {"challenges.status", "default", "void", 1, 0, a_ch_status, &g_negctl_holeadvice},
+    {"challenges.lines", "default", "int", 2, 0, a_ch_lines, &g_negctl_holeadvice},
+    {"challenges.option", "default", "int", 2, 0, a_ch_option, &g_negctl_holeadvice},
+    {"challenges.reset", "default", "void", 0, 0, a_ch_reset, &g_negctl_holeadvice},
+    {"challenges.capStep", "default", "void", 1, 0, a_ch_cap, &g_negctl_holeadvice},
+    {"challenges.resetSpend", "default", "void", 0, 0, a_ch_reset_spend, &g_negctl_holeadvice},
+    {"challenges.panel", "default", "int", 1, 0, a_ch_panel, &g_negctl_holeadvice},
+    {"challenges.record", "default", "void", 1, 0, a_ch_record, &g_negctl_holeadvice},
     {"problemSpots.select", "default", "int", 3, 0, a_spots_select, &g_negctl_holeadvice},
     {"problemSpots.hole", "default", "int", 0, 0, a_spots_hole, &g_negctl_holeadvice},
     {"problemSpots.tileHole", "default", "int", 2, 0, a_spots_tile_hole, &g_negctl_holeadvice},

@@ -155,6 +155,14 @@
 //   for it: terrain painted over the tiles the suggestion names (for a lie complaint the hole's tiles of that terrain where balls
 //   came to rest, P37C's data), a tile of terrain, a path tile, the Snack Bar's table price, a groundskeeper's or marshal's wage
 //   (gfx.h fix_costs_set; holeadvice.h fix_cost; drawing only)
+//   P37E: --challenges on|off (default on; SG_APP_P37=off: off) the O key shows / hides the course goals in play (every hole in Best
+//   100, every hole in Top 18, the seven hole types, no hole too hard or too easy at Difficult and Impossible, no sameness, a
+//   budget cap per rebuilt hole; Page Up / Page Down step the cap while the goals show); hidden at the start and after every load. The goals
+//   reached, the cap and each hole's spend baseline are kept per course in <data>\settings.ini (`challenge=` lines), never in the
+//   .sve (gfx.h challenges_set; holeadvice.h challenge_lines; drawing only). Round 2 (P43A): U while the goals show restarts the
+//   course's spending count (the baseline becomes the spending now).
+//   P43A round 2: --overlay-panel on|off (default on; SG_APP_P37=off: off) the problem spots' legend and the goals page on one framed
+//   panel in the Hole Stats look (lavender frame, a dark slate box) instead of a dark bar per line (gfx.h hud_panel_set; drawing only)
 //   P40: --ui-pilot off|game|slate (default off; `on` = game) the Hole Stats screen's frame, title plate, pills, value boxes,
 //   connectors, score ovals, comment box and close button drawn as vector shapes (gfx_ui.h) instead of the HoleSTAT / OkStates art;
 //   with --text-res native the presenter draws them again at the window's resolution. game = the colours measured from the art,
@@ -739,6 +747,8 @@ struct Options {
   bool problem_spots = true;       // P37C: --problem-spots on|off (SG_APP_P37=off: off)
   bool lang_wrap = true;           // P43B: --lang-wrap on|off
   bool fix_costs = true;           // P37D: --fix-costs on|off (SG_APP_P37=off: off)
+  bool challenges = true;          // P37E: --challenges on|off (SG_APP_P37=off: off)
+  bool overlay_panel = true;       // P43A round 2: --overlay-panel on|off (SG_APP_P37=off: off)
   int ui_pilot = 0;                // P40: the theme's index (gfx_ui.h ui_theme_index; 0 = off), resolved from ui_theme_name
   std::string ui_theme_name = "game";  // P40B: --ui-theme off|game|slate|<name> (alias --ui-pilot; on = game); default game
                                        // (Mariano 2026-11-21), off under SG_APP_P40=off (port/test/conftest.py)
@@ -1775,6 +1785,72 @@ struct LiveOut {
   int64_t terrain_calls = -1, terrain_passes = -1;  // S7.5: LiveTerrain's logged Terrain calls and draw passes (-1: headless)
 };
 
+// P37E (gfx.h ChallengeRecord): the goals' record per course in the app's settings file (<data>\settings.ini, LangUi::settings), one
+// line per course: `challenge=<course name>|<cap>|<goal bits reached>|<spend of holes 1..18, comma-separated>`; every other line
+// is kept. Called on the sim thread only when a record is first made or changes.
+std::string goals_clean(std::string s) {
+  for (char &ch : s)
+    if (ch == '|' || ch == '\r' || ch == '\n') ch = '_';
+  return s;
+}
+std::vector<std::string> goals_lines() {
+  std::vector<std::string> v;
+  std::ifstream f(lang_ui().settings, std::ios::binary);
+  for (std::string l; std::getline(f, l);) {
+    while (!l.empty() && (l.back() == '\r' || l.back() == '\n')) l.pop_back();
+    v.push_back(l);
+  }
+  return v;
+}
+std::vector<std::string> goals_split(const std::string &s, char sep) {
+  std::vector<std::string> f;
+  size_t at = 0;
+  for (size_t k; (k = s.find(sep, at)) != std::string::npos; at = k + 1) f.push_back(s.substr(at, k - at));
+  f.push_back(s.substr(at));
+  return f;
+}
+bool goals_load(const std::string &course, portsim::ChallengeRecord &out) {
+  if (lang_ui().settings.empty()) return false;
+  const std::string head = "challenge=" + goals_clean(course) + "|";
+  for (const std::string &l : goals_lines()) {
+    if (l.rfind(head, 0) != 0) continue;
+    const std::vector<std::string> f = goals_split(l.substr(head.size()), '|');
+    if (f.size() < 3) return false;
+    portsim::ChallengeRecord r;
+    r.cap = std::atoi(f[0].c_str());
+    if (r.cap < 50 || r.cap > 5000) r.cap = 100;
+    r.reached = static_cast<uint32_t>(std::strtoul(f[1].c_str(), nullptr, 10));
+    const std::vector<std::string> b = goals_split(f[2], ',');
+    r.has_base = b.size() == 18;
+    for (size_t h = 0; r.has_base && h < 18; ++h) r.base[h + 1] = std::atoi(b[h].c_str());
+    out = r;
+    return true;
+  }
+  return false;
+}
+void goals_save(const std::string &course, const portsim::ChallengeRecord &rec) {
+  if (lang_ui().settings.empty()) return;
+  const std::string head = "challenge=" + goals_clean(course) + "|";
+  std::string line = head + std::to_string(rec.cap) + "|" + std::to_string(rec.reached) + "|";
+  for (int h = 1; h <= 18; ++h) line += (h > 1 ? "," : "") + std::to_string(rec.base[h]);
+  std::vector<std::string> v;
+  bool put = false;
+  for (const std::string &l : goals_lines()) {
+    if (l.rfind(head, 0) == 0) {
+      if (put) continue;
+      v.push_back(line);
+      put = true;
+    } else {
+      v.push_back(l);
+    }
+  }
+  if (!put) v.push_back(line);
+  std::error_code ec;
+  fs::create_directories(fs::path(lang_ui().settings).parent_path(), ec);
+  std::ofstream f(lang_ui().settings, std::ios::binary | std::ios::trunc);
+  for (const std::string &l : v) f << l << "\r\n";
+}
+
 // The sim thread of a live session: the start present_trace makes (the exe's initialised data at its .data address, the
 // install's files through the saves overlay, GDI text, the gfx backend), then LiveSession::run until the session ends.
 LiveOut live_run(const Options &o, AppFiles &files, LiveSession &session, const fs::path &rec) {
@@ -1832,6 +1908,9 @@ LiveOut live_run(const Options &o, AppFiles &files, LiveSession &session, const 
   portsim::lang::set_wrap_whole(o.lang_wrap);  // P43B: wrapped text blocks translated whole (lang.h; drawing only)
   portsim::problem_spots_set(o.problem_spots);  // P37C: the selected hole's problem spots on the course view (gfx.h; drawing only)
   portsim::fix_costs_set(o.fix_costs);  // P37D: the advisor's suggestions with their price (gfx.h; drawing only)
+  portsim::challenges_set(o.challenges);  // P37E: the course goals page, key O (gfx.h; drawing only)
+  if (o.challenges) portsim::challenges_set_store(goals_load, goals_save);  // P37E: the goals' records in settings.ini
+  portsim::hud_panel_set(o.overlay_panel);  // P43A round 2: the legend and the goals on one framed panel (gfx.h; drawing only)
   // P39C2 development (Mariano's pick of the fill's intensity): SG_P39C2_FILL=<0..100> sets the fill's opacity in percent
   if (const char *fa = std::getenv("SG_P39C2_FILL")) portsim::green_fill_set_alpha(std::atoi(fa));
   if (o.photo_banner) portsim::gfx_set_photo_banner(*ctx, true);  // P32A item 9: the pending photo's banner (gfx.h; drawing only)
@@ -2090,6 +2169,17 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
       portsim::problem_spots_toggle();
       return true;
     };
+  if (o.challenges) {  // P37E: O shows / hides the course goals in the frame body (no case of mainLoop's key switch takes it); Page Up /
+    // Page Down step the budget cap while they show
+    wo.on_goals_key = [&session]() {
+      if (!session.in_frame_body() || session.at_title()) return false;
+      portsim::challenges_toggle();
+      return true;
+    };
+    wo.goals_open = [&session]() { return portsim::challenges_active() && session.in_frame_body() && !session.at_title(); };
+    wo.on_goals_cap = [](int dir) { portsim::challenges_cap_step(dir); };
+    wo.on_goals_reset = []() { portsim::challenges_reset_spend(); };  // P43A round 2: U
+  }
   if (lang_ui().available.load())  // P24D: the title menu's language selector takes its own clicks (lang_ui.h)
     wo.on_mouse = [&session](uint32_t msg, int32_t x, int32_t y) { return session.at_title() && lang_ui().mouse(msg, x, y); };
   // P27C fix 2 (window thread: the presenter's frame); negative control --negctl p27c-band-clicks: the side bands answer as before
@@ -2789,6 +2879,8 @@ int run_live_window(const Options &o, AppFiles &files, const fs::path &rec) {
        std::to_string(portsim::problem_spots_shown() ? 1 : 0) + "}";  // P37C
   s += ",\"p43b\":{\"lang_wrap\":" + std::to_string(o.lang_wrap ? 1 : 0) + "}";  // P43B
   s += ",\"p37d\":{\"fix_costs\":" + std::to_string(o.fix_costs ? 1 : 0) + "}";  // P37D
+  s += ",\"p37e\":{\"challenges\":" + std::to_string(o.challenges ? 1 : 0) + ",\"shown\":" +
+       std::to_string(portsim::challenges_shown() ? 1 : 0) + ",\"overlay_panel\":" + std::to_string(o.overlay_panel ? 1 : 0) + "}";  // P37E, P43A r2
   s += ",\"p40\":{\"ui_pilot\":" + std::to_string(o.ui_pilot) + ",\"ui_theme\":\"" + o.ui_theme_name + "\"}";  // P40, P40B
   s += ",\"p39c\":{\"green_highlight\":" + std::to_string(o.green_highlight ? 1 : 0) + "}";  // P39C
   s += ",\"p33a\":{\"speed_button\":" + std::to_string(o.speed_button ? 1 : 0) + ",\"game_speed\":" + std::to_string(o.game_speed) +
@@ -4261,6 +4353,16 @@ bool parse(int argc, char **argv, Options &o) {
       o.fix_costs = v == "on";
       continue;
     }
+    if (a == "--challenges") {  // P37E (before the chain too)
+      if (!val(v) || (v != "on" && v != "off")) return false;
+      o.challenges = v == "on";
+      continue;
+    }
+    if (a == "--overlay-panel") {  // P43A round 2 (before the chain too)
+      if (!val(v) || (v != "on" && v != "off")) return false;
+      o.overlay_panel = v == "on";
+      continue;
+    }
     if (a == "--edge-backdrop") {  // P35D fix 2 (before the chain too)
       if (!val(v) || (v != "on" && v != "off")) return false;
       o.edge_backdrop = v == "on";
@@ -4893,7 +4995,7 @@ int main(int argc, char **argv) {
   if (const char *ep = std::getenv("SG_APP_P36"))  // P36: the eighteenth play-test's app changes off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.hole_jump = o.wait_reasons = false;  // P36A, P36B part 2
   if (const char *ep = std::getenv("SG_APP_P37"))  // P37: the hole advisor off (port/test/conftest.py); flags win
-    if (!std::strcmp(ep, "off")) o.hole_advice = o.problem_spots = o.fix_costs = false;  // P37A, P37C, P37D
+    if (!std::strcmp(ep, "off")) o.hole_advice = o.problem_spots = o.fix_costs = o.challenges = o.overlay_panel = false;  // P37A, P37C, P37D, P37E, P43A r2
   if (const char *ep = std::getenv("SG_APP_P39"))  // P39: the course building and play features off (port/test/conftest.py); flags win
     if (!std::strcmp(ep, "off")) o.green_highlight = false;  // P39C
   if (const char *ep = std::getenv("SG_APP_P40"))  // P40B: the vector UI theme off (port/test/conftest.py); flags win

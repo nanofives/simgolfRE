@@ -132,4 +132,28 @@ struct FixCost {
 };
 FixCost fix_cost(Ctx &ctx, int32_t hole, int32_t kind, uint32_t word, const FixTiles &ft);
 
+// ---- P37E: challenges (app option --challenges, key O; plan section P37E) ----
+// Six course goals with their progress, read from the same analysis (analyze_hole): every hole in Best 100, every hole in Top 18,
+// the seven hole types announced, no hole too hard or too easy at Difficult and at Impossible (the band test of rateCourseHoles
+// with d = 2 and d = 3 on the hole's recorded plays), no sameness (every hole's counter 0), and a budget cap per rebuilt hole (the
+// hole's building spend +0x1f0 since the goals were first opened on this course, against the cap). The player's record (cap, the
+// goals reached once, the spend baseline) lives in the app's settings (settings.ini, never the .sve) through a store the app
+// installs; without one (the library) it is kept in memory. Drawing only: the GameState is never written.
+// The option, the toggle, the record and its store are declared in portsim/sim/gfx.h.
+constexpr int32_t kChallengeGoals = 6;
+std::string challenge_course_key(Ctx &ctx);   // the course name (name pool slot 0), else "<location>#<g_courseIndex>"
+struct ChallengeGoal {
+  bool met = false;
+  int32_t have = 0, need = 0;
+  std::vector<int32_t> holes;   // the holes that keep the goal open (or, goal 6, the rebuilt holes over the cap)
+};
+struct ChallengeStatus {
+  ChallengeGoal goal[kChallengeGoals];
+  int32_t open = 0, judged_missing = 0;
+  uint32_t types_mask = 0;
+};
+ChallengeStatus challenge_status(Ctx &ctx, const ChallengeRecord &rec);
+// the page's lines (title, one per goal, the footer); updates the course's record (baseline on first sight, goals reached)
+std::vector<AdviceLine> challenge_lines(Ctx &ctx);
+
 }  // namespace portsim

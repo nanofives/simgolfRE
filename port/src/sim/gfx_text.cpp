@@ -50,6 +50,7 @@
 #endif
 #include "portsim/sim/gfx_text.h"
 #include "portsim/sim/gfx_ui.h"  // P40B: the advisor panel as a UI scene
+#include "portsim/sim/perf.h"    // P43A round 2: perf_now_ns (hud_panel development timing)
 
 #include <algorithm>
 #include <array>
@@ -1503,6 +1504,34 @@ void photo_banner_tip(Gfx &g, Ctx &ctx, int32_t x, int32_t y) {
   backdrop(g, ctx, lang::tr("Taking a photo for the bulletin board"), x, y);
 }
 
+namespace {
+// P43C (log/roadmap/P43/P43C_notes.md section 3): the legend is drawn every game frame, and with_saved_state allocated and
+// zero-filled a new GameState-sized buffer (3.5 MB) each time. Here the save goes into one buffer kept per thread (the same two
+// copies, the same restore, also on an exception); not re-entered (the draw calls never reach spots_legend). SG_APP_P43C=off:
+// with_saved_state, as before. (P43A round 2: moved out of spots_legend unchanged, so hud_panel's text uses it too.)
+template <class F> void legend_saved(Ctx &ctx, F &&draw) {
+  static const bool reuse = [] {
+    const char *e = std::getenv("SG_APP_P43C");
+    return !(e && std::strcmp(e, "off") == 0);
+  }();
+  if (!reuse) {
+    with_saved_state(ctx, draw);
+  } else {
+    thread_local std::vector<uint8_t> saved;
+    if (saved.size() != sizeof(GameState)) saved.resize(sizeof(GameState));
+    GameState &gs = ctx.gs();
+    std::memcpy(saved.data(), &gs, sizeof(GameState));
+    try {
+      draw();
+    } catch (...) {
+      std::memcpy(&gs, saved.data(), sizeof(GameState));
+      throw;
+    }
+    std::memcpy(&gs, saved.data(), sizeof(GameState));
+  }
+}
+}  // namespace
+
 // P37C (gfx_text.h spots_legend): drawPanelBackdrop's look line by line (its bar: drawMapLine(x - 3 n, y, x + 3 n, y, 0x80000000,
 // 10, 5) with n the text's bytes; its text centred at y - 5 in the palette tip's font g_fontRef_519fd8), each line's text in its
 // own colour word; the bars' half width is held inside the 800 frame as drawPanelBackdrop holds it. Drawing only.
@@ -1525,29 +1554,7 @@ void spots_legend(Gfx &g, Ctx &ctx, const std::vector<std::pair<std::string, uin
       call(g, ctx, "drawCenteredText", {buf, u(cx), u(yk - 5), lines[k].second});
     }
   };
-  // P43C (log/roadmap/P43/P43C_notes.md section 3): the legend is drawn every game frame, and with_saved_state allocated and
-  // zero-filled a new GameState-sized buffer (3.5 MB) each time. Here the save goes into one buffer kept per thread (the same two
-  // copies, the same restore, also on an exception); not re-entered (the draw calls never reach spots_legend). SG_APP_P43C=off:
-  // with_saved_state, as before.
-  static const bool reuse = [] {
-    const char *e = std::getenv("SG_APP_P43C");
-    return !(e && std::strcmp(e, "off") == 0);
-  }();
-  if (!reuse) {
-    with_saved_state(ctx, draw);
-  } else {
-    thread_local std::vector<uint8_t> saved;
-    if (saved.size() != sizeof(GameState)) saved.resize(sizeof(GameState));
-    GameState &gs = ctx.gs();
-    std::memcpy(saved.data(), &gs, sizeof(GameState));
-    try {
-      draw();
-    } catch (...) {
-      std::memcpy(&gs, saved.data(), sizeof(GameState));
-      throw;
-    }
-    std::memcpy(&gs, saved.data(), sizeof(GameState));
-  }
+  legend_saved(ctx, draw);
   std::memcpy(g.fonts, keep_fonts, sizeof keep_fonts);
 }
 
@@ -1940,6 +1947,104 @@ void advice_panel(Gfx &g, Ctx &ctx, const std::vector<std::pair<std::string, uin
       text(s, tx0 + base + cx + sw / 2, ty0 + row * slot, on_cream(lines[static_cast<size_t>(k)].second));
     }
   }
+  std::memcpy(g.fonts, keep_fonts, sizeof keep_fonts);
+}
+
+// P43A round 2 (gfx_text.h hud_panel; Mariano 2026-12-09: the goals and the legend unreadable over bright grass): the lines on one
+// framed panel in the Hole Stats look of advice_panel (its lavender frame, one-pixel outline and rim, rounded corners), the body
+// a dark slate box (opaque: no terrain pixel is carried by the HUD layer) so the lines keep their colours. Width: each line measured
+// in its font (Font::textWidth through the text provider; 6 a byte without one, drawPanelBackdrop's rule), the widest plus a margin,
+// centred on x and held inside 800-space columns 0x68..0x2b8 (clear of the wide HUD's corner panels and of the 4:3 frame's course
+// badge column). Rows 12 apart from y as spots_legend's. The frame is a UI scene with a theme on (drawn again at the window's
+// resolution), else pixel boxes. One GameState save for the measuring and all the text (legend_saved, P43C's reused buffer).
+// Drawing only.
+void hud_panel(Gfx &g, Ctx &ctx, const std::vector<std::pair<std::string, uint32_t>> &lines, int32_t x, int32_t y) {
+  if (lines.empty()) return;
+  g.ensure_root(ctx);
+  Surface16 &r = g.root;
+  if (r.w < 800 || r.h < 600) return;
+  uint32_t keep_fonts[4];
+  std::memcpy(keep_fonts, g.fonts, sizeof keep_fonts);
+  const uint32_t font = state_va(ctx, &GameState::g_fontRef_519fd8);
+  if (ctx.mem.load<uint32_t>(font + 4) != 0) g.fonts[0] = font;
+  g.fonts[1] = g.fonts[2] = g.fonts[3] = 0;
+  constexpr int32_t kMargin = 10, kFrame = 4, kLeft = 0x68, kRight = 0x2b8;
+  const int32_t n = static_cast<int32_t>(lines.size());
+  TextMetrics *tm = text_metrics(ctx);
+  static FILE *const dev_log = std::getenv("SG_P37C_LOG") ? std::fopen(std::getenv("SG_P37C_LOG"), "a") : nullptr;
+  const int64_t t0 = dev_log ? perf_now_ns() : 0;
+  auto draw = [&]() {
+    const uint32_t buf = state_va(ctx, &GameState::g_textBuffer);
+    int32_t half = 0;
+    for (const auto &l : lines) {
+      int32_t wpx = mul32(static_cast<int32_t>(l.first.size()), 6);
+      if (tm && !l.first.empty()) {
+        put_str(ctx, buf, l.first);
+        int32_t m = 0;
+        if (tm->glyph_width(ctx, font, buf, static_cast<int32_t>(l.first.size()), m)) wpx = m;
+      }
+      half = std::max(half, (wpx + 1) / 2);
+    }
+    half = std::min(half, (kRight - kLeft) / 2 - kMargin - kFrame);
+    const int32_t cx = std::max(kLeft + kFrame + kMargin + half, std::min(x, kRight - kFrame - kMargin - half));
+    const int32_t bx0 = cx - half - kMargin, bx1 = cx + half + kMargin, by0 = y - 13, by1 = y + 12 * (n - 1) + 6;
+    const int32_t fx0 = bx0 - kFrame, fx1 = bx1 + kFrame, fy0 = by0 - kFrame, fy1 = by1 + kFrame;
+    const int64_t t_measured = dev_log ? perf_now_ns() : 0;
+    if (const int32_t th = gfx_ui_pilot(ctx)) {
+      const UiTheme &t = ui_theme(th);
+      auto rr = [](float a0, float b0, float a1, float b1, float rad) {
+        UiPrim q;
+        q.kind = kUiRRect;
+        q.x0 = a0;
+        q.y0 = b0;
+        q.x1 = a1;
+        q.y1 = b1;
+        for (int k = 0; k < 4; ++k) q.rx[k] = q.ry[k] = rad;
+        return q;
+      };
+      UiScene sc;
+      UiElem fr;
+      fr.fill_top = fr.fill_bot = t.frame;
+      fr.bevel_w = t.frame_bevel;
+      fr.bevel_light = t.frame_light;
+      fr.bevel_dark = t.frame_dark;
+      fr.prims = {rr(static_cast<float>(fx0), static_cast<float>(fy0), static_cast<float>(fx1), static_cast<float>(fy1), 8.f)};
+      sc.elems.push_back(fr);
+      UiElem bx;
+      bx.fill_top = bx.fill_bot = UiRgba{36.f, 40.f, 66.f, 1.f};
+      bx.outline = UiRgba{20.f, 22.f, 40.f, 1.f};
+      bx.outline_w = 1.f;
+      bx.bevel_w = 2.f;
+      bx.bevel_dark = 0.12f;
+      bx.inset = 1;
+      bx.prims = {rr(static_cast<float>(bx0), static_cast<float>(by0), static_cast<float>(bx1), static_cast<float>(by1), 5.f)};
+      sc.elems.push_back(bx);
+      ui_draw_scene_kept(g, ctx, sc);
+    } else {
+      Px p{r};
+      p.box(fx0, fy0, fx1, fy1, 8, kLav, kOutline, kLavRim, true);
+      p.box(bx0, by0, bx1, by1, 5, rgb(36, 40, 66), rgb(20, 22, 40), rgb(36, 40, 66), false);
+    }
+    const int64_t t_panel = dev_log ? perf_now_ns() : 0;
+    for (int32_t k = 0; k < n; ++k) {
+      if (lines[static_cast<size_t>(k)].first.empty()) continue;
+      put_str(ctx, buf, lines[static_cast<size_t>(k)].first);
+      call(g, ctx, "drawCenteredText", {buf, u(cx), u(y + 12 * k - 5), lines[static_cast<size_t>(k)].second});
+    }
+    if (dev_log) {   // development (SG_P37C_LOG): measure / panel / text time, means every 60 calls
+      static int64_t sm = 0, sp = 0, st = 0, k = 0;
+      const int64_t now = perf_now_ns();
+      sm += t_measured - t0;
+      sp += t_panel - t_measured;
+      st += now - t_panel;
+      if (++k % 60 == 0) {
+        std::fprintf(dev_log, "hud_panel calls %lld measure_us %.1f panel_us %.1f text_us %.1f\n", (long long)k, sm / 1000.0 / k,
+                     sp / 1000.0 / k, st / 1000.0 / k);
+        std::fflush(dev_log);
+      }
+    }
+  };
+  legend_saved(ctx, draw);
   std::memcpy(g.fonts, keep_fonts, sizeof keep_fonts);
 }
 

@@ -6848,6 +6848,19 @@ int Ph_00418bc7(u32 F) {
     P6_Panels(F);       // ML+0xa1ba..ML+0xa37e
     P6_PauseLabel(F);   // ML+0xa37e..ML+0xa3f4
     if (gfx_photo_banner(ctx)) gfx_drop(ctx, "photo.banner", nullptr, 0);  // P32A item 9 (gfx.h gfx_set_photo_banner): drawing only, outside the panels' layers (centred)
+    if (challenges_active()) {  // P37E (holeadvice.h challenge_lines): the goals page, drawing only (centred)
+        static FILE *const dev_log = std::getenv("SG_P37C_LOG") ? std::fopen(std::getenv("SG_P37C_LOG"), "a") : nullptr;
+        const int64_t t0 = dev_log ? perf_now_ns() : 0;
+        gfx_drop(ctx, "p37.goals", nullptr, 0);
+        if (dev_log) {   // development (P43A round 2, SG_P37C_LOG as P37C's legend timing): the goals drop's time every 60 frames
+            static int64_t sum = 0, k = 0;
+            sum += perf_now_ns() - t0;
+            if (++k % 60 == 0) {
+                std::fprintf(dev_log, "goals frames %lld us %.1f\n", (long long)k, sum / 1000.0 / k);
+                std::fflush(dev_log);
+            }
+        }
+    }
     if (problem_spots_active()) {  // P37C (holeadvice.h): the problem spots' legend, drawing only, outside the panels' layers (centred)
         static FILE *const dev_log = std::getenv("SG_P37C_LOG") ? std::fopen(std::getenv("SG_P37C_LOG"), "a") : nullptr;
         const int64_t t0 = dev_log ? perf_now_ns() : 0;

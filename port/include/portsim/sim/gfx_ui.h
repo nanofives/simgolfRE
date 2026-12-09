@@ -179,6 +179,8 @@ bool ui_cell_scene(const uint8_t *colour, const uint16_t *pal, const uint8_t *ma
                    UiScene &out, std::vector<uint8_t> &keep, bool border_only = false);
 class Gfx;
 void ui_draw_scene(Gfx &g, Ctx &ctx, const UiScene &s);
+// P43A round 2: the same, its scale-1 render kept per scene (the last four per thread) for a panel drawn every game frame
+void ui_draw_scene_kept(Gfx &g, Ctx &ctx, const UiScene &s);
 // P41: a uivec scene's run text (gfx_uivec.h uv_run_text) drawn into the root and kept as a UI run; false for another text
 bool ui_draw_uvec(Gfx &g, Ctx &ctx, const std::string &text);
 // P41W (gfx_uvwide.h): a full-screen Surface_blit3 (args as the body's) of a wide screen's background image onto the root drawn as

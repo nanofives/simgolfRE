@@ -1200,6 +1200,57 @@ void draw_scene(Gfx &g, Ctx &ctx, const UiScene &s) {
   gfxb::text_run_end(g, ctx, ts, r.px.data(), r.w, r.h, 0, 0, clip, 0, ui_encode(s), 0, 0, 0, 0, &f);
 }
 
+// P43A round 2 (gfx_ui.h ui_draw_scene_kept): draw_scene with the scale-1 render kept per scene (keyed by its encoding, the last
+// four scenes per thread), for a panel drawn every game frame (gfx_text.cpp hud_panel): the same pixels and the same UI run as
+// draw_scene, without rendering the distance fields again while the panel stays the same
+void draw_scene_kept(Gfx &g, Ctx &ctx, const UiScene &s) {
+  g.ensure_root(ctx);
+  Surface16 &r = g.root;
+  float fx0, fy0, fx1, fy1;
+  ui_bounds(s, fx0, fy0, fx1, fy1);
+  const int32_t x0 = std::max(0, static_cast<int32_t>(std::floor(fx0))), y0 = std::max(0, static_cast<int32_t>(std::floor(fy0)));
+  const int32_t x1 = std::min(r.w, static_cast<int32_t>(std::ceil(fx1))), y1 = std::min(r.h, static_cast<int32_t>(std::ceil(fy1)));
+  if (x1 <= x0 || y1 <= y0) return;
+  const std::string code = ui_encode(s);
+  struct Kept {
+    std::string code;
+    int32_t x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    std::vector<float> prem;
+  };
+  thread_local std::vector<Kept> kept;
+  const Kept *hit = nullptr;
+  for (const Kept &k : kept)
+    if (k.code == code && k.x0 == x0 && k.y0 == y0 && k.x1 == x1 && k.y1 == y1) hit = &k;
+  if (!hit) {
+    Kept k;
+    k.code = code;
+    k.x0 = x0;
+    k.y0 = y0;
+    k.x1 = x1;
+    k.y1 = y1;
+    ui_render(s, 1.0, 1.0, 0.0, 0.0, x0, y0, x1 - x0, y1 - y0, k.prem);
+    if (kept.size() >= 4) kept.erase(kept.begin());
+    kept.push_back(std::move(k));
+    hit = &kept.back();
+  }
+  gfxb::TextRunScope ts;
+  gfxb::text_run_begin(g, r.px.data(), r.w, r.h, ts, std::max(0, y0 - 4), std::min(r.h, y1 + 4));
+  for (int32_t y = y0; y < y1; ++y)
+    for (int32_t x = x0; x < x1; ++x) {
+      const float *p = hit->prem.data() + (static_cast<size_t>(y - y0) * static_cast<size_t>(x1 - x0) + static_cast<size_t>(x - x0)) * 4u;
+      if (p[3] <= 0.f) continue;
+      uint16_t &o = r.px[static_cast<size_t>(y) * static_cast<size_t>(r.w) + static_cast<size_t>(x)];
+      o = ui_over555(p, o);
+      hud_mark(&o);
+    }
+  GameFont f;
+  f.face = kUiRunFace;
+  f.size = 3;
+  const int32_t clip[4] = {static_cast<int32_t>(s.cx0), static_cast<int32_t>(s.cy0), static_cast<int32_t>(s.cx1),
+                           static_cast<int32_t>(s.cy1)};
+  gfxb::text_run_end(g, ctx, ts, r.px.data(), r.w, r.h, 0, 0, clip, 0, code, 0, 0, 0, 0, &f);
+}
+
 // P41 (gfx_uivec.h): a uivec scene's run text drawn as draw_scene draws a UiScene: its scale-1 render (kept per text) over the root,
 // kept as a UI run whose text is the scene's name, clipped to the scene's whole-pixel bounds
 bool draw_uvec(Gfx &g, Ctx &ctx, const std::string &text) {
@@ -1305,6 +1356,7 @@ void b_hs_button(Gfx &g, Ctx &ctx, const uint32_t *a, int) {
 }  // namespace
 // P40B: the scene drawing and the button for the cell swap (gfx_ui.cpp)
 void ui_draw_scene(Gfx &g, Ctx &ctx, const UiScene &s) { draw_scene(g, ctx, s); }
+void ui_draw_scene_kept(Gfx &g, Ctx &ctx, const UiScene &s) { draw_scene_kept(g, ctx, s); }  // P43A round 2
 bool ui_draw_uvec(Gfx &g, Ctx &ctx, const std::string &text) { return draw_uvec(g, ctx, text); }
 UiScene ui_button_scene(const UiTheme &t, int32_t x, int32_t y, bool hover) { return button_scene(t, x, y, hover); }
 namespace {

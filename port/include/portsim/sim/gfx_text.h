@@ -50,6 +50,9 @@ void photo_banner_tip(Gfx &g, Ctx &ctx, int32_t x, int32_t y);
 // P37C (holeadvice.h problem_spots_legend): lines of (text, colour word) in drawPanelBackdrop's look (a dark bar per line, the
 // palette tip's font), centred on x, the first bar at y, 12 rows apart. Drawing only.
 void spots_legend(Gfx &g, Ctx &ctx, const std::vector<std::pair<std::string, uint32_t>> &lines, int32_t x, int32_t y);
+// P43A round 2 (gfx.h hud_panel_set): the same lines and rows on one framed panel sized to the measured text (the Hole Stats look: lavender frame,
+// a dark slate box under the text). Drawing only.
+void hud_panel(Gfx &g, Ctx &ctx, const std::vector<std::pair<std::string, uint32_t>> &lines, int32_t x, int32_t y);
 // `why` (P32C item 5): the text for a hovered list slot, which the original's tip leaves empty ("" = the original)
 void view_panel_tip(Gfx &g, Ctx &ctx, int32_t hover, int32_t x, int32_t y, const std::string &why = std::string());
 // P22D fix 3 (gfx.h gfx_set_meter_tips): `text` as the game's one-line tip, drawPanelBackdrop(x, y) (centre x, text row y - 5)

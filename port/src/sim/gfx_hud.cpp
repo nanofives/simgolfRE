@@ -2537,13 +2537,37 @@ void b_hole_advice(Gfx &g, Ctx &ctx, const uint32_t *a, int n) {
 }
 // P37C (holeadvice.h problem_spots_legend): "p37.spots" from mainLoop's HUD pass after P6_PauseLabel (no panel layer: centred, as the
 // photo banner), while the option and its toggle are on: the selected hole's legend under the photo banner's row. Drawing only.
+// P43A round 2 (gfx.h hud_panel_set): with the overlay panel on, the legend is drawn on gfx_text.cpp hud_panel's framed panel, and
+// while the goals page shows as well both are one panel (b_goals draws the legend's lines first), so this body draws nothing then.
 void b_problem_spots(Gfx &g, Ctx &ctx, const uint32_t *, int) {
   if (!problem_spots_active()) return;
+  if (hud_panel_on() && challenges_active()) return;   // P43A round 2: the goals' panel holds the legend
   const int32_t hole = problem_spots_hole(ctx);
   if (hole <= 0) return;
   std::vector<std::pair<std::string, uint32_t>> v;
   for (const AdviceLine &l : problem_spots_legend(ctx, hole)) v.emplace_back(l.text, l.colour);
-  gfxt::spots_legend(g, ctx, v, 400, kPhotoBannerY + 0x14);
+  if (hud_panel_on()) gfxt::hud_panel(g, ctx, v, 400, kPhotoBannerY + 0x14);
+  else gfxt::spots_legend(g, ctx, v, 400, kPhotoBannerY + 0x14);
+}
+// P37E (holeadvice.h challenge_lines): "p37.goals" from mainLoop's HUD pass after P6_PauseLabel (no panel layer, centred like the
+// P37C legend), while the option and its toggle (key O) are on: the course goals in drawPanelBackdrop's look, under the problem
+// spots' legend when that is shown; P43A round 2: on hud_panel's framed panel (with the legend) unless --overlay-panel off. Drawing only.
+void b_goals(Gfx &g, Ctx &ctx, const uint32_t *, int) {
+  if (!challenges_active()) return;
+  std::vector<std::pair<std::string, uint32_t>> v;
+  const int32_t hole = problem_spots_active() ? problem_spots_hole(ctx) : 0;
+  if (hud_panel_on()) {   // P43A round 2: one panel, the legend's lines (when M shows them) above the goals, a blank row between
+    if (hole > 0) {
+      for (const AdviceLine &l : problem_spots_legend(ctx, hole)) v.emplace_back(l.text, l.colour);
+      v.emplace_back(std::string(), 0x80007fffu);
+    }
+    for (const AdviceLine &l : challenge_lines(ctx)) v.emplace_back(l.text, l.colour);
+    gfxt::hud_panel(g, ctx, v, 400, kPhotoBannerY + 0x14);
+    return;
+  }
+  for (const AdviceLine &l : challenge_lines(ctx)) v.emplace_back(l.text, l.colour);
+  const int32_t y = kPhotoBannerY + 0x14 + (hole > 0 ? 3 * 12 + 8 : 0);
+  gfxt::spots_legend(g, ctx, v, 400, y);
 }
 // P37B: "p37.course" (y_top) from showCourseReport's hole page: the course overview (holeadvice.h course_overview_lines) under
 // the report, its summary lines across and the holes in two columns. Drawing only.
@@ -3136,6 +3160,7 @@ const GfxBodyDef kBodies[] = {
     {"p32c.untip", b_modal_untip},     // P32C FIX 3
     {"p37.advice", b_hole_advice},     // P37A
     {"p37.course", b_course_advice},   // P37B
+    {"p37.goals", b_goals},            // P37E
     {"p37.spots", b_problem_spots},    // P37C
     {"p35g.tip", b_criteria_tip},      // P35G item 9
     {"p35g.untip", b_criteria_untip},  // P35G item 9

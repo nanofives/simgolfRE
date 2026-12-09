@@ -108,6 +108,34 @@ bool problem_spots_active();   // option && toggle
 // the app option --fix-costs on (the default in the app; off under SG_APP_P37=off; off in the library). Drawing only.
 void fix_costs_set(bool on);
 bool fix_costs_on();
+// P37E (re/roadmap/P37_HOLE_ADVISOR.md "P37E"): the course goals page (holeadvice.h challenge_lines). Process-wide: the app option
+// --challenges on (the default in the app; off under SG_APP_P37=off; off in the library) and the in-play toggle (the app's O key;
+// starts off, every loadGame sets it off again). Drawn only while both are on. Drawing only: the GameState is never written.
+void challenges_set(bool on);
+bool challenges_option();
+void challenges_set_shown(bool on);
+bool challenges_shown();
+bool challenges_toggle();    // flips the toggle; returns the new state
+bool challenges_active();    // option && toggle
+// the player's record per course: kept by the app in its settings (settings.ini), never in the .sve
+struct ChallengeRecord {
+  int32_t cap = 100;          // the budget cap per rebuilt hole, cash / 100 units
+  uint32_t reached = 0;       // goal bits (1 << goal) reached at least once
+  bool has_base = false;
+  int32_t base[19] = {};      // each hole's building spend (+0x1f0) when the record was made (holes 1..18)
+};
+using ChallengeLoad = bool (*)(const std::string &course, ChallengeRecord &out);
+using ChallengeSave = void (*)(const std::string &course, const ChallengeRecord &rec);
+void challenges_set_store(ChallengeLoad load, ChallengeSave save);   // null: in memory only (the library)
+void challenges_cap_step(int dir);   // the cap one step (50 units) down (-1) or up (+1), within 50 .. 5000
+// P43A round 2 (Mariano 2026-12-09): U while the goals show restarts the current course's spending count (the baseline becomes each
+// hole's spend now; the record is saved again)
+void challenges_reset_spend();
+// P43A round 2: the problem spots' legend and the goals page drawn on one framed panel (gfx_text.h hud_panel) instead of
+// drawPanelBackdrop's bar per line. Process-wide: the app option --overlay-panel on (default in the app; off under SG_APP_P37=off;
+// off in the library: the bars, as before). Drawing only.
+void hud_panel_set(bool on);
+bool hud_panel_on();
 // P35G item 9 (Mariano's play-test 17: "when hovering i want a text box saying what i should do to increase each of these";
 // log/roadmap/P35/P35G_notes.md), set by the app's host (--criteria-tips on, the default; SG_APP_P35=off: off). On the
 // association's grading page (showCourseReport mode 1, the one-button loop) a hovered selection criteria row shows a tip box
